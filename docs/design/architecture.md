@@ -39,7 +39,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Positions sent many times a second | `StateCodec`, `SnapshotBuffer` |
 | Shared time | `NetClock` |
 | Who's in the game | `Session` |
-| Switching features on and off | `Features` |
+| Switching features on and off, and turning numbers, during play | `Features`, `Dials`, `LiveRules` |
 | Holding or freeing the mouse | `MouseGrab` |
 | Things that stand still: drawing them and bumping into them | `PropCatalog`, and `PropGroup` for any list of spots. `IslandProps` does it for the islands |
 | What the seed puts where | `IslandGenerator`, and a biome catalog for the sea |

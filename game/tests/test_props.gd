@@ -328,6 +328,49 @@ func test_nobody_walks_through_anything() -> void:
 	check(tried.size() >= 4, "tried %s" % tried)
 
 
+## Props can come back, or rise with the ground, right where someone is standing.
+func test_nobody_gets_stuck_when_props_return() -> void:
+	await _open_world([_center(0)])
+	motor = PlayerMotor.new()
+	motor.water_height = func(_at: Vector3) -> float: return -100.0
+	add_child(motor)
+	var tried: Dictionary[StringName, int] = {}
+	for chunk: Vector2i in _solid_chunks():
+		for spot: PropSpot in world.streamer.props_in(chunk):
+			if tried.has(spot.kind):
+				continue
+			tried[spot.kind] = 1
+			for aside: Vector3 in [Vector3.ZERO, Vector3(0.4, 0, 0.2), Vector3(-0.3, 0, 0.5)]:
+				world.show_props(false)
+				var at: Vector3 = spot.transform.origin + aside
+				at.y = world.terrain.height(floori(at.x), floori(at.z))
+				motor.place(at + Vector3.UP * 0.05)
+				for step: int in 10:
+					motor.step(MoveInput.new(), 0.0, 1.0 / 60.0)
+					await get_tree().physics_frame
+				world.show_props(true)
+				var title: String = "%s, %s from its middle" % [spot.kind, aside]
+				for step: int in 30:
+					motor.step(MoveInput.new(), 0.0, 1.0 / 60.0)
+					await get_tree().physics_frame
+				var ended: Vector3 = motor.position
+				var ground: int = world.terrain.height(floori(ended.x), floori(ended.z))
+				check(ended.y > ground - 0.1, title + ": under the ground")
+				check(ended.distance_to(at) < 4.0, title + ": thrown %s" % (ended - at))
+				# Free to go somewhere.
+				var best: float = 0.0
+				for side: Vector2i in TerrainData.SIDES:
+					motor.position = ended
+					var input: MoveInput = MoveInput.new()
+					input.direction = Vector2(side)
+					for step: int in 20:
+						motor.step(input, 0.0, 1.0 / 60.0)
+						await get_tree().physics_frame
+					best = maxf(best, Vector2(motor.position.x - ended.x, motor.position.z - ended.z).length())
+				check(best > 0.8, title + ": can't leave, only %.2f m" % best)
+	check(tried.size() >= 7, "tried %s" % tried)
+
+
 ## Everyone starts on the dock and walks inland. Past the clearing, you walk around the palms.
 func test_the_dock_and_the_way_inland_are_clear() -> void:
 	for world_seed: int in range(1, 101):

@@ -1,14 +1,4 @@
 {
-	"conditions": {
-		"about": "Being wet or drunk, and eating or drinking what's in hand with F.",
-		"on": true,
-		"issue": 32,
-		"remove_when": "A few evenings of play have gone by without having to switch it off."
-	},
-	"props": {
-		"about": "Palms, rocks, barrels and crates on the islands, which people bump into.",
-		"on": true,
-		"issue": 11,
-		"remove_when": "A few evenings of play have gone by without having to switch it off."
-	}
+	"conditions": {"name": "Drunk, wet, eating and drinking", "on": true},
+	"props": {"name": "Palms, rocks and barrels", "on": true}
 }

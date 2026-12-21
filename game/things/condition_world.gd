@@ -2,9 +2,6 @@ class_name ConditionWorld
 extends Node
 ## What is the matter with every player. The host decides and tells everyone, late arrivals too.
 
-## Whose conditions changed.
-signal changed(player_id: int)
-
 var game: Game
 
 var _players: Dictionary[int, Conditions] = {}
@@ -13,13 +10,17 @@ var _players: Dictionary[int, Conditions] = {}
 func _init(owner_game: Game) -> void:
 	name = "Conditions"
 	game = owner_game
+	# Mistakes in conditions.json or effects.json stop the game at launch, not in the middle of a voyage.
+	ConditionCatalog.kinds()
 	game.net.player_added.connect(_on_player_added)
 	game.net.player_removed.connect(func(id: int) -> void: _players.erase(id))
 	game.net.left.connect(func(_reason: String) -> void: _players.clear())
 
 
-## Never null: someone with nothing the matter has an empty one.
+## Never null: someone with nothing the matter has an empty one, as does everyone while this is switched off.
 func of(player_id: int) -> Conditions:
+	if not game.net.features.on(&"conditions"):
+		return Conditions.new()
 	return _players.get(player_id, Conditions.new())
 
 
@@ -65,4 +66,3 @@ func _on_player_added(id: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func _receive(player_id: int, data: Dictionary) -> void:
 	_players[player_id] = Conditions.from_data(data)
-	changed.emit(player_id)

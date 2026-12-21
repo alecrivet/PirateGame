@@ -375,9 +375,12 @@ func test_a_palm_is_in_the_way_unless_switched_off() -> void:
 		return Vector2(palm.x - _feet().x, palm.z - _feet().z).length() < 1.0, true), "walks up to a palm")
 	_patience = 2.0
 	check(not await _walk(func() -> Vector3: return palm, is_there, true), "but not into it")
-	game.net.features.override(&"props", false)
+	game.rules.switch(&"props", false)
 	await wait(0.1)
 	check(await _walk(func() -> Vector3: return palm, is_there, true), "with palms switched off, nothing is there")
+	game.rules.switch(&"props", true)
+	await wait(0.5)
+	check(not is_there.call(), "when it comes back, it pushes you aside")
 
 
 func test_pausing_settings_and_going_home() -> void:
