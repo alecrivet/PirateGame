@@ -6,7 +6,7 @@ const SHARDS := 2
 
 
 func _init() -> void:
-	port = 29800 + 50 * int(Options.number("shard"))
+	port = 30000 + 50 * int(Options.number("shard"))
 
 
 func after_each() -> void:
