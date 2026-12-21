@@ -16,6 +16,7 @@ var ground: Ground
 var ships: Dictionary[int, Ship] = {}
 var controls: Dictionary[int, ShipControl] = {}
 var remotes: Dictionary[int, RemotePlayer] = {}
+var items: ItemWorld
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -39,6 +40,8 @@ func _init(land: Ground = null) -> void:
 	net.left.connect(_on_left)
 	net.player_added.connect(_on_player_added)
 	net.player_removed.connect(_on_player_removed)
+	items = ItemWorld.new(self)
+	add_child(items)
 
 
 func use() -> void:
@@ -51,6 +54,10 @@ func use() -> void:
 			_ask(_ring_bell)
 		&"wheel", &"sail", &"anchor":
 			_ask(_use_ship.bind(interaction.ship.state.id, interaction.kind))
+		&"item":
+			items.pick_up(interaction.target)
+		&"hold":
+			items.hold_opened.emit(interaction.ship.state.id)
 
 
 func return_to_dock() -> void:
@@ -70,8 +77,9 @@ func _physics_process(delta: float) -> void:
 		_try_to_start()
 		return
 	ground.set_anchors(_places())
+	player.motor.pace = items.pace()
 	var asked: MoveInput = player.step(delta)
-	interaction = Interaction.find(player, ships, ground)
+	interaction = items.choose(Interaction.find(player, ships, ground))
 	_since_send += delta
 	if _since_send >= SEND_SECONDS:
 		_since_send = fmod(_since_send, SEND_SECONDS)

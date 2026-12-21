@@ -5,6 +5,8 @@ extends RefCounted
 var kind: StringName = &""
 var ship: Ship = null
 var prompt: String = ""
+## The dropped item to pick up.
+var target: int = 0
 
 
 func _init(what: StringName = &"", on: Ship = null, words: String = "") -> void:

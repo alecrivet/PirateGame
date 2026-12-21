@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Prompts and short messages during play.
 
 var game: Game
+## Hides the prompt while a screen covers the game.
+var quiet: bool = false
 
 var _prompt: Label = Label.new()
 var _notice: Label = Label.new()
@@ -22,7 +24,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_prompt.text = "E: " + game.interaction.prompt if game.interaction.prompt != "" else ""
+	# Without a kind it is only news, such as a full backpack.
+	_prompt.text = ("E: " if game.interaction.kind != &"" else "") + game.interaction.prompt
+	_prompt.visible = not quiet
 	_notice.text = _notice_text()
 
 

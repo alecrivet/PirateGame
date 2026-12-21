@@ -8,6 +8,7 @@ extends Node
 ##   --quit-after=SECONDS     close by itself
 ##   --report=PATH            write what happened as JSON when closing
 ##   --linger=SECONDS         after reporting, wait this long before leaving
+##   --menu=NAME              open a screen after starting: backpack or hold
 
 var _game: Game = Game.new()
 var _menu: TrialMenu
@@ -24,11 +25,22 @@ func _ready() -> void:
 	var hud: Hud = Hud.new()
 	hud.game = _game
 	add_child(hud)
+	var inventory: InventoryScreen = InventoryScreen.new()
+	inventory.game = _game
+	add_child(inventory)
+	inventory.toggled.connect(func(now: bool) -> void: hud.quiet = now)
 	_game.net.left.connect(_on_left)
 	_game.started.connect(func() -> void:
 		_menu.hide()
 		if not Options.has("shot") and not Options.has("robot"):
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	match Options.text("menu"):
+		"backpack":
+			_game.started.connect(inventory.open)
+		"hold":
+			_game.started.connect(func() -> void:
+				_game.player.board(_game.ships[Game.SLOOP], ItemWorld.HATCH)
+				inventory.open(Game.SLOOP))
 	_menu = TrialMenu.new()
 	_menu.net = _game.net
 	_menu.clock = _game.clock
