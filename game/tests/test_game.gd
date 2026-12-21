@@ -52,9 +52,10 @@ func test_client_ship_matches_the_host() -> void:
 	_sail_away()
 	await wait(1.5)
 	for i: int in 30:
-		await get_tree().process_frame
+		await client.drawn
 		var shown: Ship = client.ships[1]
-		var lag: float = host.clock.now() - client.clock.render_time()
+		# Ships move in steps, so after a slow frame the host's is a little behind the clock.
+		var lag: float = host.ships[1].state.time - client.clock.render_time()
 		var truth: Vector2 = host.ships[1].state.position - host.ships[1].state.forward() * 10.0 * lag
 		var off: float = truth.distance_to(shown.state.position)
 		check(off < 0.3, "off by %f m" % off)
