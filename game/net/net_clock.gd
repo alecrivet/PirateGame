@@ -8,6 +8,8 @@ const FIRST_PINGS_SECONDS: float = 0.1
 const FIRST_PINGS: int = 5
 ## Clients draw this far in the past, plus the time messages take, so there is always a next update to move toward.
 const DRAW_DELAY: float = 0.1
+## Updates about other players also wait for the host's next send.
+const RELAY_DELAY: float = 0.05
 
 var net: Session:
 	set(value):
@@ -33,6 +35,17 @@ func now() -> float:
 ## The moment to draw. The ocean, ships and other players must all use this.
 func render_time() -> float:
 	return now() if net.is_host() else now() - _draw_delay
+
+
+## When a message sent now will reach the host. Updates about this player are stamped with it.
+func arrival_time() -> float:
+	return now() + (0.0 if net.is_host() else _sync.one_way_delay())
+
+
+## The moment to draw other players. Their updates travel farther than the host's, so it's a little earlier.
+## They're drawn relative to their ship, so this doesn't move them on deck.
+func others_time() -> float:
+	return now() - DRAW_DELAY if net.is_host() else render_time() - RELAY_DELAY
 
 
 func is_ready() -> bool:
