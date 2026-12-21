@@ -12,6 +12,9 @@ EYE = (40, 26, 18)
 GLASS = [(46, 84, 52), (56, 98, 62)]
 LABEL = (222, 204, 160)
 CORK = (188, 142, 92)
+GRIP = [(58, 42, 34), (70, 52, 42)]
+STEEL = (158, 164, 172)
+STEEL_EDGE = (214, 220, 226)
 
 
 def _blob(m, low, high, colors):
@@ -78,6 +81,17 @@ def _club():
     return m
 
 
+def _kitchen_knife():
+    m = VoxelModel(1 / 16)
+    m.box(-6, 0, 0, 5, 1, 1, GRIP[0])
+    m.box(-6, 0, -1, 1, 1, 1, GRIP[1])  # hooks under the hand
+    for x in range(-1, 6):  # the blade narrows to a point at its back
+        edge = -2 if x < 3 else -1 if x < 5 else 0
+        m.box(x, 0, edge, 1, 1, 1 - edge, STEEL)
+        m.box(x, 0, edge, 1, 1, 1, STEEL_EDGE)
+    return m
+
+
 def _coconut():
     m = VoxelModel(1 / 16)
     _blob(m, (-3, 0, -3), (3, 5, 3), HUSK)
@@ -100,5 +114,5 @@ def _rum():
 
 def build_all():
     makers = {"driftwood": _driftwood, "stone": _stone, "hide": _hide, "stone_axe": _stone_axe,
-              "club": _club, "coconut": _coconut, "rum": _rum}
+              "kitchen_knife": _kitchen_knife, "club": _club, "coconut": _coconut, "rum": _rum}
     return {f"item_{name}": Part("Item", make()) for name, make in makers.items()}
