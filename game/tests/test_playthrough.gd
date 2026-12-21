@@ -287,6 +287,8 @@ func test_sailing_and_swimming_with_cargo() -> void:
 		equal(game.interaction.prompt, job[1], "prompt")
 		await _tap(KEY_E)
 	check(await until(func() -> bool: return ship.state.speed > 1.5, 8.0), "under way")
+	# Between a physics step and the next picture, the ship has moved and the bottle hasn't been drawn yet.
+	await game.drawn
 	near((ship.pose().affine_inverse() * rum.position).distance_to(rum.spot), 0.0, 0.02, "the rum stays put on deck")
 	check(await _walk(func() -> Vector3: return Vector3(-4.5, 0, 0) if _ship() != null else _feet() + ship.pose().basis * Vector3(-3, 0, 0),
 			func() -> bool: return game.player.motor.mode == PlayerMotor.Mode.SWIM, true), "jumps overboard")
