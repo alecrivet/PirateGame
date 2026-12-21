@@ -12,6 +12,32 @@
 		"rise": -9.0,
 		"glows": false
 	},
+	"crumbs": {
+		"about": "Someone had lunch and missed a bit.",
+		"kind": "loop",
+		"count": 3,
+		"seconds": 0.8,
+		"size": 0.0625,
+		"colors": ["#EEE4CA", "#8A5A34"],
+		"area": [0.15, 0.05, 0.15],
+		"height": 1.4,
+		"speed": 0.2,
+		"rise": -6.0,
+		"glows": false
+	},
+	"glee": {
+		"about": "Someone caught the good mood.",
+		"kind": "loop",
+		"count": 4,
+		"seconds": 1.2,
+		"size": 0.0625,
+		"colors": ["#C8463C", "#ECB840"],
+		"area": [0.35, 0.05, 0.35],
+		"height": 2.0,
+		"speed": 0.5,
+		"rise": 0.6,
+		"glows": false
+	},
 	"rum_bubbles": {
 		"about": "Someone has had a few.",
 		"kind": "loop",
@@ -75,6 +101,71 @@
 		"height": 0.1,
 		"speed": 4.0,
 		"rise": -14.0,
+		"glows": false
+	},
+	"muzzle_flash": {
+		"about": "A gun went off, and which way it points.",
+		"kind": "burst",
+		"count": 16,
+		"seconds": 0.15,
+		"size": 0.125,
+		"colors": ["#FFE08A", "#FF9A2E"],
+		"area": [0.08, 0.08, 0.08],
+		"height": 0.0,
+		"speed": 9.0,
+		"rise": 0.0,
+		"glows": true
+	},
+	"gun_smoke": {
+		"about": "Somebody fired from here a moment ago.",
+		"kind": "burst",
+		"count": 24,
+		"seconds": 1.0,
+		"size": 0.125,
+		"colors": ["#8D8D92", "#5E5E64", "#B9B9BD"],
+		"area": [0.15, 0.15, 0.15],
+		"height": 0.0,
+		"speed": 3.0,
+		"rise": 1.2,
+		"glows": false
+	},
+	"blast_flash": {
+		"about": "Stand here and you fly.",
+		"kind": "burst",
+		"count": 32,
+		"seconds": 0.2,
+		"size": 0.25,
+		"colors": ["#FFE08A", "#FF9A2E", "#FFF6D8"],
+		"area": [0.5, 0.5, 0.5],
+		"height": 0.0,
+		"speed": 16.0,
+		"rise": 0.0,
+		"glows": true
+	},
+	"blast_debris": {
+		"about": "How far the blast threw things.",
+		"kind": "burst",
+		"count": 64,
+		"seconds": 1.3,
+		"size": 0.125,
+		"colors": ["#FF9A2E", "#3A3B42", "#6B4A30"],
+		"area": [0.4, 0.4, 0.4],
+		"height": 0.0,
+		"speed": 13.0,
+		"rise": -16.0,
+		"glows": false
+	},
+	"blast_smoke": {
+		"about": "Where the blast was.",
+		"kind": "burst",
+		"count": 48,
+		"seconds": 1.5,
+		"size": 0.25,
+		"colors": ["#5E5E64", "#3A3B42", "#8D8D92"],
+		"area": [0.9, 0.9, 0.9],
+		"height": 0.0,
+		"speed": 3.5,
+		"rise": 1.5,
 		"glows": false
 	}
 }

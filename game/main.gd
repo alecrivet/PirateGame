@@ -32,7 +32,9 @@ func _ready() -> void:
 	add_child(_sea_sound)
 	var ocean: Ocean = Ocean.new()
 	ocean.clock = _game.clock
+	ocean.sea = _world.sea
 	add_child(ocean)
+	ocean.prepare(_world.dock_spawn().origin)
 	var sky: DayNight = DayNight.new()
 	sky.clock = _game.clock
 	sky.fixed_hour = Options.number("hour", -1.0)
@@ -40,13 +42,15 @@ func _ready() -> void:
 	var hud: Hud = Hud.new()
 	hud.game = _game
 	add_child(hud)
+	var aim: AimView = AimView.new()
+	aim.game = _game
+	hud.add_child(aim)
 	var inventory: InventoryScreen = InventoryScreen.new()
 	inventory.game = _game
 	add_child(inventory)
 	inventory.toggled.connect(func(now: bool) -> void: hud.quiet = now)
 	var shovel: Shovel = Shovel.new()
 	shovel.game = _game
-	shovel.screen = inventory
 	add_child(shovel)
 	_game.net.left.connect(_on_left)
 	_game.started.connect(func() -> void:
@@ -138,7 +142,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_game.player.camera.zoom(0.5)
 			MOUSE_BUTTON_LEFT:
-				if not _pause.visible:
+				if captured:
+					_game.guns.pull_trigger()
+				elif not _pause.visible:
 					MouseGrab.hold()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		match (event as InputEventKey).physical_keycode:

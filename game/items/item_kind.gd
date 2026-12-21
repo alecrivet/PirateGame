@@ -13,8 +13,8 @@ var stack: int
 ## In assets/models.
 var model: StringName
 var about: String
-## Levels of conditions that using one adds or takes away. Empty if it can't be used.
-var use: Dictionary[StringName, int] = {}
+## Liters of substances in one, which eating or drinking it puts inside you.
+var holds: Dictionary[StringName, float] = {}
 ## Seconds between two blocks when digging with it, or 0 if it can't dig.
 var dig_seconds: float = 0.0
 ## Which IslandGenerator.Surface is made of it, or -1. With it, the dust and the sound of digging it.
@@ -32,4 +32,4 @@ func is_ground() -> bool:
 
 ## What using one is called, such as "Drink", or "" if it can't be used.
 func verb() -> String:
-	return ItemCatalog.VERBS[String(category)] if not use.is_empty() else ""
+	return ItemCatalog.VERBS[String(category)] if not holds.is_empty() else ""

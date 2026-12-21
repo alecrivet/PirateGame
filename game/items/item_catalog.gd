@@ -61,10 +61,10 @@ static func _problem(item: Variant) -> String:
 				return ": \"weight\" must be a number"
 			if value < 0.0:
 				return ": \"weight\" can't be negative"
-		elif key == "use":
-			var issue: String = ConditionCatalog.problem_with_changes(value, ConditionCatalog.kinds())
+		elif key == "holds":
+			var issue: String = SubstanceCatalog.problem_with_liters(value, &"inside")
 			if issue != "":
-				return ": \"use\"" + issue
+				return ": \"holds\"" + issue
 		elif key == "dig_seconds":
 			if not value is float or value <= 0.0:
 				return ": \"dig_seconds\" must be a number above 0"
@@ -76,7 +76,7 @@ static func _problem(item: Variant) -> String:
 			return " has an unknown setting called \"%s\"" % key
 	if not settings["category"] in CATEGORIES:
 		return ": there is no category called \"%s\"" % settings["category"]
-	if settings.has("use") and not VERBS.has(settings["category"]):
+	if settings.has("holds") and not VERBS.has(settings["category"]):
 		return ": something of category \"%s\" can't be used yet" % settings["category"]
 	if not ResourceLoader.exists("res://assets/models/%s.glb" % settings["model"]):
 		return ": there is no model called \"%s\"" % settings["model"]
@@ -118,9 +118,9 @@ static func _load() -> void:
 		found.about = settings["about"]
 		found.start_in_hold = int(settings.get("start_in_hold", 0))
 		found.start_in_pack = int(settings.get("start_in_pack", 0))
-		var use: Dictionary = settings.get("use", {})
-		for condition: String in use:
-			found.use[StringName(condition)] = int(use[condition])
+		var holds: Dictionary = settings.get("holds", {})
+		for substance: String in holds:
+			found.holds[StringName(substance)] = holds[substance]
 		found.dig_seconds = settings.get("dig_seconds", 0.0)
 		if settings.has("ground"):
 			found.ground = IslandGenerator.Surface[(settings["ground"]["surface"] as String).to_upper()]

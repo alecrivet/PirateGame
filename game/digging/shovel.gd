@@ -14,7 +14,6 @@ const REFUSED: Color = Color(0.95, 0.25, 0.16)
 const EDGE: float = 0.04
 
 var game: Game
-var screen: InventoryScreen
 
 ## The DigRules.Action whose button is down, or NONE.
 var _holding: int = NONE
@@ -53,11 +52,6 @@ func _ready() -> void:
 	_words.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	layer.add_child(_words)
 	game.digging.answered.connect(_on_answered)
-
-
-## The backpack slot in hand. The only place that knows where that comes from.
-func _in_hand() -> int:
-	return screen.chosen
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -115,17 +109,17 @@ func _physics_process(delta: float) -> void:
 	if refusal != "":
 		_pressed = false
 	elif trying and _rest <= 0.0 and _waiting <= 0.0:
-		_rest = DigWorld.speed_of(game.items.pack(), _in_hand())
+		_rest = game.digging.seconds_for(game.player.id)
 		_waiting = PATIENCE
 		_pressed = false
-		game.digging.ask(plan, _in_hand())
+		game.digging.ask(plan)
 	_draw(plan, refusal if refusal != "" else _news)
 
 
 func _can_dig() -> bool:
-	return (game.player != null and game.digging.is_on() and MouseGrab.is_held() and not screen.is_open
+	return (game.player != null and game.digging.is_on() and MouseGrab.is_held()
 			and not game.player.is_steering() and game.player.motor.mode != PlayerMotor.Mode.LADDER
-			and DigWorld.speed_of(game.items.pack(), _in_hand()) > 0.0)
+			and game.digging.seconds_for(game.player.id) > 0.0)
 
 
 ## The column in the middle of the picture, measured from beside the player's head instead of the camera behind them.

@@ -31,7 +31,7 @@ func _start(guests: int) -> Array[Game]:
 	for i: int in games.size():
 		await _arrived(games[i])
 		await _stand(games[i], camp + Vector2i(0, i * 2))
-		_equip(games[i])
+		await _equip(games[i])
 	await wait(0.3)
 	return games
 
@@ -79,9 +79,12 @@ func _height(column: Vector2i) -> int:
 	return host.digging.terrain.height(column.x, column.y)
 
 
-## Hands someone a shovel, in the first free slot.
+## Puts a new shovel in someone's hands.
 func _equip(game: Game) -> void:
 	host.items.give(game.net.my_id(), ItemStack.new(&"shovel", 1))
+	check(await until(func() -> bool: return _shovel(game) >= 0, 2.0), "has a shovel")
+	game.hands.choose(_shovel(game))
+	check(await until(func() -> bool: return game.hands.held_by(game.net.my_id()) == &"shovel", 2.0), "holds it")
 
 
 func _shovel(game: Game) -> int:
@@ -103,7 +106,7 @@ func _use(game: Game, action: DigRules.Action, column: Vector2i) -> String:
 		return plan.refusal
 	var answers: Array[String] = []
 	game.digging.answered.connect(func(reason: String) -> void: answers.append(reason), CONNECT_ONE_SHOT)
-	game.digging.ask(plan, _shovel(game))
+	game.digging.ask(plan)
 	if not await until(func() -> bool: return not answers.is_empty(), 2.0):
 		return "no answer"
 	await wait(ItemCatalog.kind(&"shovel").dig_seconds)
@@ -150,24 +153,28 @@ func test_the_host_checks_everything() -> void:
 	guest.digging.answered.connect(func(reason: String) -> void: said.append(reason))
 	var own: Vector2i = camp + Vector2i(2, 2)
 	var dock: Vector3 = host.ground.dock_transform() * Vector3(0, 0, -5)
-	var slot: int = _shovel(guest)
 	var tries: Array[Array] = [
-		[camp + Vector2i(15, 0), 0, false, slot, "Too far away"],
-		[own, 1, false, slot, ""],
-		[own, 0, false, 0, ""],
-		[own, 0, false, -7, ""],
-		[own, 0, false, 999, ""],
-		[own, 0, true, slot, "Nothing to pile up. Dig some first"],
-		[Vector2i(floori(dock.x), floori(dock.z)), 0, false, slot, "Too far away"],
+		[camp + Vector2i(15, 0), 0, false, "Too far away"],
+		[own, 1, false, ""],
+		[own, 0, true, "Nothing to pile up. Dig some first"],
+		[Vector2i(floori(dock.x), floori(dock.z)), 0, false, "Too far away"],
 	]
 	for attempt: Array in tries:
 		said.clear()
-		guest.digging._dig.rpc_id(1, attempt[0], _height(attempt[0]) + attempt[1], attempt[2], attempt[3])
+		guest.digging._dig.rpc_id(1, attempt[0], _height(attempt[0]) + attempt[1], attempt[2])
 		check(await until(func() -> bool: return not said.is_empty(), 1.0), "always answers")
-		equal(said, [attempt[4]] as Array[String], "%s" % [attempt])
+		equal(said, [attempt[3]] as Array[String], "%s" % [attempt])
+	var shovel: int = _shovel(guest)
+	for slot: int in [0, -7, 999]:
+		guest.hands.choose(slot)
+		await wait(0.1)
+		guest.digging._dig.rpc_id(1, own, _height(own), false)
+	await wait(0.2)
 	check(host.digging.terrain.changes().is_empty(), "nothing changed")
+	guest.hands.choose(shovel)
+	await wait(0.1)
 	for i: int in 10:
-		guest.digging._dig.rpc_id(1, own, _height(own) - i, false, slot)
+		guest.digging._dig.rpc_id(1, own, _height(own) - i, false)
 	await wait(0.3)
 	equal(host.digging.terrain.changes().size(), 1, "dug")
 	check(_height(camp) - _height(own) <= 2, "but not ten at once: %d" % (_height(camp) - _height(own)))
@@ -178,7 +185,7 @@ func test_one_block_is_dug_once() -> void:
 	var games: Array[Game] = await _start(1)
 	var column: Vector2i = camp + Vector2i(1, 1)
 	for game: Game in games:
-		game.digging.ask(game.digging.plan(DIG, column), _shovel(game))
+		game.digging.ask(game.digging.plan(DIG, column))
 	await wait(0.4)
 	for game: Game in games:
 		equal(game.digging.terrain.height(column.x, column.y), _height(camp) - 1, "one block deep")
@@ -248,7 +255,7 @@ func test_jumping_onto_your_own_pile() -> void:
 	var before: float = guest.player.motor.position.y
 	guest.player.motor.velocity.y = 7.0
 	check(await until(func() -> bool: return guest.player.motor.position.y > before + 1.02, 1.0), "jumps")
-	guest.digging.ask(guest.digging.plan(RAISE, under), _shovel(guest))
+	guest.digging.ask(guest.digging.plan(RAISE, under))
 	await wait(0.8)
 	near(guest.player.motor.position.y, before + 1.0, 0.05, "one block higher")
 
@@ -318,13 +325,13 @@ func test_switched_off() -> void:
 	host.net.host(Transport.direct_host(port), "Host")
 	await _arrived(host)
 	await _stand(host, camp)
-	_equip(host)
+	await _equip(host)
 	host.digging.terrain.set_column(column.x, column.y, _height(column) - 2, IslandGenerator.Surface.SAND)
 	var late: Game = _join("Late")
 	await _arrived(late)
 	check(not late.digging.is_on(), "off for guests too")
 	equal(late.digging.terrain.changes(), host.digging.terrain.changes(), "but land that was dug before is still sent")
-	host.digging._dig.rpc_id(1, camp + Vector2i(0, 1), _height(camp + Vector2i(0, 1)), false, _shovel(host))
+	host.digging._dig.rpc_id(1, camp + Vector2i(0, 1), _height(camp + Vector2i(0, 1)), false)
 	await wait(0.2)
 	equal(host.digging.terrain.changes().size(), 1, "and nobody can dig, even by asking directly")
 	host.rules.switch(&"digging", true)
@@ -336,9 +343,9 @@ func test_switched_off() -> void:
 
 func test_the_speed_dial() -> void:
 	await _start(0)
-	near(DigWorld.speed_of(host.items.pack(), _shovel(host)), ItemCatalog.kind(&"shovel").dig_seconds, 0.001, "as in the data")
+	near(host.digging.seconds_for(1), ItemCatalog.kind(&"shovel").dig_seconds, 0.001, "as in the data")
 	host.rules.turn("dig.speed", 10.0)
-	near(DigWorld.speed_of(host.items.pack(), _shovel(host)), ItemCatalog.kind(&"shovel").dig_seconds / 10.0, 0.001, "ten times as fast")
+	near(host.digging.seconds_for(1), ItemCatalog.kind(&"shovel").dig_seconds / 10.0, 0.001, "ten times as fast")
 	host.rules.turn("dig.reach", 12.0)
 	equal(host.digging.plan(DIG, camp + Vector2i(8, 0)).refusal, "", "and three times as far")
 
@@ -348,8 +355,8 @@ func test_flat_ground_cannot_be_dug() -> void:
 	add_game_branch(host)
 	host.net.host(Transport.direct_host(port), "Host")
 	await _arrived(host)
-	_equip(host)
+	await _equip(host)
 	check(not host.digging.is_on(), "off")
-	host.digging._dig.rpc_id(1, Vector2i.ZERO, 2, false, _shovel(host))
+	host.digging._dig.rpc_id(1, Vector2i.ZERO, 2, false)
 	await wait(0.2)
 	check(host.digging.terrain == null, "nothing to change")

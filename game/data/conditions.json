@@ -2,19 +2,30 @@
 	"wet": {
 		"name": "Wet",
 		"about": "Boots full of sea. It clears the head, though.",
-		"seconds": 30,
 		"most": 1,
 		"look": "drips",
-		"from": "swimming",
-		"stats": {"walk": 0.92, "jump": 0.92},
-		"lowers": {"drunk": 1}
+		"stats": {"walk": 0.92, "jump": 0.92, "digest": 4}
 	},
 	"drunk": {
 		"name": "Drunk",
 		"about": "Braver, bouncier, and no longer in charge of your feet.",
-		"seconds": 45,
 		"most": 3,
 		"look": "rum_bubbles",
-		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20}
+		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20},
+		"gives_off": {"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 8}
+	},
+	"fed": {
+		"name": "Well fed",
+		"about": "A settled stomach makes short work of whatever joins it.",
+		"most": 1,
+		"look": "crumbs",
+		"stats": {"digest": 4}
+	},
+	"merry": {
+		"name": "Merry",
+		"about": "Somebody nearby is having a lovely time, and it's catching.",
+		"most": 2,
+		"look": "glee",
+		"stats": {"walk": 1.05, "jump": 1.06}
 	}
 }

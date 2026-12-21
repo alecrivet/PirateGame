@@ -58,6 +58,10 @@ func test_every_surface_is_an_item() -> void:
 	var sand: ItemKind = ItemCatalog.kind(&"sand")
 	equal(DigRules.problem_with([sand]), "no item is the ground \"grass\", so digging it would give nothing", "one missing")
 	equal(DigRules.problem_with([sand, sand]), "\"sand\" and \"sand\" are both the ground \"sand\"", "one twice")
+	var gun: ItemKind = ItemKind.new()
+	gun.id = &"blunderbuss"
+	gun.dig_seconds = 1.0
+	equal(DigRules.problem_with([gun]), "\"blunderbuss\" both digs and shoots, with the same button", "one click does one thing")
 
 
 func test_mistakes_name_the_item() -> void:
@@ -274,7 +278,7 @@ func test_a_sloop_sails_up_a_dug_canal() -> void:
 ## Runs the ship's own rules. Returns whether it ran aground before the time was up or it got there.
 func _sail(ship: Ship, blocked: Callable, seconds: float, goal: Vector2 = Vector2.INF) -> bool:
 	for step: int in roundi(seconds * 60.0):
-		ship.simulate(1.0 / 60.0, step / 60.0, blocked)
+		ship.simulate(1.0 / 60.0, step / 60.0, blocked, 1.0)
 		if ship.state.aground:
 			return true
 		if ship.state.position.distance_to(goal) < 7.0:

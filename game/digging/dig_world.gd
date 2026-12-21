@@ -48,10 +48,10 @@ func is_on() -> bool:
 	return rules != null and game.net.features.on(&"digging")
 
 
-## Seconds between two blocks with whatever is in this slot of a backpack, or 0 if it can't dig.
-static func speed_of(pack: Storage, slot: int) -> float:
-	var held: ItemStack = pack.at(slot) if pack != null else null
-	return ItemCatalog.kind(held.kind).dig_seconds / Tuning.number("dig.speed") if held != null else 0.0
+## Seconds between two blocks with what a player holds, or 0 if it can't dig.
+func seconds_for(player_id: int) -> float:
+	var held: ItemKind = ItemCatalog.kind(game.hands.held_by(player_id))
+	return held.dig_seconds / Tuning.number("dig.speed") if held != null else 0.0
 
 
 ## What this PC's player would do to a column. Don't ask for LEVEL: DigRules.toward() turns it into one of the others.
@@ -65,31 +65,31 @@ func plan(action: DigRules.Action, column: Vector2i) -> DigRules.Plan:
 
 
 ## Asks the host. The height is what the player saw, so a late request can't dig a second block.
-func ask(wanted: DigRules.Plan, slot: int) -> void:
-	_dig.rpc_id(1, wanted.column, wanted.before, wanted.adds(), slot)
+func ask(wanted: DigRules.Plan) -> void:
+	_dig.rpc_id(1, wanted.column, wanted.before, wanted.adds())
 
 
 # --- Deciding, on the host ---
 
 @rpc("any_peer", "call_local", "reliable")
-func _dig(column: Vector2i, seen: int, adds: bool, slot: int) -> void:
+func _dig(column: Vector2i, seen: int, adds: bool) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
 	if game.net.is_host():
-		_answer.rpc_id(asker, _decide(asker, column, seen, adds, slot))
+		_answer.rpc_id(asker, _decide(asker, column, seen, adds))
 
 
 ## Returns why not, or "".
-func _decide(asker: int, column: Vector2i, seen: int, adds: bool, slot: int) -> String:
+func _decide(asker: int, column: Vector2i, seen: int, adds: bool) -> String:
 	var state: PlayerState = game.state_of(asker)
 	var pack: Storage = game.items.pack_of(asker)
-	var seconds: float = speed_of(pack, slot)
+	var seconds: float = seconds_for(asker)
 	var time: float = game.clock.now()
-	if not is_on() or state == null or seconds == 0.0 or time < _ready_at.get(asker, 0.0) - EARLY:
+	if not is_on() or state == null or pack == null or seconds == 0.0 or time < _ready_at.get(asker, 0.0) - EARLY:
 		return ""
 	if terrain.height(column.x, column.y) != seen:
 		return ""
 	var action: DigRules.Action = DigRules.Action.RAISE if adds else DigRules.Action.DIG
-	var made: DigRules.Plan = rules.plan(action, column, game.items.world_place(state), pack, LEEWAY)
+	var made: DigRules.Plan = rules.plan(action, column, game.world_place(state), pack, LEEWAY)
 	_check_way(made, asker)
 	if made.refusal != "":
 		return made.refusal
@@ -110,7 +110,7 @@ func _check_way(made: DigRules.Plan, asker: int) -> void:
 		return
 	for id: int in game.net.players:
 		var state: PlayerState = game.state_of(id) if id != asker else null
-		if state != null and DigRules.would_bury(game.items.world_place(state), made.block()):
+		if state != null and DigRules.would_bury(game.world_place(state), made.block()):
 			made.refusal = "Someone is standing there"
 			return
 	var top: Vector3 = Vector3(made.column.x + 0.5, made.after, made.column.y + 0.5)

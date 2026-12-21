@@ -52,6 +52,11 @@ func pack() -> Storage:
 	return place(BACKPACK)
 
 
+## Anyone's backpack on the host. Elsewhere only your own is known.
+func pack_of(player: int) -> Storage:
+	return _packs.get(player)
+
+
 func hold(ship_id: int) -> Storage:
 	return _holds.get(ship_id)
 
@@ -126,7 +131,7 @@ func use(slot: int) -> void:
 
 ## Whether what's in this slot of the backpack can be eaten or drunk.
 func can_use(slot: int) -> bool:
-	return game.net.features.on(&"conditions") and _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).use.is_empty()
+	return game.net.features.on(&"conditions") and _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).holds.is_empty()
 
 
 func pick_up(drop_id: int) -> void:
@@ -179,10 +184,10 @@ func _drop(from: int, slot: int, count: int, kind: StringName) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _use(slot: int, kind: StringName) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
-	if not game.net.features.on(&"conditions") or not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).use.is_empty():
+	if not game.net.features.on(&"conditions") or not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).holds.is_empty():
 		return
 	_packs[asker].take(slot, 1)
-	game.conditions.change(asker, ItemCatalog.kind(kind).use)
+	game.conditions.pour(ConditionWorld.player(asker), &"inside", ItemCatalog.kind(kind).holds)
 	_share(asker, [BACKPACK])
 
 
@@ -193,7 +198,7 @@ func _pick_up(drop_id: int) -> void:
 	var found: DroppedItem = drops.get(drop_id)
 	if not game.net.is_host() or state == null or found == null or not _packs.has(asker):
 		return
-	if _distance_between(world_place(state), found) > _reach + LEEWAY:
+	if _distance_between(game.world_place(state), found) > _reach + LEEWAY:
 		return
 	var left: int = _packs[asker].add(found.stack)
 	if left == found.stack.count:
@@ -230,7 +235,7 @@ func _put_down(stack: ItemStack, state: PlayerState) -> void:
 			if absf(deck_y - state.position.y) <= STEP or (spot == state.position and is_finite(deck_y)):
 				_add_drop.rpc(_last_drop, stack.to_data(), Vector3(spot.x, deck_y, spot.z), state.ship_id, false)
 				return
-	var feet: Vector3 = world_place(state)
+	var feet: Vector3 = game.world_place(state)
 	var spot: Vector3 = feet + aside
 	var y: float = _surface(spot)
 	if not absf(y - feet.y) <= STEP:
@@ -249,11 +254,6 @@ func _surface(from: Vector3) -> float:
 
 
 # --- For other rules, on the host ---
-
-## Null if they haven't arrived yet.
-func pack_of(player_id: int) -> Storage:
-	return _packs.get(player_id)
-
 
 ## Puts something in a backpack. What doesn't fit ends up by their feet.
 func give(player_id: int, stack: ItemStack) -> void:
@@ -390,12 +390,6 @@ func _draw_drops() -> void:
 	var time: float = game.clock.render_time()
 	for drop: DroppedItem in drops.values():
 		drop.draw(time)
-
-
-## Where someone's feet are in the world.
-func world_place(state: PlayerState) -> Vector3:
-	var ship: Ship = game.ships.get(state.ship_id)
-	return ship.pose() * state.position if ship != null else state.position
 
 
 func _is_at_hatch(state: PlayerState, ship_id: int, reach: float) -> bool:

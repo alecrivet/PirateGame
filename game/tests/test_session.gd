@@ -124,3 +124,34 @@ func test_garbage_greeting_does_not_break_the_host() -> void:
 		get_tree().set_multiplayer(null, branch.get_path())
 		branch.queue_free()
 	equal(host.players.size(), 1, "junk players were not added")
+
+
+## Dropping out after being let in, but before the connection is finished, must not keep the seat taken.
+func test_leaving_halfway_through_joining_frees_the_seat() -> void:
+	var host: Session = _hosted()
+	var visitor: Session = _joining("Visitor")
+	# Hears the welcome, but never finishes.
+	visitor._api().auth_callback = func(_id: int, _bytes: PackedByteArray) -> void: pass
+	check(await until(func() -> bool: return host._expected.size() == 1, 3.0), "the host keeps a seat")
+	visitor.leave()
+	check(await until(func() -> bool: return host._expected.is_empty(), 3.0), "the seat is free again")
+
+
+## Positions and pings are sent without a guarantee. After slow replies ENet would drop most of them on
+## purpose for over 5 seconds, and whoever is just joining would never get the time or a ship.
+func test_a_stutter_while_joining_drops_nothing() -> void:
+	var host: Session = _hosted()
+	var client: Session = _joining("Client")
+	while client.players.size() < 2 and host._time < 5.0:
+		OS.delay_msec(15)
+		await get_tree().process_frame
+	equal(client.players.size(), 2, "joined")
+	for i: int in 40:
+		host._share_roster()
+	for i: int in 3:
+		OS.delay_msec(150)
+		await get_tree().process_frame
+	await wait(0.2)
+	for link: Array in [[host, client.my_id()], [client, 1]]:
+		var peer: ENetPacketPeer = (link[0].multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(link[1])
+		equal(int(peer.get_statistic(ENetPacketPeer.PEER_PACKET_THROTTLE)), ENetPacketPeer.PACKET_THROTTLE_SCALE, "share of updates sent to %d" % link[1])

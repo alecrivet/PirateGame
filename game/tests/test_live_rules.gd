@@ -40,7 +40,7 @@ func test_changes_reach_everyone_and_latecomers() -> void:
 
 func test_switching_off_sobers_everyone() -> void:
 	await _start(1)
-	host.conditions.change(1, {&"drunk": 3})
+	host.conditions.pour(ConditionWorld.player(1), &"inside", {&"rum": 1.0})
 	await wait(0.2)
 	check(host.player.stagger > 0.0, "drunk")
 	host.rules.switch(&"conditions", false)

@@ -1,0 +1,18 @@
+{
+	"sea_water": {
+		"on": {"lasts": 30, "gives": {"wet": 1}},
+		"inside": {"lasts": 60, "gives": {}},
+		"from": {"swimming": "on"}
+	},
+	"rum": {
+		"on": {"lasts": 20, "gives": {"wet": 1}},
+		"inside": {"lasts": 164, "gives": {"drunk": 3.6}}
+	},
+	"coconut_milk": {
+		"on": {"lasts": 50, "gives": {"wet": 1}},
+		"inside": {"lasts": 150, "gives": {"fed": 4}}
+	},
+	"cheer": {
+		"heart": {"lasts": 40, "gives": {"merry": 2}}
+	}
+}

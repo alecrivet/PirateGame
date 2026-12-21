@@ -28,6 +28,8 @@ var ship: Ship = null
 var ships: Dictionary[int, Ship] = {}
 ## Slows walking and running, from 0 to 1. A heavy load does this.
 var pace: float = 1.0
+## The same for swimming. Thick water does this.
+var swim_pace: float = 1.0
 ## The same for the height of a jump, and it can be above 1.
 var spring: float = 1.0
 ## func(world: Vector3) -> float
@@ -112,6 +114,12 @@ func settle_at(local: Vector3, delta: float) -> void:
 	position = position.move_toward(ship.deck.to_copy(Vector3(local.x, deck_position().y, local.z)), _walk * delta)
 
 
+## Throws the player, such as when a gun kicks. The push is a speed in the world.
+func shove(push: Vector3) -> void:
+	if mode != Mode.LADDER:
+		velocity += ship.facing().inverse() * push if ship != null else push
+
+
 ## Moves one physics step. Yaw is relative to the ship when aboard, otherwise to the world.
 func step(input: MoveInput, yaw: float, delta: float) -> void:
 	var wish: Vector2 = input.direction.limit_length(1.0).rotated(-yaw)
@@ -133,7 +141,8 @@ func step(input: MoveInput, yaw: float, delta: float) -> void:
 
 func _walk_step(wish: Vector2, jump: bool, delta: float) -> void:
 	var flat: Vector2 = Vector2(velocity.x, velocity.z)
-	if is_on_floor():
+	# Thrown upward, the feet have already left the ground.
+	if is_on_floor() and velocity.y <= 0.0:
 		flat = flat.move_toward(wish, GROUND_GRIP * delta)
 		if jump:
 			velocity.y = _jump_speed * sqrt(spring)
@@ -145,7 +154,7 @@ func _walk_step(wish: Vector2, jump: bool, delta: float) -> void:
 
 
 func _swim_step(wish: Vector2, jump: bool, delta: float) -> void:
-	var flat: Vector2 = Vector2(velocity.x, velocity.z).move_toward(wish * _swim, WATER_GRIP * delta)
+	var flat: Vector2 = Vector2(velocity.x, velocity.z).move_toward(wish * _swim * swim_pace, WATER_GRIP * delta)
 	var depth: float = float(water_height.call(position)) - position.y
 	var lift: float = clampf((depth - FLOAT_DEPTH) * 4.0, -_swim, _swim)
 	velocity.y = move_toward(velocity.y, lift, _gravity * delta)

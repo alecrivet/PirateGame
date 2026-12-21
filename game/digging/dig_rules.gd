@@ -53,6 +53,8 @@ func _init(terrain: TerrainData, dock: Transform3D) -> void:
 static func problem_with(kinds: Array[ItemKind]) -> String:
 	var found: Dictionary[int, StringName] = {}
 	for kind: ItemKind in kinds:
+		if kind.dig_seconds > 0.0 and GunCatalog.kind(kind.id) != null:
+			return "\"%s\" both digs and shoots, with the same button" % kind.id
 		if not kind.is_ground():
 			continue
 		if found.has(kind.ground):

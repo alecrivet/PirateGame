@@ -343,11 +343,38 @@ func test_drinking_then_falling_in() -> void:
 	var dock: Transform3D = game.ground.dock_transform()
 	check(await _walk(func() -> Vector3: return dock * Vector3(12, 0, -10),
 			func() -> bool: return game.player.motor.mode == PlayerMotor.Mode.SWIM), "walks off the dock, however crookedly")
-	check(await until(func() -> bool: return _matters() == [&"wet"], 2.0), "wet, and sober again")
+	check(await until(func() -> bool: return &"wet" in _matters(), 2.0), "wet")
+	check(await until(func() -> bool: return _matters() == [&"wet"], 20.0), "and the cold sea sobers them up")
+
+
+func test_firing_the_blunderbuss() -> void:
+	await _open_game()
+	await _host()
+	await _jump_aboard()
+	await _open_hold()
+	await _click(_slot(SHIP, &"blunderbuss"), MOUSE_BUTTON_LEFT, true)
+	await _tap(KEY_E)
+	check(not screen.is_open, "the hold is closed")
+	var shots: Array = [0]
+	game.guns.fired.connect(func(_a: int, _b: GunKind, _c: Vector3, _d: Vector3) -> void: shots[0] += 1)
+	await _click(Vector2(640, 360))
+	equal(shots[0], 0, "a click does nothing with coconuts in hand")
+	await _tap(KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"blunderbuss") as Key)
+	equal(screen._hint.text, "Click: fire Blunderbuss", "hint")
+	var stood: Vector3 = _feet()
+	await _click(Vector2(640, 360))
+	await _click(Vector2(640, 360))
+	equal(shots[0], 1, "it fires, then has to reload")
+	await wait(0.5)
+	check(_feet().distance_to(stood) > 1.0 or _ship() == null, "and kicks")
+	check(await until(func() -> bool: return game.guns.loaded() >= 1.0, 4.0), "loaded again")
+	await _tap(KEY_TAB)
+	await _click(Vector2(60, 60))
+	equal(shots[0], 1, "clicks in the backpack don't fire")
 
 
 func _matters() -> Array:
-	return game.conditions.of(game.player.id).current(game.conditions.now())
+	return game.conditions.of(game.player.id).current()
 
 
 func test_pausing_settings_and_going_home() -> void:
@@ -521,7 +548,7 @@ func test_digging_a_moat() -> void:
 	friend.player.place(Transform3D(Basis.IDENTITY, Vector3(beside.x + 0.5, land.height(beside.x, beside.y) + 0.1, beside.y + 0.5)))
 	game.items.give(friend.net.my_id(), ItemStack.new(&"shovel", 1))
 	await wait(0.5)
-	var spade: int = friend.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"shovel")
+	friend.hands.choose(friend.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"shovel"))
 	var bottom: int = land.height(ahead.x, ahead.y) - 2
 	await _look_at_column(tool, ahead, inland)
 	var middle: Vector2 = get_viewport().get_visible_rect().get_center()
@@ -529,7 +556,7 @@ func test_digging_a_moat() -> void:
 	for i: int in 6:
 		var column: Vector2i = moat[2 * (i % 2)]
 		if friend.digging.terrain.height(column.x, column.y) > bottom:
-			friend.digging.ask(friend.digging.plan(DigRules.Action.DIG, column), spade)
+			friend.digging.ask(friend.digging.plan(DigRules.Action.DIG, column))
 		if land.height(ahead.x, ahead.y) <= bottom:
 			await _mouse(middle, MOUSE_BUTTON_LEFT, false)
 		await wait(0.35)
@@ -598,6 +625,15 @@ func test_leveling_and_the_harbor() -> void:
 	await _mouse(middle, MOUSE_BUTTON_LEFT, false)
 	await _press_mouse(MOUSE_BUTTON_LEFT)
 	check(land.changes() != dug, "digs again")
+	var shots: Array[StringName] = []
+	game.guns.fired.connect(func(_shooter: int, kind: GunKind, _from: Vector3, _aim: Vector3) -> void: shots.append(kind.id))
+	await _press_mouse(MOUSE_BUTTON_LEFT)
+	equal(shots.size(), 0, "a shovel doesn't shoot")
+	game.items.give(1, ItemStack.new(&"blunderbuss", 1))
+	await _tap((KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"blunderbuss")) as Key)
+	dug = land.changes()
+	await _press_mouse(MOUSE_BUTTON_LEFT)
+	equal([shots, land.changes() == dug], [[&"blunderbuss"] as Array[StringName], true], "and a gun doesn't dig")
 	var level: int = 0
 	for column: Vector2i in before:
 		check(absi(land.height(column.x, column.y) - feet) <= absi(before[column] - feet), "no further from level than before")

@@ -61,7 +61,7 @@ func _on_changed(plan: DigRules.Plan, player_id: int) -> void:
 	else:
 		var digger: PlayerState = _game.state_of(player_id)
 		if digger != null:
-			block.to = _game.items.world_place(digger) + Vector3.UP * CHEST
+			block.to = _game.world_place(digger) + Vector3.UP * CHEST
 		block.from_size = LOOSE
 		block.to_size = SMALLEST
 		block.height = Tuning.number("dig.hop_height")

@@ -58,7 +58,7 @@ func run(seconds: float, input: MoveInput = MoveInput.new(), yaw: float = 0.0, e
 		await get_tree().physics_frame
 		time += STEP
 		if ship != null:
-			ship.simulate(STEP, time, func(_point: Vector2) -> bool: return false)
+			ship.simulate(STEP, time, func(_point: Vector2) -> bool: return false, 1.0)
 			ship.update_pose(time)
 		motor.step(input, yaw, STEP)
 		input.jump = false
