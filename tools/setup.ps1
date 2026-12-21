@@ -62,4 +62,20 @@ if (-not $SkipTemplates) {
         Remove-Item $tpz
     }
 }
+# Lets friends connect through Steam. The game still runs without it.
+$steamDir = Join-Path $PSScriptRoot '..\game\addons\godotsteam'
+if (-not (Test-Path (Join-Path $steamDir 'godotsteam.gdextension'))) {
+    $steamHash = 'D4358888959A03F4DF0C71AAFBCDCA8F34B8CB9D4522AA5C8454F0E9E3DEBBF7'
+    $zip = Get-Download 'https://codeberg.org/godotsteam/godotsteam/releases/download/v4.24-gde/godotsteam-4.24-gdextension-plugin-4.4.zip' 'godotsteam.zip'
+    if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $steamHash) {
+        Remove-Item $zip
+        throw 'Checksum mismatch for GodotSteam. The file was removed; run setup again.'
+    }
+    $unpacked = Join-Path $cache 'godotsteam'
+    Expand-Into $zip $unpacked
+    New-Item -ItemType Directory -Force $steamDir | Out-Null
+    foreach ($part in 'win64', 'godotsteam.gdextension', 'license.md') {
+        Copy-Item (Join-Path $unpacked "addons\godotsteam\$part") $steamDir -Recurse -Force
+    }
+}
 Write-Host 'Setup complete.'
