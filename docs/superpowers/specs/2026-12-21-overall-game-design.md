@@ -19,6 +19,7 @@ It works if a few friends can join one evening and each find something worth doi
 - Upgradeable tools, weapons, armor and ships.
 - Sailing, ship battles, island exploration, base building and boss hunts, all able to happen at once in different places.
 - Basic terraforming: dig, raise and level, down to a limit.
+- Enemy cities you can raid, pillage and destroy.
 - Pirates, conquistadors, Aztecs, and Vikings in the north.
 - Built in steps, each one playable with friends.
 - Fully developed by AI: Claude can build, run, test, look at and balance the game without anyone clicking through an editor.
@@ -127,6 +128,27 @@ You respawn at your bed, or on a ship with a bed. Your carried items stay in a m
 - No sideways tunnels. Caves and temples are separate, pre-made places with entrances.
 - Bases are built from snap-together pieces such as walls, floors, roofs and docks, not single blocks.
 
+## Raiding cities
+
+Brandon wants enemy cities to be destructible, and raiding and pillaging them to be a main activity. How it works **(call)**:
+
+- **Cities are made of the same pieces players build with.** Walls, roofs, gates and towers each have a material and health. One system covers building, damage and repair for both sides.
+- **Destruction goes piece by piece.** Cannons, powder kegs, fire and axes break pieces into blocky debris. Pieces that lose their support collapse. Stone resists weapons that shred wood, so cannons and better tools open new targets.
+- **Pillaging pays.** Storehouses, treasuries, homes and docks hold loot that suits their purpose. The best is locked up or defended, and heavy treasure has to be carried back to the ship while people chase you.
+- **Cities fight back.** Lookouts raise an alarm, then garrisons, wall cannons and patrol ships respond. You can shell the walls from the sea, land and storm the gate, or sneak in at night.
+- **Raids have consequences.** Each faction remembers what you've done. Wreck a city and its patrols hunt you and its friends stop trading. Aztec cities can be allies or targets, so that choice is yours.
+- **Cities recover.** Survivors rebuild over several in-game days, with stronger defenses each time, so a city can be raided again but not farmed.
+- **The host saves only the damage**, on top of the generated city, the same way terrain works.
+
+| Sea | Raid targets |
+|-|-|
+| Home Waters | Pirate hideouts and a small colonial port |
+| Jungle Coast | Walled temple cities |
+| The Empire | Harbor forts and a fortified capital |
+| Frozen North | Longhouse villages and a frozen stronghold |
+
+Simulated crews also raid cities, to check loot per hour, difficulty by crew size, and that no weapon flattens a city too easily.
+
 ## Technical foundations
 
 These apply from step 1, because they are hard to add later.
@@ -183,9 +205,9 @@ Each step gets its own detailed design and plan.
 |-|-|
 | 1. Sail | Join a friend, walk around on a moving ship, reach a second island |
 | 2. Settle | Gather, craft tier 0 gear, build a base, terraform, save |
-| 3. Fight | Swords, pistols, cannons, enemies, sinking and repairs, tier 1 gear |
-| 4. Conquer | Finish the Home Waters: treasure maps, the Drowned Captain, upgrades, brigantine |
-| 5. Expand | Jungle Coast, then the Empire, then the Frozen North, one at a time |
+| 3. Fight | Swords, pistols, cannons, enemies, sinking and repairs, destructible buildings, tier 1 gear |
+| 4. Conquer | Finish the Home Waters: raid and pillage the first port, treasure maps, the Drowned Captain, upgrades, brigantine |
+| 5. Expand | Jungle Coast, then the Empire, then the Frozen North, one at a time, each with bigger cities to raid |
 
 ## Left to the builder
 
