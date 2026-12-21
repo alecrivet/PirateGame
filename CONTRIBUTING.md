@@ -29,7 +29,7 @@ GitHub comments are how we, and our Claude sessions, talk. A hook runs `tools/in
 - Each issue lists the files it creates. Those belong to whoever claimed it until the issue is closed.
 - Need a change in someone else's files? Comment on their issue instead of editing them.
 - The names under "Interfaces" are promises to other tasks. If one has to change, say so on every issue that uses it first.
-- These files are shared, so keep edits small and only add what you need: `game/main.gd`, `game/project.godot`, `game/data/*.json`, `CLAUDE.md`, `tools/test.py`.
+- These files are shared, so keep edits small and only add what you need: `game/main.gd`, `game/project.godot`, `game/data/*.json`, `AGENTS.md`, `tools/test.py`.
 
 ## Branches
 
@@ -39,9 +39,16 @@ GitHub comments are how we, and our Claude sessions, talk. A hook runs `tools/in
 - Never force-push `step-1-sail` or `main`.
 - Commit the `.uid` file Godot creates beside each new script.
 
+## Merge fast, revert fast
+
+- **Green and no conflicts: merge it now.** Reviews happen afterward and never hold it up.
+- **Broke something: revert it now**, then work out why. Nobody is in trouble.
+- Land waiting pull requests before starting new work, and keep yours small.
+- Only changes a revert can't undo wait for someone to read them. The list, and how to revert safely, is in [landing-prs](.claude/skills/landing-prs/SKILL.md).
+
 ## Before you open a pull request
 
 - `python tools/test.py` passes. GitHub runs it on every pull request too.
 - New rules have tests, and you've looked at a screenshot of anything visible.
 
-Setup is in [README.md](README.md). Commands and code rules are in [CLAUDE.md](CLAUDE.md).
+Setup is in [README.md](README.md). Commands and code rules are in [AGENTS.md](AGENTS.md).
