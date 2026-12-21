@@ -114,6 +114,9 @@ func _place_to_anchor() -> Vector2:
 	var stop: Island = _world.terrain.generator.first_stop
 	var out: Vector2 = stop.center.direction_to(ship.position)
 	var away: float = stop.radius + 40.0
+	# There may be ice off the beach.
+	while not _has_room(stop.center + out * away):
+		away += 2.0
 	while _has_room(stop.center + out * (away - 2.0)):
 		away -= 2.0
 	return stop.center + out * away
