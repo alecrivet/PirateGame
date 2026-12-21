@@ -18,6 +18,7 @@ var controls: Dictionary[int, ShipControl] = {}
 var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
 var conditions: ConditionWorld
+var decks: Decks
 ## What the host changes during play.
 var rules: LiveRules
 ## This PC's player, or null until they've arrived.
@@ -49,6 +50,8 @@ func _init(land: Ground = null) -> void:
 	add_child(items)
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
+	decks = Decks.new(self)
+	add_child(decks)
 	add_child(PlayerEffects.new(self))
 	rules = LiveRules.new(self)
 	add_child(rules)

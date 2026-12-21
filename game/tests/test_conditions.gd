@@ -4,7 +4,7 @@ extends TestCase
 const CONDITION := {"name": "Wet", "about": "Drip.", "most": 1, "look": "drips", "stats": {"walk": 0.9}}
 const SUBSTANCE := {"on": {"lasts": 10, "gives": {"wet": 1}}}
 const BOTTLE: float = 0.33
-const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"heart": 1.0}
+const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"heart": 1.0, &"contact": 1.0}
 
 
 func _drinker(bottles: int, belly: float = 1.2) -> Matter:
@@ -122,6 +122,11 @@ func test_anything_at_all_settles() -> void:
 		for kind: StringName in ThingCatalog.kinds():
 			for i: int in 4:
 				things.add(StringName("%s/%d" % [kind, i]), kind).at = Vector3(rng.randf(), 0, rng.randf())
+		# And everything rubbing against half of everything else.
+		for id: StringName in things.all:
+			for other: StringName in things.all:
+				if id != other and rng.randf() < 0.5:
+					things.all[id].touching.append(other)
 		for i: int in 60:
 			var into: Matter = things.all.values()[rng.randi() % things.all.size()].matter
 			var substance: SubstanceKind = SubstanceCatalog.kinds().values()[rng.randi() % SubstanceCatalog.kinds().size()]

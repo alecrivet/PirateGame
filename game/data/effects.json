@@ -51,6 +51,32 @@
 		"rise": 0.3,
 		"glows": false
 	},
+	"slick": {
+		"about": "Something sticky got on someone.",
+		"kind": "loop",
+		"count": 5,
+		"seconds": 0.8,
+		"size": 0.0625,
+		"colors": ["#4A2410", "#6E3D1C", "#8A4A1C"],
+		"area": [0.25, 0.02, 0.25],
+		"height": 0.2,
+		"speed": 0.4,
+		"rise": -5.0,
+		"glows": false
+	},
+	"smash": {
+		"about": "A bottle just broke here.",
+		"kind": "burst",
+		"count": 36,
+		"seconds": 0.7,
+		"size": 0.0625,
+		"colors": ["#7FA06A", "#EEE4CA", "#8A5226", "#4E6B45"],
+		"area": [0.1, 0.05, 0.1],
+		"height": 0.1,
+		"speed": 3.0,
+		"rise": -12.0,
+		"glows": false
+	},
 	"splash": {
 		"about": "Someone hit the water.",
 		"kind": "burst",

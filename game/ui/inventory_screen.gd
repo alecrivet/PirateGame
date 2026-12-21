@@ -143,6 +143,10 @@ func press(key: Key, shift: bool = false) -> bool:
 		KEY_F:
 			game.items.use(chosen)
 			return true
+		KEY_Q:
+			if not is_open:
+				game.items.smash(chosen)
+			return true
 		KEY_E, KEY_ESCAPE:
 			if is_open:
 				close()
@@ -187,6 +191,8 @@ func _show_hint() -> void:
 	if game.player != null and not is_open and game.items.can_use(chosen):
 		var kind: ItemKind = ItemCatalog.kind(_held(ItemWorld.BACKPACK, chosen).kind)
 		_hint.text = "F: %s %s" % [kind.verb(), kind.title]
+		if game.items.can_smash(chosen):
+			_hint.text += "   Q: Smash it"
 
 
 func _held(where: int, slot: int) -> ItemStack:

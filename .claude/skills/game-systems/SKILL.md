@@ -20,6 +20,8 @@ All data is in `game/data/`.
 | **To affect whoever is near:** stench, song, warmth, fear | `gives_off` on the condition |
 | **Food or drink** | `"holds": {"rum": 0.33}` in `items.json`, in liters. F uses what's in hand |
 | **To put it on or in a thing** | On the host: `game.conditions.pour(ConditionWorld.player(id), &"on", {&"goo": 0.5})` |
+| **A bottle or jar that smashes** | `"breaks": "smash"` beside `holds`, naming a burst in `effects.json`. Q smashes what's in hand, and it spills on the deck or whoever stands there |
+| **Two things to rub off on each other** | On the host: `game.conditions.touch(thing, [others])`. Only what's `on` them spreads |
 | **To read a stat** | `game.conditions.stat(&"walk")` for this PC's player |
 | **A new stat** | One line in `game/things/stats.gd` **and the code that reads it**, together |
 | **A new kind of thing** | An entry in `things.json`, then on the host `game.conditions.add(&"slime/7", &"slime", where)`, with `where` returning its position, and `remove` when it's gone. Read it with `game.conditions.on_thing(&"slime/7")` on every PC |
@@ -50,8 +52,10 @@ and on the condition `slimed`: `"gives_off": {"substance": "stench", "to": "hear
 7. Shares multiply (1 is normal), amounts add up (0 is normal). Multiply with what's there, never overwrite `motor.pace`.
 8. **Need a rule that isn't there?** Write it for everything, in `Things` or `Matter`, and have it use something up.
 
-Contact, spills and fire come next, so don't build your own.
+**Every ship's deck is already things,** one per section, with ids such as `ship/1/deck/3`. `game.decks.at(ship_id, spot)` finds one. A player touches the section they stand on, and every PC draws what's on it, in the colors of each condition's look.
 
-Test rules in `test_conditions.gd`, and several PCs in `test_condition_world.gd`.
+Fire comes next, so don't build your own.
+
+Test rules in `test_conditions.gd` and `test_contact.gd`, and several PCs in `test_condition_world.gd` and `test_spills.gd`.
 
 Read more only if you need it: [the layers, what's next, how an iceberg sings, and what other games learned](../../../docs/design/systems.md).
