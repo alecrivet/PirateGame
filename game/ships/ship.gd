@@ -1,0 +1,70 @@
+class_name Ship
+extends Node3D
+## A ship in the world. Its node sits at the drawn pose; players aboard move on its deck copy.
+
+## Longest gap covered by guessing ahead between two steps of the ship's rules.
+const MAX_GUESS: float = 0.1
+
+var state: ShipState = ShipState.new()
+var layout: ShipLayout
+var deck: DeckCopy
+
+var _model: SailModel
+
+
+func setup(id: int, ship_layout: ShipLayout) -> void:
+	state.id = id
+	layout = ship_layout
+	_model = SailModel.new(layout)
+	deck = DeckCopy.new(layout, id)
+	deck.top_level = true
+	add_child(deck)
+
+
+## Host only: moves the ship by its rules.
+func simulate(delta: float, time: float, is_blocked: Callable) -> void:
+	_model.step(state, delta, is_blocked)
+	state.time = time
+
+
+## Moves the drawn ship to where it is at this moment.
+func update_pose(time: float) -> void:
+	var ahead: float = clampf(time - state.time, 0.0, MAX_GUESS)
+	var shown: ShipState = ShipState.new()
+	shown.heading = state.heading + heading_rate() * ahead
+	shown.position = state.position + state.forward() * state.speed * ahead
+	transform = ShipFloat.pose(shown, time)
+
+
+func pose() -> Transform3D:
+	return transform
+
+
+## The ship's direction without its rocking, so a tilted deck doesn't turn falling into sliding.
+func facing() -> Basis:
+	return Basis(Vector3.UP, -state.heading)
+
+
+## Radians per second, clockwise.
+func heading_rate() -> float:
+	return 0.0 if state.aground else _model.turn_rate(state)
+
+
+## How fast a spot on the ship moves through the world.
+func velocity_at(world: Vector3) -> Vector3:
+	var ahead: Vector2 = state.forward()
+	var arm: Vector3 = world - transform.origin
+	var spin: Vector3 = Vector3(0.0, -heading_rate(), 0.0)
+	return Vector3(ahead.x, 0.0, ahead.y) * state.speed + spin.cross(Vector3(arm.x, 0.0, arm.z))
+
+
+## Distance from the hull's outline to a spot given relative to the ship; 0 inside it.
+func outside_distance(local: Vector3) -> float:
+	var at: Vector2 = Vector2(local.x, local.z)
+	if Geometry2D.is_point_in_polygon(at, layout.outline):
+		return 0.0
+	var nearest: float = INF
+	for i: int in layout.outline.size():
+		var next: Vector2 = layout.outline[(i + 1) % layout.outline.size()]
+		nearest = minf(nearest, at.distance_to(Geometry2D.get_closest_point_to_segment(at, layout.outline[i], next)))
+	return nearest
