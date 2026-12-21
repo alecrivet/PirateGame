@@ -185,12 +185,13 @@ func _refresh() -> void:
 
 
 func _show_hint() -> void:
+	_hint.text = ""
+	if game.player != null and not is_open and game.items.can_use(chosen):
+		var kind: ItemKind = ItemCatalog.kind(_held(ItemWorld.BACKPACK, chosen).kind)
+		_hint.text = "F: %s %s" % [kind.verb(), kind.title]
 	var held: ItemStack = _held(ItemWorld.BACKPACK, chosen)
-	var kind: ItemKind = ItemCatalog.kind(held.kind) if held != null else null
-	if kind != null and GunCatalog.kind(kind.id) != null and not is_open:
-		_hint.text = "Click: fire %s" % kind.title
-		return
-	_hint.text = "F: %s %s" % [kind.verb(), kind.title] if kind != null and kind.verb() != "" and not is_open else ""
+	if held != null and not is_open and game.guns.gun(held.kind) != null:
+		_hint.text = "Click: fire %s" % ItemCatalog.kind(held.kind).title
 
 
 func _held(where: int, slot: int) -> ItemStack:

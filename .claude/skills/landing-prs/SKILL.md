@@ -25,7 +25,7 @@ Can't merge because you lack access? Comment `ready: green, no conflicts` and me
 
 ## Revert
 
-Broke the game or the tests, and the fix isn't obvious within 10 minutes? Revert first, then investigate.
+Broke the game or the tests, and the fix isn't obvious within 10 minutes? If it has a [feature flag](../feature-flags/SKILL.md), switch that off. Otherwise revert first, then investigate.
 
 | Merged with | Undo | Land it again |
 |-|-|-|
@@ -37,7 +37,7 @@ Reverts go through a pull request too, and merge as soon as they're green. Say w
 ## Make them easy to land
 
 - One idea, ideally under 300 lines. Open it the day you start.
-- Unfinished is fine if it's off by default or not connected yet.
+- Unfinished is fine if it's switched off. See the `feature-flags` skill.
 - In `main.gd` and `world.json`, conflicts are usually two people each adding a line. Keep both.
 
 ## These wait for one person to read them

@@ -145,6 +145,20 @@ func test_nobody_fires_what_they_do_not_hold() -> void:
 	equal(shots[0], 0, "not at the wheel")
 
 
+func test_switched_off_nobody_fires() -> void:
+	await _start(true)
+	await _arm(friend, &"blunderbuss")
+	for game: Game in [host, friend]:
+		game.net.features.override(&"guns", false)
+	var shots: Array = [0]
+	host.guns.fired.connect(func(_a: int, _b: GunKind, _c: Vector3, _d: Vector3) -> void: shots[0] += 1)
+	friend.guns.pull_trigger()
+	friend.guns._fire.rpc_id(1, &"blunderbuss", Vector3.FORWARD)
+	await wait(0.3)
+	equal(shots[0], 0, "the host refuses")
+	equal(friend.guns.own_gun(), null, "and there's no crosshair")
+
+
 func test_everyone_sees_what_is_in_your_hands() -> void:
 	await _start(true)
 	await _arm(host, &"blunderbuss")

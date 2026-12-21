@@ -48,19 +48,24 @@ func _init(owner_game: Game) -> void:
 	GunCatalog.kinds()
 
 
+## How an item shoots, or null if it doesn't, or if guns are switched off in this game.
+func gun(id: StringName) -> GunKind:
+	return GunCatalog.kind(id) if game.net.features.on(&"guns") else null
+
+
 # --- This player ---
 
 ## The gun in this player's hands, or null.
 func own_gun() -> GunKind:
-	return GunCatalog.kind(game.hands.held_by(game.net.my_id()))
+	return gun(game.hands.held_by(game.net.my_id()))
 
 
 ## From 0, just fired, to 1, loaded.
 func loaded() -> float:
-	var gun: GunKind = own_gun()
-	if gun == null:
+	var own: GunKind = own_gun()
+	if own == null:
 		return 0.0
-	return clampf(1.0 - (_own_ready_at.get(gun.id, 0.0) - _time) / gun.reload, 0.0, 1.0)
+	return clampf(1.0 - (_own_ready_at.get(own.id, 0.0) - _time) / own.reload, 0.0, 1.0)
 
 
 func pull_trigger() -> void:
@@ -93,22 +98,22 @@ func _is_busy(state: PlayerState) -> bool:
 @rpc("any_peer", "call_local", "reliable")
 func _fire(id: StringName, aim: Vector3) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
-	var gun: GunKind = GunCatalog.kind(id)
+	var kind: GunKind = gun(id)
 	var state: PlayerState = game.state_of(asker)
-	if not game.net.is_host() or gun == null or state == null or game.hands.held_by(asker) != id or _is_busy(state):
+	if not game.net.is_host() or kind == null or state == null or game.hands.held_by(asker) != id or _is_busy(state):
 		return
 	if not aim.is_finite() or aim.length() < 0.5:
 		return
 	var ready_at: Dictionary = _ready_at.get_or_add(asker, {})
 	if _time < ready_at.get(id, 0.0) - LEEWAY:
 		return
-	ready_at[id] = _time + gun.reload
+	ready_at[id] = _time + kind.reload
 	aim = aim.normalized()
 	var from: Vector3 = game.world_place(state) + Vector3.UP * CHEST
 	var ship: Ship = game.ships.get(state.ship_id)
 	_last_shot += 1
 	_shoot.rpc(_last_shot, asker, id, from, aim, ship.velocity_at(from) if ship != null else Vector3.ZERO, game.clock.now())
-	_throw(asker, -aim * gun.kick)
+	_throw(asker, -aim * kind.kick)
 
 
 func _throw(player: int, push: Vector3) -> void:
@@ -156,16 +161,16 @@ func _burst_at(kind: GunKind, at: Vector3) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _shoot(number: int, shooter: int, id: StringName, from: Vector3, aim: Vector3, carried: Vector3, time: float) -> void:
-	var gun: GunKind = GunCatalog.kind(id)
+	var kind: GunKind = GunCatalog.kind(id)
 	var pellets: Array[Pellet] = []
-	for way: Vector3 in Pellet.scatter(gun, aim, number):
-		pellets.append(Pellet.new(gun, from, way * gun.speed + carried))
+	for way: Vector3 in Pellet.scatter(kind, aim, number):
+		pellets.append(Pellet.new(kind, from, way * kind.speed + carried))
 	_shots[number] = pellets
 	_shooters[number] = shooter
 	if shooter == game.net.my_id():
-		_own_ready_at[id] = _time + gun.reload
+		_own_ready_at[id] = _time + kind.reload
 		game.player.face(aim)
-	fired.emit(shooter, gun, from, aim)
+	fired.emit(shooter, kind, from, aim)
 	# It left a moment ago on the host, and must burst here at about the same time.
 	for i: int in floori(clampf(game.clock.now() - time, 0.0, 0.3) / Pellet.STEP):
 		_fly(number, Pellet.STEP)

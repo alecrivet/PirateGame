@@ -2,16 +2,15 @@
 
 The fun of this game should come from things meeting that nobody planned: a drunk helmsman, in goo, during a boarding. That only happens if everything speaks the same small language. **Now** is in the game; **next** is a proposal.
 
-## The choice: shared parts described as data, not ECS
+## The one way
 
-| Option | Verdict |
-|-|-|
-| **Parts described as data, on ordinary Godot nodes** | Yes. A thing is a bundle of conditions, stats and tags, and one set of rules works on all of them |
-| Full ECS | No. It gives speed with tens of thousands of things, and costs us Godot's physics and scenes. What makes behavior emerge is shared *rules*, not how memory is laid out |
-| Classes that inherit: `BurningCrate` | Never. Ten things in five states would need fifty classes |
-| Code for each pair: "if rum meets sea" | Never. Fifty things have over a thousand pairs |
+A thing is a bundle of conditions, stats and tags, described as data, and **one** set of rules works on all of them. Never write:
 
-We keep the useful half of ECS: **state is plain data, rules are separate, and anything can have any part.**
+- **A class for each state:** `BurningCrate`. Ten things in five states would need fifty.
+- **Code for each pair:** "if rum meets sea". Fifty things have over a thousand pairs.
+- **A second system** for buffs, curses or hunger. They're all conditions.
+
+It's the structure in [architecture.md](architecture.md#one-way-to-build-things), used for behavior.
 
 ## The language
 
