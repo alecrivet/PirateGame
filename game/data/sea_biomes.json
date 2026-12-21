@@ -1,7 +1,7 @@
 {
 	"goo": {
-		"name": "Gooey water",
-		"patch_size": 220.0,
+		"name": "The Snotwater",
+		"patch_size": 600.0,
 		"share": 0.35,
 		"clear_of_dock": 90.0,
 		"ship_pace": 0.55,
@@ -11,8 +11,8 @@
 		"creatures": {}
 	},
 	"ice": {
-		"name": "Icebergs",
-		"patch_size": 300.0,
+		"name": "The Groaning",
+		"patch_size": 750.0,
 		"share": 0.35,
 		"clear_of_dock": 140.0,
 		"ship_pace": 1.0,
