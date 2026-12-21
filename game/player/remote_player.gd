@@ -2,6 +2,11 @@ class_name RemotePlayer
 extends Node3D
 ## Another person's pirate, drawn smoothly from the updates they send.
 
+## After lost updates, a wrong guess is put right at this speed (m/s) instead of in one jump.
+const CATCH_UP: float = 3.0
+## Anything farther than this is a real change of place, so it isn't smoothed.
+const TELEPORT: float = 4.0
+
 ## The newest update, or null.
 var latest: PlayerState = null
 var visual: PirateVisual = PirateVisual.new()
@@ -9,6 +14,9 @@ var ships: Dictionary[int, Ship] = {}
 
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 var _name: Label3D = Label3D.new()
+## How far they're drawn from where the updates say, while catching up.
+var _offset: Vector3 = Vector3.ZERO
+var _drawn_time: float = -INF
 
 
 func _init() -> void:
@@ -32,8 +40,14 @@ func push(state: PlayerState) -> void:
 	if latest != null and state.ship_id != latest.ship_id:
 		# Rewrite where they were in terms of where they are now, so they don't jump across.
 		_buffer.map_values(func(old: PlayerState) -> PlayerState: return _convert(old, state.ship_id))
+		_offset = _facing(state.ship_id).inverse() * _facing(latest.ship_id) * _offset
 	latest = state
+	var before: PlayerState = shown_at(_drawn_time)
 	_buffer.push(state.time, state)
+	if before != null:
+		_offset += before.position - shown_at(_drawn_time).position
+		if _offset.length() > TELEPORT:
+			_offset = Vector3.ZERO
 
 
 ## Where to draw them at this moment, relative to their ship if they're on one.
@@ -43,14 +57,20 @@ func shown_at(time: float) -> PlayerState:
 
 func draw(time: float, delta: float) -> void:
 	var state: PlayerState = shown_at(time)
+	_drawn_time = time
+	_offset = _offset.move_toward(Vector3.ZERO, CATCH_UP * delta)
 	visible = state != null and (state.ship_id < 0 or ships.has(state.ship_id))
 	if not visible:
 		return
-	var local: Transform3D = Transform3D(Basis(Vector3.UP, state.yaw), state.position)
+	var local: Transform3D = Transform3D(Basis(Vector3.UP, state.yaw), state.position + _offset)
 	var ship: Ship = ships.get(state.ship_id)
 	transform = ship.pose() * local if ship != null else local
 	var steering: bool = ship != null and ship.state.wheel_holder == state.id
 	visual.show_state(state.mode, state.speed, not state.airborne, delta, steering)
+
+
+func _facing(ship_id: int) -> Basis:
+	return ships[ship_id].facing() if ships.has(ship_id) else Basis.IDENTITY
 
 
 func _blend(a: PlayerState, b: PlayerState, weight: float) -> PlayerState:
