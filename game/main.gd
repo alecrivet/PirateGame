@@ -9,11 +9,14 @@ extends Node
 ##   --quit-after=SECONDS     close by itself
 ##   --report=PATH            write what happened as JSON when closing
 ##   --linger=SECONDS         after reporting, wait this long before leaving
-##   --menu=NAME              open a screen after starting: backpack or hold
+##   --menu=NAME              open a screen. Before a game: home, host, join, settings or waiting.
+##                            In one, with --host: backpack, hold, pause or pause_settings
 
 var _world: World = World.new()
 var _game: Game = Game.new(_world)
-var _menu: TrialMenu
+var _menu: MainMenu = MainMenu.new()
+var _menu_view: MenuView = MenuView.new()
+var _pause: PauseMenu = PauseMenu.new()
 var _left_reason: String = ""
 var _recorder: Recorder = null
 var _sea_sound: SeaSound = SeaSound.new()
@@ -21,6 +24,9 @@ var _sea_sound: SeaSound = SeaSound.new()
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	# Pictures and robots must come out the same on every PC. The tests choose for themselves.
+	if get_tree().current_scene == self:
+		Settings.use_file("" if Options.has("shot") or Options.has("robot") else Settings.SAVED)
 	_game.start_aboard = Options.text("spawn") == "sloop"
 	add_child(_game)
 	add_child(_sea_sound)
@@ -42,20 +48,22 @@ func _ready() -> void:
 	inventory.toggled.connect(func(now: bool) -> void: hud.quiet = now)
 	_game.net.left.connect(_on_left)
 	_game.started.connect(func() -> void:
-		_menu.hide()
 		if not Options.has("shot") and not Options.has("robot"):
 			MouseGrab.hold())
-	match Options.text("menu"):
-		"backpack":
-			_game.started.connect(inventory.open)
-		"hold":
-			_game.started.connect(func() -> void:
-				_game.player.board(_game.ships[Game.SLOOP], _game.ships[Game.SLOOP].layout.points[&"hatch"])
-				inventory.open(Game.SLOOP))
-	_menu = TrialMenu.new()
-	_menu.net = _game.net
-	_menu.clock = _game.clock
+	_menu_view.game = _game
+	add_child(_menu_view)
+	_menu_view.open()
+	_menu.game = _game
+	_menu.quit_asked.connect(_quit)
 	add_child(_menu)
+	_pause.game = _game
+	_pause.toggled.connect(func(now: bool) -> void: hud.quiet = now)
+	add_child(_pause)
+	if Options.has("menu"):
+		_open_screen(Options.text("menu"), inventory)
+	elif Options.has("at"):
+		# A picture of a place.
+		_menu.hide()
 	if Options.has("robot"):
 		var robot: Robot = Robot.new()
 		robot.game = _game
@@ -83,10 +91,34 @@ func _ready() -> void:
 		_game.net.join(Transport.direct_client(target.get_slice(":", 0), target.get_slice(":", 1).to_int()), player_name)
 
 
+func _process(_delta: float) -> void:
+	AudioServer.set_bus_volume_linear(0, Settings.number(&"volume"))
+
+
+func _open_screen(title: String, inventory: InventoryScreen) -> void:
+	match title:
+		"backpack":
+			_game.started.connect(inventory.open)
+		"hold":
+			_game.started.connect(func() -> void:
+				_game.player.board(_game.ships[Game.SLOOP], _game.ships[Game.SLOOP].layout.points[&"hatch"])
+				inventory.open(Game.SLOOP))
+		"pause":
+			_game.started.connect(_pause.open)
+		"pause_settings":
+			_game.started.connect(_pause.open_settings)
+		_:
+			if not _menu.has_page(title):
+				printerr("There is no screen called \"%s\"" % title)
+				get_tree().quit(1)
+				return
+			_menu.open(title)
+
+
 func _on_left(reason: String) -> void:
 	_left_reason = reason
 	MouseGrab.release()
-	_menu.show()
+	_menu_view.open()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -102,7 +134,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_game.player.camera.zoom(0.5)
 			MOUSE_BUTTON_LEFT:
-				if not _menu.visible:
+				if not _pause.visible:
 					MouseGrab.hold()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		match (event as InputEventKey).physical_keycode:
@@ -110,11 +142,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				if captured:
 					_game.use()
 			KEY_ESCAPE:
-				if captured:
-					MouseGrab.release()
+				if _pause.visible:
+					_pause.back()
 				else:
-					MouseGrab.hold()
-				_menu.visible = captured
+					_pause.open()
 
 
 func _notification(what: int) -> void:
