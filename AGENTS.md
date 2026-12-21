@@ -18,7 +18,7 @@ Every answer must be yes:
 3. **Could there be a hundred?** The next one of its kind needs a data entry and maybe a model, not new code.
 4. **Did you play it?** Say in the pull request what you did in the running game and what happened.
 
-Work that isn't connected yet can still land, but it isn't done. Keep its issue open and say what's missing.
+Work that isn't finished can still land, switched off with a [feature flag](.claude/skills/feature-flags/SKILL.md), but it isn't done. Keep its issue open and say what's missing.
 
 ### Worlds worth caring about
 
@@ -39,6 +39,7 @@ Anyone can generate ten thousand islands that nobody remembers. The hard part is
 - **Generate the world, never place it.** Everything in it comes from the seed and the rules. No fixed coordinates, no "island one". A hand-made piece, such as a temple, is fine when rules decide where it goes.
 - **Content is data, behavior is code.** Each biome, creature, item and kind of island is an entry with a permanent name. No `if` or `match` on a particular one, because that's how the hundredth becomes impossible to add.
 - **Build the system, not the request.** A request describes one example. Find the system it belongs to and extend that. If there isn't one, build the smallest one that fits the request and the next thing like it.
+- **One way to do each thing.** The structure is settled: data entry, plain state, plain rules, and a Godot node that draws. Don't mix in ECS or another pattern, and don't build a second system for a job that has one. The list is in `docs/design/architecture.md`.
 - **Fail loudly.** Check all content when the game starts. A missing value, unknown name or typo stops it with a clear error. Never fill in a default or skip the entry, because that hides the mistake.
 - **Stand-ins leave when the real thing arrives,** in the same pull request. Only tests may keep one.
 - **Experiments answer one question, then get deleted.** Keep them out of `game/`, and never copy one in. Build the real version from what you learned.
@@ -78,6 +79,9 @@ This page is enough to start. Then open **one** guide below. Each is about a pag
 | Something players carry: tools, weapons, food, treasure | `.claude/skills/add-item/SKILL.md` |
 | Models, color, light | `.claude/skills/art-direction/SKILL.md` |
 | Props, buildings, creatures, ships, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
+| One thing affecting another: conditions, stats, food, curses, damage over time | `.claude/skills/game-systems/SKILL.md` |
+| Particles, splashes, smoke, flashes | `.claude/skills/vfx/SKILL.md` |
+| Something big, risky or half done: switch it off with a flag | `.claude/skills/feature-flags/SKILL.md` |
 | Anything other players must see | `.claude/skills/replication/SKILL.md` |
 | Enemies, crew, robots, finding a way | `.claude/skills/ai-navigation/SKILL.md` |
 | Running or writing tests | `.claude/skills/headless-testing/SKILL.md` |

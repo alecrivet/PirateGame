@@ -8,10 +8,11 @@ var quiet: bool = false
 
 var _prompt: Label = Label.new()
 var _notice: Label = Label.new()
+var _conditions: Label = Label.new()
 
 
 func _ready() -> void:
-	for label: Label in [_prompt, _notice]:
+	for label: Label in [_prompt, _notice, _conditions]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", 22)
 		label.add_theme_constant_override("outline_size", 8)
@@ -22,12 +23,31 @@ func _ready() -> void:
 	_notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
 	_notice.grow_horizontal = Control.GROW_DIRECTION_BOTH
 
+	_conditions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 20)
+	_conditions.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_conditions.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
 
 func _process(_delta: float) -> void:
 	# Without a kind it is only news, such as a full backpack.
 	_prompt.text = ("E: " if game.interaction.kind != &"" else "") + game.interaction.prompt
 	_prompt.visible = not quiet
 	_notice.text = _notice_text()
+	_conditions.text = _conditions_text()
+
+
+## Such as "Drunk x2  31 s", one to a line.
+func _conditions_text() -> String:
+	if game.player == null:
+		return ""
+	var own: Conditions = game.conditions.of(game.player.id)
+	var time: float = game.conditions.now()
+	var lines: PackedStringArray = []
+	for id: StringName in own.current(time):
+		var level: int = own.level(id, time)
+		lines.append("%s%s  %d s" % [ConditionCatalog.kind(id).title, " x%d" % level if level > 1 else "",
+				ceili(own.remaining(id, time))])
+	return "\n".join(lines)
 
 
 func _notice_text() -> String:

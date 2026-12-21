@@ -70,7 +70,7 @@ func pace() -> float:
 
 ## Whether this player stands at a ship's hatch.
 func at_hatch(ship_id: int) -> bool:
-	return game.player != null and _is_at_hatch(_state_of(game.net.my_id()), ship_id, _hatch_reach)
+	return game.player != null and _is_at_hatch(game.state_of(game.net.my_id()), ship_id, _hatch_reach)
 
 
 ## The use key does whatever is closest: the thing it would do anyway, or something here.
@@ -118,6 +118,17 @@ func drop(from: int, slot: int, count: int) -> void:
 		_drop.rpc_id(1, from, slot, count, _seen(from, slot))
 
 
+## Eats or drinks one from the backpack.
+func use(slot: int) -> void:
+	if can_use(slot):
+		_use.rpc_id(1, slot, _seen(BACKPACK, slot))
+
+
+## Whether what's in this slot of the backpack can be eaten or drunk.
+func can_use(slot: int) -> bool:
+	return game.net.features.on(&"conditions") and _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).use.is_empty()
+
+
 func pick_up(drop_id: int) -> void:
 	_pick_up.rpc_id(1, drop_id)
 
@@ -156,7 +167,7 @@ func _sort(where: int) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _drop(from: int, slot: int, count: int, kind: StringName) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
-	var state: PlayerState = _state_of(asker)
+	var state: PlayerState = game.state_of(asker)
 	if state == null or not _may_take(asker, from, slot, kind):
 		return
 	var stack: ItemStack = _reachable(asker, from).take(slot, count)
@@ -166,9 +177,19 @@ func _drop(from: int, slot: int, count: int, kind: StringName) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
+func _use(slot: int, kind: StringName) -> void:
+	var asker: int = multiplayer.get_remote_sender_id()
+	if not game.net.features.on(&"conditions") or not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).use.is_empty():
+		return
+	_packs[asker].take(slot, 1)
+	game.conditions.change(asker, ItemCatalog.kind(kind).use)
+	_share(asker, [BACKPACK])
+
+
+@rpc("any_peer", "call_local", "reliable")
 func _pick_up(drop_id: int) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
-	var state: PlayerState = _state_of(asker)
+	var state: PlayerState = game.state_of(asker)
 	var found: DroppedItem = drops.get(drop_id)
 	if not game.net.is_host() or state == null or found == null or not _packs.has(asker):
 		return
@@ -195,7 +216,7 @@ func _reachable(asker: int, where: int) -> Storage:
 		return null
 	if where == BACKPACK:
 		return _packs.get(asker)
-	return hold(where) if _is_at_hatch(_state_of(asker), where, _hatch_reach + LEEWAY) else null
+	return hold(where) if _is_at_hatch(game.state_of(asker), where, _hatch_reach + LEEWAY) else null
 
 
 ## Finds a spot by the player's feet: on the deck, on the ground, or on the water.
@@ -337,13 +358,6 @@ func _draw_drops() -> void:
 	var time: float = game.clock.render_time()
 	for drop: DroppedItem in drops.values():
 		drop.draw(time)
-
-
-## Null if they haven't arrived yet.
-func _state_of(id: int) -> PlayerState:
-	if id == game.net.my_id():
-		return game.player.current_state(0.0) if game.player != null else null
-	return game.remotes[id].latest if game.remotes.has(id) else null
 
 
 func _world_place(state: PlayerState) -> Vector3:

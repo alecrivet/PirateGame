@@ -4,6 +4,8 @@ extends RefCounted
 
 const PATH: String = "res://data/items.json"
 const CATEGORIES: Array[String] = ["material", "tool", "weapon", "food", "drink"]
+## What using an item of each category is called. The others can't be used yet.
+const VERBS: Dictionary[String, String] = {"food": "Eat", "drink": "Drink"}
 const TEXTS: Array[String] = ["name", "category", "model", "about"]
 const COUNTS: Array[String] = ["stack", "start_in_hold", "start_in_pack"]
 const REQUIRED: Array[String] = ["name", "category", "weight", "stack", "model", "about"]
@@ -59,10 +61,16 @@ static func _problem(item: Variant) -> String:
 				return ": \"weight\" must be a number"
 			if value < 0.0:
 				return ": \"weight\" can't be negative"
+		elif key == "use":
+			var issue: String = ConditionCatalog.problem_with_changes(value, ConditionCatalog.kinds())
+			if issue != "":
+				return ": \"use\"" + issue
 		else:
 			return " has an unknown setting called \"%s\"" % key
 	if not settings["category"] in CATEGORIES:
 		return ": there is no category called \"%s\"" % settings["category"]
+	if settings.has("use") and not VERBS.has(settings["category"]):
+		return ": something of category \"%s\" can't be used yet" % settings["category"]
 	if not ResourceLoader.exists("res://assets/models/%s.glb" % settings["model"]):
 		return ": there is no model called \"%s\"" % settings["model"]
 	return ""
@@ -88,4 +96,7 @@ static func _load() -> void:
 		found.about = settings["about"]
 		found.start_in_hold = int(settings.get("start_in_hold", 0))
 		found.start_in_pack = int(settings.get("start_in_pack", 0))
+		var use: Dictionary = settings.get("use", {})
+		for condition: String in use:
+			found.use[StringName(condition)] = int(use[condition])
 		_kinds[found.id] = found
