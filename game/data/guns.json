@@ -1,0 +1,4 @@
+{
+	"blunderbuss": {"pellets": 14, "spread": 9.0, "speed": 90.0, "drop": 0.0, "range": 10.0, "fuse": 0.0, "bounce": 0.0, "blast": 0.0, "push": 2.5, "kick": 11.0, "reload": 2.5, "sound": "blunderbuss"},
+	"grenade_launcher": {"pellets": 1, "spread": 0.0, "speed": 22.0, "drop": 16.0, "range": 200.0, "fuse": 2.2, "bounce": 0.55, "blast": 6.0, "push": 17.0, "kick": 5.0, "reload": 3.0, "sound": "grenade_launcher"}
+}

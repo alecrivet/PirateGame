@@ -3,6 +3,10 @@ extends Node3D
 ## This PC's own player: takes input, moves, and draws the pirate and camera.
 
 const LOWEST: float = -50.0
+## The camera steps aside this far while aiming a gun.
+const SHOULDER: float = 0.9
+## Seconds the player keeps facing where they shot.
+const FACE_SHOT: float = 0.8
 
 var id: int = 0
 var motor: PlayerMotor = PlayerMotor.new()
@@ -12,9 +16,11 @@ var visual: PirateVisual = PirateVisual.new()
 var read_input: Callable = _read_keyboard
 var ground: Ground
 var frozen: bool = true
+var aiming: bool = false
 
 var _facing: float = 0.0
 var _speed: float = 0.0
+var _face_shot: float = 0.0
 var _last_ship: Ship = null
 var _before: Vector3 = Vector3.ZERO
 var _after: Vector3 = Vector3.ZERO
@@ -43,6 +49,8 @@ func step(delta: float) -> MoveInput:
 		input = MoveInput.new()
 		_facing = 0.0
 		motor.settle_at(motor.ship.layout.points[&"wheel"], delta)
+	elif _face_shot > 0.0:
+		_face_shot -= delta
 	elif input.direction != Vector2.ZERO:
 		_facing = lerp_angle(_facing, camera.yaw + atan2(-input.direction.x, -input.direction.y), 1.0 - exp(-delta * 14.0))
 	motor.step(input, camera.yaw, delta)
@@ -61,7 +69,14 @@ func draw(delta: float) -> void:
 		shown = motor.ship.pose() * shown
 	visual.transform = shown
 	visual.show_state(motor.mode, _speed, _on_ground(), delta, is_steering())
+	camera.shoulder = lerpf(camera.shoulder, SHOULDER if aiming and not is_steering() else 0.0, 1.0 - exp(-delta * 10.0))
 	camera.follow(shown.origin, motor.ship)
+
+
+## Turns to where a shot went.
+func face(aim: Vector3) -> void:
+	_facing = atan2(-aim.x, -aim.z) + (motor.ship.state.heading if motor.ship != null else 0.0)
+	_face_shot = FACE_SHOT
 
 
 func place(world: Transform3D) -> void:

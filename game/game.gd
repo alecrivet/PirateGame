@@ -17,6 +17,8 @@ var ships: Dictionary[int, Ship] = {}
 var controls: Dictionary[int, ShipControl] = {}
 var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
+var hands: Hands
+var guns: Gunnery
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -44,6 +46,10 @@ func _init(land: Ground = null) -> void:
 	net.player_removed.connect(_on_player_removed)
 	items = ItemWorld.new(self)
 	add_child(items)
+	hands = Hands.new(self)
+	add_child(hands)
+	guns = Gunnery.new(self)
+	add_child(guns)
 
 
 func use() -> void:
@@ -60,6 +66,25 @@ func use() -> void:
 			items.pick_up(interaction.target)
 		&"hold":
 			items.hold_opened.emit(interaction.ship.state.id)
+
+
+## Where a player is, or null if they haven't arrived yet. On the host, others are a moment behind.
+func state_of(id: int) -> PlayerState:
+	if id == net.my_id():
+		return player.current_state(0.0) if player != null else null
+	return remotes[id].latest if remotes.has(id) else null
+
+
+## A player's feet in the world.
+func world_place(state: PlayerState) -> Vector3:
+	var ship: Ship = ships.get(state.ship_id)
+	return ship.pose() * state.position if ship != null else state.position
+
+
+func visual_of(id: int) -> PirateVisual:
+	if id == net.my_id():
+		return player.visual if player != null else null
+	return remotes[id].visual if remotes.has(id) else null
 
 
 func return_to_dock() -> void:

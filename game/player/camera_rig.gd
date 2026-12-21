@@ -14,6 +14,8 @@ var distance: float = 6.0
 ## Share of the ship's rocking the camera copies, from 0 (steady) to 1.
 var rocking: float = 0.3
 var sensitivity: float = 0.0025
+## How far the camera stands to the right, to aim past the player.
+var shoulder: float = 0.0
 
 
 func _init() -> void:
@@ -45,9 +47,9 @@ func follow(feet: Vector3, ship: Ship) -> void:
 		base = Basis(ship.facing().get_rotation_quaternion().slerp(ship.pose().basis.get_rotation_quaternion(), rocking))
 	basis = base * Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
 	var head: Vector3 = feet + base.y * HEAD
-	var wanted: Vector3 = head + basis.z * distance
+	var wanted: Vector3 = head + basis.z * distance + basis.x * shoulder
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(head, wanted)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
-		wanted = head + basis.z * maxf(head.distance_to(hit["position"]) - 0.3, 0.3)
+		wanted = head + head.direction_to(wanted) * maxf(head.distance_to(hit["position"]) - 0.3, 0.3)
 	position = wanted
