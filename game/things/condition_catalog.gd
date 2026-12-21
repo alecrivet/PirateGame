@@ -63,10 +63,21 @@ static func _problem(condition: Variant) -> String:
 	return _problem_with_gives_off(settings["gives_off"]) if settings.has("gives_off") else ""
 
 
-## SubstanceCatalog checks that the substance exists, because substances are read after conditions.
-static func _problem_with_gives_off(gives: Variant) -> String:
-	if not gives is Dictionary or gives.size() != GIVES_OFF.size() or not (gives as Dictionary).has_all(GIVES_OFF):
-		return ": \"gives_off\" must have a substance, to, liters and reach"
+## SubstanceCatalog checks that the substances exist, because substances are read after conditions.
+static func _problem_with_gives_off(list: Variant) -> String:
+	const SHAPE: String = ": \"gives_off\" must be a list, each with a substance, to, liters and reach"
+	if not list is Array or (list as Array).is_empty():
+		return SHAPE
+	for gives: Variant in list:
+		if not gives is Dictionary or gives.size() != GIVES_OFF.size() or not (gives as Dictionary).has_all(GIVES_OFF):
+			return SHAPE
+		var issue: String = _problem_with_one(gives)
+		if issue != "":
+			return issue
+	return ""
+
+
+static func _problem_with_one(gives: Dictionary) -> String:
 	for key: String in ["substance", "to"]:
 		if not gives[key] is String or gives[key] == "":
 			return ": \"%s\" must be text" % key
@@ -94,9 +105,11 @@ static func _load() -> void:
 		found.look = StringName(settings["look"])
 		for stat: String in settings["stats"]:
 			found.stats[StringName(stat)] = settings["stats"][stat]
-		if settings.has("gives_off"):
-			found.gives_off = StringName(settings["gives_off"]["substance"])
-			found.gives_off_to = StringName(settings["gives_off"]["to"])
-			found.gives_off_liters = settings["gives_off"]["liters"]
-			found.reach = settings["gives_off"]["reach"]
+		for entry: Dictionary in settings.get("gives_off", []):
+			var gives: ConditionKind.GivesOff = ConditionKind.GivesOff.new()
+			gives.substance = StringName(entry["substance"])
+			gives.to = StringName(entry["to"])
+			gives.liters = entry["liters"]
+			gives.reach = entry["reach"]
+			found.gives_off.append(gives)
 		_kinds[found.id] = found

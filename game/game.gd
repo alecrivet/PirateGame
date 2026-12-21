@@ -50,6 +50,7 @@ func _init(land: Ground = null) -> void:
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
 	add_child(PlayerEffects.new(self))
+	add_child(PropEffects.new(self))
 	rules = LiveRules.new(self)
 	add_child(rules)
 

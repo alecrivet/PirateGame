@@ -2,5 +2,7 @@
 	"sea_soaking": 8.0,
 	"drying_speed": 1.0,
 	"digesting_speed": 1.0,
-	"calming_speed": 1.0
+	"calming_speed": 1.0,
+	"echo": 0.5,
+	"sea_wake_distance": 180.0
 }

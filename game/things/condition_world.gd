@@ -19,6 +19,8 @@ func _init(owner_game: Game) -> void:
 	# Mistakes in the data stop the game at launch, not in the middle of a voyage.
 	SubstanceCatalog.kinds()
 	ThingCatalog.kinds()
+	SeaThings.kinds()
+	add_child(SeaThings.new(owner_game))
 	game.net.player_added.connect(_on_player_added)
 	game.net.player_removed.connect(func(id: int) -> void: _forget(player(id)))
 	game.net.left.connect(func(_reason: String) -> void:
@@ -40,6 +42,14 @@ func on_thing(thing: StringName) -> Conditions:
 
 func of(player_id: int) -> Conditions:
 	return on_thing(player(player_id))
+
+
+## Everything that has something the matter with it. Empty while this is switched off.
+func things() -> Array[StringName]:
+	var found: Array[StringName] = []
+	if game.net.features.on(&"conditions"):
+		found.assign(_conditions.keys())
+	return found
 
 
 ## One of this PC's player's Stats.
@@ -113,7 +123,7 @@ func _share(thing: StringName) -> void:
 		_receive.rpc(thing, _things.all[thing].conditions.to_data())
 
 
-func _place_of(id: int) -> Vector3:
+func place_of(id: int) -> Vector3:
 	var state: PlayerState = game.state_of(id)
 	if state == null:
 		return Vector3.INF
@@ -129,7 +139,7 @@ func _forget(thing: StringName) -> void:
 func _on_player_added(id: int) -> void:
 	if not game.net.is_host():
 		return
-	add(player(id), &"pirate", _place_of.bind(id))
+	add(player(id), &"pirate", place_of.bind(id))
 	if id != 1:
 		for thing: StringName in _conditions:
 			_receive.rpc_id(id, thing, _conditions[thing].to_data())

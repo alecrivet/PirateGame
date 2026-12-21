@@ -51,9 +51,33 @@ static func problem_with_liters(liters: Variant, place: StringName) -> String:
 ## What conditions give off must be a substance that can go there. Returns the first mistake, or "".
 static func problem_with_gives_off(conditions: Array[ConditionKind]) -> String:
 	for condition: ConditionKind in conditions:
-		if condition.gives_off != &"" and (kind(condition.gives_off) == null or not kind(condition.gives_off).lasts.has(condition.gives_off_to)):
-			return "conditions.json: \"%s\": no substance \"%s\" can be in the place \"%s\"" % [
-					condition.id, condition.gives_off, condition.gives_off_to]
+		for gives: ConditionKind.GivesOff in condition.gives_off:
+			if kind(gives.substance) == null or not kind(gives.substance).lasts.has(gives.to):
+				return "conditions.json: \"%s\": no substance \"%s\" can be in the place \"%s\"" % [
+						condition.id, gives.substance, gives.to]
+	return problem_with_rings(kinds().values(), conditions)
+
+
+## A substance may pass itself on, because echoes get quieter. Two that make each other would never stop.
+static func problem_with_rings(substances: Array, conditions: Array[ConditionKind]) -> String:
+	# Which substances each one leads to, through the conditions it gives.
+	var leads: Dictionary[StringName, Array] = {}
+	for substance: SubstanceKind in substances:
+		for condition: ConditionKind in conditions:
+			if substance.gives.values().any(func(gives: Dictionary) -> bool: return gives.has(condition.id)):
+				for gives: ConditionKind.GivesOff in condition.gives_off:
+					if gives.substance != substance.id:
+						leads.get_or_add(substance.id, []).append(gives.substance)
+	for start: StringName in leads:
+		var seen: Dictionary[StringName, bool] = {}
+		var next: Array = leads[start].duplicate()
+		while not next.is_empty():
+			var id: StringName = next.pop_back()
+			if id == start:
+				return "substances.json: \"%s\" leads back to itself through another substance, so it could go on forever" % start
+			if not seen.has(id):
+				seen[id] = true
+				next.append_array(leads.get(id, []))
 	return ""
 
 
@@ -107,6 +131,9 @@ static func _load() -> void:
 	if issue == "":
 		_read(JSON.parse_string(text))
 		issue = problem_with_gives_off(ConditionCatalog.kinds().values())
+	var echo: float = Tuning.number("matter.echo")
+	if issue == "" and (echo <= 0.0 or echo >= 1.0):
+		issue = "matter.json: \"echo\" must be above 0 and below 1, or a choir never ends"
 	if issue != "":
 		printerr("Substances: ", issue)
 		(Engine.get_main_loop() as SceneTree).quit(1)

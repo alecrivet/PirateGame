@@ -12,7 +12,10 @@
 		"most": 3,
 		"look": "rum_bubbles",
 		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20},
-		"gives_off": {"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 8}
+		"gives_off": [
+			{"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 8},
+			{"substance": "song", "to": "heart", "liters": 0.06, "reach": 55}
+		]
 	},
 	"fed": {
 		"name": "Well fed",
@@ -27,5 +30,13 @@
 		"most": 2,
 		"look": "glee",
 		"stats": {"walk": 1.05, "jump": 1.06}
+	},
+	"humming": {
+		"name": "Humming",
+		"about": "A shanty is stuck in you and it's leaking out. It takes the edge off the rum.",
+		"most": 2,
+		"look": "humming",
+		"stats": {"walk": 1.05, "digest": 1.5},
+		"gives_off": [{"substance": "song", "to": "heart", "liters": 0.06, "reach": 70}]
 	}
 }

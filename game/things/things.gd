@@ -25,9 +25,11 @@ func add(id: StringName, kind: StringName) -> Thing:
 
 func step(delta: float, speeds: Dictionary[StringName, float]) -> void:
 	# All of them give off what they had at the start of the step, so their order never matters.
+	var given: GivenOff = GivenOff.new()
 	for id: StringName in all:
 		for condition: StringName in all[id].conditions.levels:
-			_give_off(id, ConditionCatalog.kind(condition), all[id].conditions.level(condition) * delta)
+			_give_off(id, ConditionCatalog.kind(condition), all[id].conditions.level(condition) * delta, given)
+	given.arrive()
 	for thing: Thing in all.values():
 		thing.matter.step(delta, speeds, thing.conditions)
 	for thing: Thing in all.values():
@@ -35,9 +37,8 @@ func step(delta: float, speeds: Dictionary[StringName, float]) -> void:
 
 
 ## Some conditions reach everyone nearby: a drunk cheers up the crew.
-func _give_off(from: StringName, condition: ConditionKind, times: float) -> void:
-	if condition.gives_off == &"":
-		return
-	for id: StringName in all:
-		if id != from and all[id].at.distance_to(all[from].at) <= condition.reach:
-			all[id].matter.pour(condition.gives_off_to, condition.gives_off, condition.gives_off_liters * times)
+func _give_off(from: StringName, condition: ConditionKind, times: float, given: GivenOff) -> void:
+	for gives: ConditionKind.GivesOff in condition.gives_off:
+		for id: StringName in all:
+			if id != from and all[id].at.distance_to(all[from].at) <= gives.reach:
+				given.add(all[from].matter, all[id].matter, condition, gives, gives.liters * times)

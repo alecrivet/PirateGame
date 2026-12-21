@@ -79,6 +79,22 @@ def sail():
     return leveled(out, 0.8)
 
 
+def hum():
+    """One huge closed-mouth note that swells and sags, a little out of tune with itself. It repeats every 6 s."""
+    seconds = 6
+    count = RATE * seconds
+    out = [0.0] * count
+    # Whole numbers of waves, wobbles and swells fit in the loop, so it has no seam.
+    for voice, (hertz, loud, wobble) in enumerate(((82.5, 1.0, 27), (83.0, 0.7, 31), (123.0, 0.45, 23), (165.5, 0.3, 29))):
+        for harmonic, share in enumerate((1.0, 0.7, 0.55, 0.3, 0.2, 0.1, 0.07), 1):
+            for i in range(count):
+                turn = math.tau * i / count
+                phase = harmonic * (turn * hertz * seconds + 0.45 * math.sin(wobble * turn + voice))
+                swell = 0.8 + 0.2 * math.sin((voice + 1) * turn + 2 * voice)
+                out[i] += loud * share * swell * math.sin(phase)
+    return leveled(out, 0.7)
+
+
 def write_wav(path, samples, loop=False):
     values = array.array("h", (round(s * 32767) for s in samples))
     if sys.byteorder == "big":
@@ -97,6 +113,7 @@ def main():
     SOUNDS.mkdir(parents=True, exist_ok=True)
     write_wav(SOUNDS / "waves.wav", waves(), loop=True)
     write_wav(SOUNDS / "sail.wav", sail())
+    write_wav(SOUNDS / "hum.wav", hum(), loop=True)
     for path in sorted(SOUNDS.glob("*.wav")):
         print(f"{path.name}: {path.stat().st_size // 1024} KB")
 

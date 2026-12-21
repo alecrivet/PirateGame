@@ -10,6 +10,9 @@ const MOST_CUBES: int = 64
 const LONGEST: float = 2.0
 const SIZES: Array[float] = [0.0625, 0.125, 0.25]
 const MOST_COLORS: int = 4
+## A loop may also be heard. These are its sound's settings.
+const SOUND_NUMBERS: Array[String] = ["loudness", "full_distance", "heard_within"]
+const SOUND: String = "res://assets/sounds/%s.wav"
 ## Farther than this nobody can make out the cubes.
 const VISIBLE_TO: float = 60.0
 ## Closer than this a single cube would fill the screen, as when a wall pushes the camera in.
@@ -22,8 +25,14 @@ static func has(id: StringName) -> bool:
 	return _all().has(id)
 
 
+## What it sounds like, or empty.
+static func sound(id: StringName) -> Dictionary:
+	return _all()[id].get("sound", {})
+
+
 ## A new one, ready to add to whatever it belongs to. A burst removes itself when it's over.
-static func create(id: StringName) -> CPUParticles3D:
+## Size is how many times bigger than on a pirate.
+static func create(id: StringName, size: float = 1.0) -> CPUParticles3D:
 	var settings: Dictionary = _all()[id]
 	var made: CPUParticles3D = CPUParticles3D.new()
 	made.name = String(id).to_pascal_case()
@@ -39,8 +48,10 @@ static func create(id: StringName) -> CPUParticles3D:
 	made.initial_velocity_min = settings["speed"] * 0.5
 	made.initial_velocity_max = settings["speed"]
 	made.gravity = Vector3(0.0, settings["rise"], 0.0)
-	made.visibility_range_begin = VISIBLE_FROM
-	made.visibility_range_end = VISIBLE_TO
+	made.scale = Vector3.ONE * size
+	made.position.y *= size
+	made.visibility_range_begin = VISIBLE_FROM * size
+	made.visibility_range_end = VISIBLE_TO * size
 	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	made.mesh = _cube(settings["size"], settings["glows"])
 	made.color_initial_ramp = _steps(settings["colors"])
@@ -80,7 +91,7 @@ static func _problem(effect: Variant) -> String:
 		if not settings.has(key):
 			return " has no \"%s\"" % key
 	for key: String in settings:
-		if not key in KEYS:
+		if not key in KEYS and key != "sound":
 			return " has an unknown setting called \"%s\"" % key
 	if not settings["about"] is String or settings["about"] == "":
 		return ": \"about\" must say what it tells the player"
@@ -105,6 +116,21 @@ static func _problem(effect: Variant) -> String:
 	for color: Variant in colors:
 		if not color is String or not Color.html_is_valid(color):
 			return ": %s isn't a color such as \"#ECB840\"" % str(color)
+	return _problem_with_sound(settings["sound"]) if settings.has("sound") else ""
+
+
+static func _problem_with_sound(sound_settings: Variant) -> String:
+	if not sound_settings is Dictionary or sound_settings.size() != SOUND_NUMBERS.size() + 2 \
+			or not (sound_settings as Dictionary).has_all(SOUND_NUMBERS + ["name", "notes"]):
+		return ": \"sound\" must have a name, loudness, full_distance, heard_within and notes"
+	for key: String in SOUND_NUMBERS:
+		if not sound_settings[key] is float or sound_settings[key] <= 0.0:
+			return ": \"%s\" must be a number above 0" % key
+	if not ResourceLoader.exists(SOUND % sound_settings["name"]):
+		return ": there is no sound called \"%s\"" % sound_settings["name"]
+	var notes: Variant = sound_settings["notes"]
+	if not notes is Array or notes.is_empty() or not notes.all(_is_number):
+		return ": \"notes\" must be a list of semitones"
 	return ""
 
 

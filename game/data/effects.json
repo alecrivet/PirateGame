@@ -51,6 +51,20 @@
 		"rise": 0.3,
 		"glows": false
 	},
+	"humming": {
+		"about": "Something is humming, and not quite in tune.",
+		"kind": "loop",
+		"count": 8,
+		"seconds": 2.0,
+		"size": 0.125,
+		"colors": ["#4FD6C4", "#B4D6E0"],
+		"area": [0.5, 0.1, 0.5],
+		"height": 1.9,
+		"speed": 0.7,
+		"rise": 0.5,
+		"glows": true,
+		"sound": {"name": "hum", "loudness": 0.8, "full_distance": 5, "heard_within": 180, "notes": [-7.3, -5.0, 0.0, 2.7, 4.8]}
+	},
 	"splash": {
 		"about": "Someone hit the water.",
 		"kind": "burst",
