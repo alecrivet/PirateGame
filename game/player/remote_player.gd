@@ -11,12 +11,13 @@ const TELEPORT: float = 4.0
 var latest: PlayerState = null
 var visual: PirateVisual = PirateVisual.new()
 var ships: Dictionary[int, Ship] = {}
+## The moment last drawn.
+var drawn_time: float = -INF
 
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 var _name: Label3D = Label3D.new()
 ## How far they're drawn from where the updates say, while catching up.
 var _offset: Vector3 = Vector3.ZERO
-var _drawn_time: float = -INF
 
 
 func _init() -> void:
@@ -42,10 +43,10 @@ func push(state: PlayerState) -> void:
 		_buffer.map_values(func(old: PlayerState) -> PlayerState: return _convert(old, state.ship_id))
 		_offset = _facing(state.ship_id).inverse() * _facing(latest.ship_id) * _offset
 	latest = state
-	var before: PlayerState = shown_at(_drawn_time)
+	var before: PlayerState = shown_at(drawn_time)
 	_buffer.push(state.time, state)
 	if before != null:
-		_offset += before.position - shown_at(_drawn_time).position
+		_offset += before.position - shown_at(drawn_time).position
 		if _offset.length() > TELEPORT:
 			_offset = Vector3.ZERO
 
@@ -57,8 +58,9 @@ func shown_at(time: float) -> PlayerState:
 
 func draw(time: float, delta: float) -> void:
 	var state: PlayerState = shown_at(time)
-	_drawn_time = time
-	_offset = _offset.move_toward(Vector3.ZERO, CATCH_UP * delta)
+	# Not delta: a pause in the middle of a frame makes the two differ.
+	_offset = _offset.move_toward(Vector3.ZERO, CATCH_UP * maxf(time - drawn_time, 0.0))
+	drawn_time = time
 	visible = state != null and (state.ship_id < 0 or ships.has(state.ship_id))
 	if not visible:
 		return
