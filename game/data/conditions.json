@@ -1,0 +1,20 @@
+{
+	"wet": {
+		"name": "Wet",
+		"about": "Boots full of sea. It clears the head, though.",
+		"seconds": 30,
+		"most": 1,
+		"look": "drips",
+		"from": "swimming",
+		"stats": {"walk": 0.92, "jump": 0.92},
+		"lowers": {"drunk": 1}
+	},
+	"drunk": {
+		"name": "Drunk",
+		"about": "Braver, bouncier, and no longer in charge of your feet.",
+		"seconds": 45,
+		"most": 3,
+		"look": "rum_bubbles",
+		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20}
+	}
+}

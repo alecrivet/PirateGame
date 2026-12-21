@@ -31,7 +31,7 @@ New classes aren't found until the project is imported: `--headless --path game 
 - Test the plain rules class if you can: no scene, no waiting.
 - Time is simulated at 60 steps a second and runs faster than real time. Count steps; never wait on the PC's clock. Only networking and thread tests use `const REAL_TIME := true`.
 - Chance comes from a fixed seed. Put the seed in the failure message.
-- Slow file? `const SHARDS := 4` runs it as four processes. Each needs its own port, from `Options.number("shard")`.
+- Slow file? `const SHARDS := 4` runs it as four processes. Each needs its own port, from `Options.number("shard")`. `tools/test_ports.py` checks that no two files share any.
 - Break the code on purpose once, to see the test fail.
 
 ## When it goes wrong
