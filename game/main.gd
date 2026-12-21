@@ -7,6 +7,7 @@ extends Node
 ##   --report=PATH            write what happened as JSON when closing
 
 var _net: Session
+var _clock: NetClock
 var _left_reason: String = ""
 
 
@@ -15,6 +16,14 @@ func _ready() -> void:
 	_net = Session.new()
 	_net.name = "Net"
 	add_child(_net)
+	_clock = NetClock.new()
+	_clock.name = "Clock"
+	_clock.net = _net
+	add_child(_clock)
+	var menu: TrialMenu = TrialMenu.new()
+	menu.net = _net
+	menu.clock = _clock
+	add_child(menu)
 	_net.left.connect(func(reason: String) -> void: _left_reason = reason)
 	if Options.has("shot"):
 		add_child(ScreenshotTaker.new())
