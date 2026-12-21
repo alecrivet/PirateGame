@@ -5,9 +5,20 @@ const SHARDS := 2
 const SEEDS: int = 20
 const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 ## A ship lying at the dock, measured in the dock's own space: it can be on either side.
-const BERTH_NEAR: float = 7.0
+const BERTH_NEAR: float = 3.0
 const BERTH_FAR: float = 23.0
 const BERTH_WIDE: float = 8.0
+
+
+## The generated land as ships meet it.
+class Land extends Ground:
+	var generator: IslandGenerator
+
+	func dock_transform() -> Transform3D:
+		return generator.dock_transform()
+
+	func is_land(point: Vector2, draft: float) -> bool:
+		return generator.height(floori(point.x), floori(point.y)) > -draft
 
 
 func test_same_seed_gives_the_same_land() -> void:
@@ -144,6 +155,22 @@ func test_dock_numbers_match_the_model() -> void:
 	near(bounds.size.x, Tuning.number("world.dock_width"), 0.01, "width")
 	near(bounds.position.y, -6.0, 0.01, "posts")
 	model.free()
+
+
+## Uses the real ship and the real berth, so a change to either shows up here.
+func test_sloop_floats_at_its_berth_and_can_leave() -> void:
+	var layout: ShipLayout = ShipLayout.load_file("res://ships/sloop_layout.json")
+	var model: SailModel = SailModel.new(layout)
+	for world_seed: int in range(1, SEEDS + 1):
+		var land: Land = Land.new()
+		land.generator = IslandGenerator.new(world_seed)
+		var heading: float = land.berth_heading()
+		var out: Vector2 = Vector2(sin(heading), -cos(heading))
+		for along: int in range(0, 41, 2):
+			var place: Vector2 = land.berth_position(5.0) + out * along
+			var touching: int = model.touching(place, heading, land.is_blocked.bind(layout.draft))
+			equal(touching, 0, "seed %d: hull points aground %d m from the berth" % [world_seed, along])
+		land.free()
 
 
 ## A 12 m wide lane, at least 3 m deep all the way, found by searching column by column.

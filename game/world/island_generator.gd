@@ -25,12 +25,12 @@ const CARGO: Dictionary[Vector2, StringName] = {
 ## out to sea. Its posts reach 6 m down, so the seabed there is not left to chance.
 const HARBOR_SIDE: float = 9.0
 const HARBOR_INLAND: float = 4.0
-const HARBOR_OUT: float = 24.0
+const HARBOR_OUT: float = 23.0
 const HARBOR_DEPTH: float = 4.0
-## Where the seabed reaches that depth, in meters from the shore.
-const HARBOR_DROP: float = 6.0
+## Where the seabed reaches that depth, in meters from the shore. A sloop's stern lies 3 m out.
+const HARBOR_DROP: float = 3.0
 ## Beyond the level part, it blends into the natural ground over this distance.
-const HARBOR_FADE: float = 10.0
+const HARBOR_FADE: float = 8.0
 const BEACH_HEIGHT: float = 1.0
 
 
@@ -110,7 +110,7 @@ func island_centers() -> Array[Vector2]:
 
 ## Where to put the dock model, unchanged. The origin is in the middle of the shore end, on top of the
 ## planks. From there the dock runs world.dock_length out to sea along its own -Z, straight toward
-## island two, and is world.dock_width wide. A sloop fits along either side, from 7 m out.
+## island two, and is world.dock_width wide. A sloop fits along either side, from 3 m out.
 func dock_transform() -> Transform3D:
 	var turn: float = atan2(-_seaward.x, -_seaward.y)
 	return Transform3D(Basis(Vector3.UP, turn), Vector3(_shore.x, _dock_height, _shore.y))
