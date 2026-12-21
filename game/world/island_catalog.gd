@@ -48,12 +48,19 @@ static func main() -> IslandCatalog:
 	return _loaded
 
 
+## The kinds that can grow at a place, measured from the middle of the world.
+func growing_at(place: Vector2) -> Array[IslandKind]:
+	return kinds.values().filter(func(kind: IslandKind) -> bool: return kind.grows_at(place))
+
+
 ## Returns the first mistake, or "".
 static func check_text(text: String) -> String:
 	var json: JSON = JSON.new()
 	if json.parse(text) != OK:
 		return "islands.json is not valid JSON (line %d: %s)" % [json.get_error_line() + 1, json.get_error_message()]
 	var issue: String = _problem(json.data)
+	if issue == "":
+		issue = parse(text)._gap_problem()
 	return "" if issue == "" else "islands.json" + issue
 
 
@@ -69,6 +76,15 @@ static func parse(text: String) -> IslandCatalog:
 		made.kinds[StringName(id)] = _kind(StringName(id), data["kinds"][id])
 	made.first = made.kinds[StringName(data["first"])]
 	return made
+
+
+## Every place in the world needs at least one kind that can grow there.
+func _gap_problem() -> String:
+	for away: int in range(0, int(Tuning.number("world.radius")) + 1, 100):
+		for bearing: int in range(0, 360, 5):
+			if growing_at(Vector2.UP.rotated(deg_to_rad(bearing)) * away).is_empty():
+				return ": nothing grows %d m from the middle of the world, at %d degrees" % [away, bearing]
+	return ""
 
 
 static func _kind(id: StringName, entry: Dictionary) -> IslandKind:

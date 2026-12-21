@@ -239,7 +239,8 @@ func _terraced(climbed: float, offset: Vector2, spot: Vector2, kind: IslandKind)
 	var steps: float = kind.terraces
 	if kind.spiral > 0.0:
 		var around: float = (offset.angle() + PI) / TAU
-		var turn: float = climbed * steps - around
+		# One ledge more than there are turns: the last is the flat top.
+		var turn: float = climbed * (steps + 1.0) - around
 		return clampf((floorf(turn) + smoothstep(0.75, 1.0, turn - floorf(turn)) + around) / steps, 0.0, 1.0)
 	# Wavy edges, or it would look like a wedding cake.
 	var level: float = clampf(climbed + 0.12 * _ground.get_noise_2dv(spot / 70.0) * minf(climbed * 5.0, 1.0), 0.0, 1.0) * steps

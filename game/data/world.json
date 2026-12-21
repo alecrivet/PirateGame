@@ -22,5 +22,8 @@
 	"first_trip": 150.0,
 	"far_distance": 2000.0,
 	"far_block": 4.0,
-	"island_share": 0.85
+	"island_share": 0.85,
+	"arrival_distance": 30.0,
+	"arrival_leave": 120.0,
+	"arrival_seconds": 6.0
 }

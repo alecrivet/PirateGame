@@ -45,13 +45,18 @@ func _build(data: TerrainData, corner: Vector2i) -> ChunkGeometry:
 			var colors: Array[Color] = data.generator.colors(column.x, column.z, surface)
 			var top: Color = colors[0].srgb_to_linear()
 			var below: Color = colors[1].srgb_to_linear()
-			_add_side(TOP, Vector3(x, height, z), Vector3.UP, _shaded(top, column))
+			add_side(TOP, Vector3(x, height, z), Vector3.UP, shaded(top, column))
 			for i: int in 4:
 				var side: Vector2i = TerrainData.SIDES[i]
 				for y: int in range(heights[at + side.y * wide + side.x] + 1, height + 1):
 					var color: Color = top if y == height else below
-					_add_side(WALLS[i], Vector3(x, y - 1, z), Vector3(side.x, 0, side.y),
-							_shaded(color, Vector3i(column.x, y, column.z)))
+					add_side(WALLS[i], Vector3(x, y - 1, z), Vector3(side.x, 0, side.y),
+							shaded(color, Vector3i(column.x, y, column.z)))
+	return finish()
+
+
+## Everything added so far, as one shape.
+func finish() -> ChunkGeometry:
 	var shape: ChunkGeometry = ChunkGeometry.new()
 	shape.arrays.resize(Mesh.ARRAY_MAX)
 	shape.arrays[Mesh.ARRAY_VERTEX] = _points
@@ -62,18 +67,19 @@ func _build(data: TerrainData, corner: Vector2i) -> ChunkGeometry:
 	return shape
 
 
-func _add_side(corners: PackedVector3Array, at: Vector3, normal: Vector3, color: Color) -> void:
+## Corners go from 0 to 1, times the size.
+func add_side(corners: PackedVector3Array, at: Vector3, normal: Vector3, color: Color, size: Vector3 = Vector3.ONE) -> void:
 	var first: int = _points.size()
 	for corner: Vector3 in corners:
-		_points.append(at + corner)
+		_points.append(at + corner * size)
 		_normals.append(normal)
 		_colors.append(color)
 	for i: int in [0, 1, 2, 0, 2, 3]:
 		_order.append(first + i)
-		_faces.append(at + corners[i])
+		_faces.append(at + corners[i] * size)
 
 
 ## The same block always gets the same shade, whichever chunk or side it's drawn for.
-func _shaded(color: Color, block: Vector3i) -> Color:
+static func shaded(color: Color, block: Vector3i) -> Color:
 	var amount: float = 1.0 + SHADE * ((hash(block) & 0xff) / 127.5 - 1.0)
 	return Color(color.r * amount, color.g * amount, color.b * amount)

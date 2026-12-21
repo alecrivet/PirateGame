@@ -60,8 +60,9 @@ var last_names: PackedStringArray = []
 
 ## Whether it can grow at this place, measured from the middle of the world.
 func grows_at(place: Vector2) -> bool:
-	var away: float = place.length()
+	# Rounded, so nothing falls between two kinds that meet at a border.
+	var away: float = roundf(place.length())
 	if away < from or away > to:
 		return false
 	var toward: float = rad_to_deg(atan2(place.x, -place.y))
-	return absf(wrapf(toward - bearing, -180.0, 180.0)) <= spread
+	return absf(wrapf(toward - bearing, -180.0, 180.0)) <= spread + 0.01

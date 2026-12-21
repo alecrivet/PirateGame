@@ -4,6 +4,8 @@ extends Ground
 
 var terrain: TerrainData
 var streamer: ChunkStreamer
+## Islands too far away for blocks.
+var far: FarIslands
 ## Also keep land loaded here, for a camera that is away from every player.
 var watched: Array[Vector3] = []
 
@@ -12,6 +14,8 @@ func _init(world_seed: int = int(Tuning.number("world.seed"))) -> void:
 	terrain = TerrainData.new(IslandGenerator.new(world_seed))
 	streamer = ChunkStreamer.new(terrain)
 	add_child(streamer)
+	far = FarIslands.new(terrain.generator, streamer)
+	add_child(far)
 
 
 func _ready() -> void:

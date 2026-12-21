@@ -111,7 +111,7 @@
 				"beach": ["#C4AA70", "#A98F58"],
 				"low": ["#225C30", "#4A3A24"],
 				"high": ["#3E7A34", "#4A3A24"],
-				"cliff": ["#7C6C4E", "#6A5B40"]
+				"cliff": ["#4C6A36", "#5E5C38"]
 			},
 			"props": [
 				{"model": "palm_1", "on": "low", "chance": 0.15, "above": 1, "level": false},
@@ -305,13 +305,13 @@
 			"from": 1400,
 			"to": 4000,
 			"share": 1,
-			"smallest": 25,
+			"smallest": 32,
 			"largest": 250,
 			"promised": 100,
 			"peak": 0.05,
 			"climb": 0.9,
 			"beach": 30,
-			"bays": 0.55,
+			"bays": 0.5,
 			"inlets": 0,
 			"ridges": 0,
 			"lopsided": 0,
