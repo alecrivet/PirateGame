@@ -10,7 +10,12 @@ var layout: ShipLayout
 var deck: DeckCopy
 
 var _model: SailModel
-
+## Updates from the host. Unused on the host itself.
+var _buffer: SnapshotBuffer = SnapshotBuffer.new()
+var _wheel: Node3D
+var _sail: Node3D
+var _anchor: Node3D
+var _anchor_top: float = 0.0
 
 func setup(id: int, ship_layout: ShipLayout) -> void:
 	state.id = id
@@ -19,6 +24,12 @@ func setup(id: int, ship_layout: ShipLayout) -> void:
 	deck = DeckCopy.new(layout, id)
 	deck.top_level = true
 	add_child(deck)
+	var model: Node3D = VoxelModels.create(&"sloop")
+	add_child(model)
+	_wheel = model.find_child("Wheel", true, false)
+	_sail = model.find_child("Sail", true, false)
+	_anchor = model.find_child("Anchor", true, false)
+	_anchor_top = _anchor.position.y
 
 
 ## Host only: moves the ship by its rules.
@@ -27,8 +38,17 @@ func simulate(delta: float, time: float, is_blocked: Callable) -> void:
 	state.time = time
 
 
+## Everyone but the host: takes in an update.
+func receive(update: ShipState) -> void:
+	_buffer.push(update.time, update)
+
+
 ## Moves the drawn ship to where it is at this moment.
 func update_pose(time: float) -> void:
+	if _buffer.size() > 0:
+		state = _buffer.sample(time, _blend)
+		transform = ShipFloat.pose(state, time)
+		return
 	var ahead: float = clampf(time - state.time, 0.0, MAX_GUESS)
 	var shown: ShipState = ShipState.new()
 	shown.heading = state.heading + heading_rate() * ahead
@@ -68,3 +88,25 @@ func outside_distance(local: Vector3) -> float:
 		var next: Vector2 = layout.outline[(i + 1) % layout.outline.size()]
 		nearest = minf(nearest, at.distance_to(Geometry2D.get_closest_point_to_segment(at, layout.outline[i], next)))
 	return nearest
+
+
+func _process(delta: float) -> void:
+	_wheel.rotation.z = lerpf(_wheel.rotation.z, -state.rudder * 3.0, 1.0 - exp(-delta * 10.0))
+	_sail.scale.y = maxf(state.sail, 0.1)
+	var depth: float = 3.5 if state.anchored else 0.0
+	_anchor.position.y = move_toward(_anchor.position.y, _anchor_top - depth, delta * 4.0)
+
+
+func _blend(a: ShipState, b: ShipState, weight: float) -> ShipState:
+	var mix: ShipState = ShipState.new()
+	mix.id = b.id
+	mix.time = lerpf(a.time, b.time, weight)
+	mix.position = a.position.lerp(b.position, weight)
+	mix.heading = lerpf(a.heading, b.heading, weight)
+	mix.speed = lerpf(a.speed, b.speed, weight)
+	mix.rudder = lerpf(a.rudder, b.rudder, clampf(weight, 0.0, 1.0))
+	mix.sail = lerpf(a.sail, b.sail, clampf(weight, 0.0, 1.0))
+	mix.anchored = b.anchored
+	mix.aground = b.aground
+	mix.wheel_holder = b.wheel_holder
+	return mix

@@ -98,6 +98,11 @@ func climb(target: Ship) -> void:
 		position = target.deck.to_copy(Vector3(ladder.x, maxf(local.y, ladder.y), ladder.z))
 
 
+## Slides the player onto a spot on deck, such as behind the wheel.
+func settle_at(local: Vector3, delta: float) -> void:
+	position = position.move_toward(ship.deck.to_copy(Vector3(local.x, deck_position().y, local.z)), _walk * delta)
+
+
 ## Moves one physics step. Yaw is relative to the ship when aboard, otherwise to the world.
 func step(input: MoveInput, yaw: float, delta: float) -> void:
 	var wish: Vector2 = input.direction.limit_length(1.0).rotated(-yaw)

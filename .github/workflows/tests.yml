@@ -25,3 +25,5 @@ jobs:
         run: python tools/test.py
       - name: Run art tests
         run: python -m unittest art/test_art.py
+      - name: Run inbox tests
+        run: python -m unittest tools/test_inbox.py
