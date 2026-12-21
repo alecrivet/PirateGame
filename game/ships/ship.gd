@@ -8,6 +8,7 @@ const MAX_GUESS: float = 0.1
 var state: ShipState = ShipState.new()
 var layout: ShipLayout
 var deck: DeckCopy
+var sail_sound: AudioStreamPlayer3D
 
 var _model: SailModel
 ## Updates from the host. Unused on the host itself.
@@ -16,6 +17,7 @@ var _wheel: Node3D
 var _sail: Node3D
 var _anchor: Node3D
 var _anchor_top: float = 0.0
+var _flap: SailFlap = SailFlap.new()
 
 func setup(id: int, ship_layout: ShipLayout) -> void:
 	state.id = id
@@ -30,6 +32,13 @@ func setup(id: int, ship_layout: ShipLayout) -> void:
 	_sail = model.find_child("Sail", true, false)
 	_anchor = model.find_child("Anchor", true, false)
 	_anchor_top = _anchor.position.y
+	sail_sound = AudioStreamPlayer3D.new()
+	sail_sound.stream = load("res://assets/sounds/sail.wav")
+	sail_sound.volume_linear = Tuning.number("sound.sail_loudness")
+	sail_sound.unit_size = Tuning.number("sound.sail_full_distance")
+	sail_sound.max_distance = Tuning.number("sound.sail_heard_within")
+	sail_sound.position = _sail.position
+	add_child(sail_sound)
 
 
 ## Host only: moves the ship by its rules.
@@ -93,6 +102,9 @@ func outside_distance(local: Vector3) -> float:
 func _process(delta: float) -> void:
 	_wheel.rotation.z = lerpf(_wheel.rotation.z, -state.rudder * 3.0, 1.0 - exp(-delta * 10.0))
 	_sail.scale.y = maxf(state.sail, 0.1)
+	# Time 0 means nothing is known about the ship yet.
+	if state.time > 0.0 and _flap.starts(state.sail, delta):
+		sail_sound.play()
 	var depth: float = 3.5 if state.anchored else 0.0
 	_anchor.position.y = move_toward(_anchor.position.y, _anchor_top - depth, delta * 4.0)
 

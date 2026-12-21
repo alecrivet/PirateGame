@@ -1,0 +1,9 @@
+{
+	"waves_loudness": 0.5,
+	"waves_loudness_high_up": 0.15,
+	"waves_fade_height": 40.0,
+	"sail_loudness": 0.8,
+	"sail_full_distance": 10.0,
+	"sail_heard_within": 80.0,
+	"sail_rest_seconds": 0.3
+}
