@@ -13,7 +13,7 @@ description: Run, write and debug tests and simulations without a window. Use wh
 | One test | `python tools/test.py deck --only=still` | No |
 | The real game, played with keys and mouse | `python tools/test.py playthrough`. Add your feature to it | No |
 | A full crew on a bad connection | `python tools/robots.py --players 4 --seconds 20` | No |
-| Many seeded runs | `python tools/simulate.py SCENARIO` (arrives with #22) | No |
+| Many seeded runs | `python tools/simulate.py SCENARIO` | No |
 | How it looks | `python tools/shot.py out/x.png --at 10,5,10 --look 0,0,0` | **Yes**, off-screen |
 | Real frame rate | `python tools/robots.py --window` | **Yes** |
 
@@ -31,7 +31,7 @@ New classes aren't found until the project is imported: `--headless --path game 
 - Test the plain rules class if you can: no scene, no waiting.
 - Time is simulated at 60 steps a second and runs faster than real time. Count steps; never wait on the PC's clock. Only networking and thread tests use `const REAL_TIME := true`.
 - Chance comes from a fixed seed. Put the seed in the failure message.
-- Slow file? `const SHARDS := 4` runs it as four processes. Each needs its own port, from `Options.number("shard")`.
+- Slow file? `const SHARDS := 4` runs it as four processes. Each needs its own port, from `Options.number("shard")`. `tools/test_ports.py` checks that no two files share any.
 - Break the code on purpose once, to see the test fail.
 
 ## When it goes wrong

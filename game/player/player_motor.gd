@@ -30,6 +30,8 @@ var ships: Dictionary[int, Ship] = {}
 var pace: float = 1.0
 ## The same for swimming. Thick water does this.
 var swim_pace: float = 1.0
+## The same for the height of a jump, and it can be above 1.
+var spring: float = 1.0
 ## func(world: Vector3) -> float
 var water_height: Callable = func(_at: Vector3) -> float: return 0.0
 
@@ -131,7 +133,7 @@ func _walk_step(wish: Vector2, jump: bool, delta: float) -> void:
 	if is_on_floor():
 		flat = flat.move_toward(wish, GROUND_GRIP * delta)
 		if jump:
-			velocity.y = _jump_speed
+			velocity.y = _jump_speed * sqrt(spring)
 	elif wish != Vector2.ZERO:
 		# Without input, a jump keeps its speed, including a ship's.
 		flat = flat.move_toward(wish, AIR_GRIP * delta)

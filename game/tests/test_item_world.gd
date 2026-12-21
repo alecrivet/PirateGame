@@ -93,6 +93,18 @@ func test_sharing_through_the_hold() -> void:
 		equal([game.items.hold(HOLD).total(&"hide"), game.items.hold(HOLD).total(&"coconut")], [0, 2], "everyone sees it")
 
 
+## The hatch lies right in front of the wheel, and must not get in the way of it.
+func test_the_wheel_can_be_taken_from_the_front() -> void:
+	await _start(0, true)
+	host.player.board(host.ships[HOLD], host.ships[HOLD].layout.points[&"hatch"])
+	host.player.read_input = func() -> MoveInput:
+		var input: MoveInput = MoveInput.new()
+		input.direction.y = 1.0
+		return input
+	await wait(1.5)
+	equal(host.interaction.prompt, "Take the wheel", "prompt, at %s" % host.player.motor.deck_position())
+
+
 func test_dropping_and_picking_up_on_land() -> void:
 	var games: Array[Game] = await _start(1, false)
 	var client: Game = games[1]
@@ -267,7 +279,7 @@ func test_full_backpack_leaves_the_rest() -> void:
 	await _start(0, false)
 	host.items.pack().add(ItemStack.new(&"club", 40))
 	host.items.pack().add(ItemStack.new(&"rum", 4))
-	host.items._put_down(ItemStack.new(&"rum", 5), host.items._state_of(1))
+	host.items._put_down(ItemStack.new(&"rum", 5), host.state_of(1))
 	await wait(0.2)
 	var drop_id: int = host.items.drops.keys()[0]
 	host.items.pick_up(drop_id)
