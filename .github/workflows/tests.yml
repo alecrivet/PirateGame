@@ -23,3 +23,5 @@ jobs:
         run: ./tools/setup.ps1 -SkipTemplates -SkipSteam
       - name: Run tests
         run: python tools/test.py
+      - name: Run art tests
+        run: python -m unittest art/test_art.py
