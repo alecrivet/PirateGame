@@ -1,0 +1,18 @@
+---
+name: add-item
+description: Add something players can carry - a tool, weapon, gun, food, drink, material or treasure. Use for any request like "add a knife", "we need a grenade launcher" or "put cigars in the game", from the model through to playing with it.
+---
+
+# Add an item
+
+An item is **a model and a data entry**. If you're writing code for one particular item, stop: extend the system so the next one needs none.
+
+1. **Size.** Small, one hand or two hands? Real size times 1.5. See the table in the [design bible](../../../docs/design/design-bible.md#size-classes-rule-checked).
+2. **Style.** Voxels, 1/16 m, flat colors, from about 1500 to 1750. A modern gun becomes a flintlock; a grenade launcher becomes a hand mortar.
+3. **Model.** Add a maker to `art/models/items.py` and list it in `build_all()`. Lay it flat, length along X, origin under its middle. Reuse the colors at the top of the file.
+4. **Class.** Add `"item_NAME": "item_small"` (or the right class) under `"models"` in `art/sizes.json`.
+5. **Data.** Add an entry to `game/data/items.json`: name, category, weight, stack, model, about. The id is permanent, because saves use it. Compare weights with the items already there.
+6. **Build and look.** `python art/build.py`, `python tools/preview.py item_NAME`, then `python tools/check_models.py --chart` and open `out/size-chart.png`. Does it look right beside the pirate and the other items?
+7. **Prove it.** `python tools/test.py items check_models` and `python -m unittest art/test_art.py`. Then start the game, take it from the hold, carry it and drop it.
+
+Items can't be *used* yet. If yours needs that, build "use" as a system for every item of its category, as its own pull request.

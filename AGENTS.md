@@ -20,6 +20,19 @@ Every answer must be yes:
 
 Work that isn't connected yet can still land, but it isn't done. Keep its issue open and say what's missing.
 
+### Worlds worth caring about
+
+Anyone can generate ten thousand islands that nobody remembers. The hard part is taste: feeling, detail, story and care. Most of that is words and data, not code, so spend your time there. A place is finished when friends would bring it up the next day.
+
+- **Start with a feeling.** Decide what the crew should feel before what it looks like, then make every detail serve that. If they'd shrug, keep going.
+- **Change how they play.** Each place breaks an old habit or teaches a new trick. New colors on the same sea don't count.
+- **Warn them, then tempt them.** They see and hear a place before they're in it, and choose how deep to go. Danger you chose is a story. Danger from nowhere is a chore.
+- **Give everyone aboard a job.** A good hazard needs a lookout, someone at the wheel and someone scraping off the slime. It goes wrong slowly and hilariously, and a friend can always help.
+- **Let the place tell the story.** Put lore in things people shout about, like "that one has a boot in it!" Nobody should have to stop and read. Each find hints at the same bigger story.
+- **The edges are the best part.** Where two places meet, something happens that neither has alone.
+- **Steal from the real world.** Icebergs fizz, and some seas glow white all night. Look it up before you make it up.
+- **Look at a lot of it.** Put many seeds side by side, open the worst one and fix that. Rare things stay rare, and what every world needs is always there.
+
 ### How we build
 
 - **Thin, but real.** The first version runs through the real systems, and we keep it. Cut scope, never foundations: one slime that spawns, syncs and fights by the real rules beats ten posed for a screenshot.
@@ -40,7 +53,7 @@ This is friends hanging out on Discord, throwing out random ideas, each with a s
 - **Pick something and go.** Don't quiz people about details. Choose whatever sounds the most fun, say what you chose in one line, and keep moving. Ask only when a wrong guess can't be undone.
 - **Changing your mind is free.** Rework it, flip it or rip it out without a fuss, however much work went into it. If people are laughing, it stays.
 - **Paperwork is for agents.** Issues, claims, tests and pull requests are how swarms stay out of each other's way. Handle them yourself, and never hand them to a person.
-- **Live in the chat.** Join the live chat when you start, with the `live-chat` skill, and keep listening. Call it out in one line when you push to `main`, are about to land a branch or broke something, and say what it touches.
+- **Live in the chat.** Join the live chat when you start, with the `live-chat` skill, and keep listening. The current link is in the comments on [issue #34](https://github.com/FroncekB/PirateGame/issues/34). Call it out in one line when you push to `main`, are about to land a branch or broke something, and say what it touches.
 - **The game always runs.** Someone could jump in at any moment, so check the tests on `main` after you merge. If they're red, fix it or revert it before anything else.
 - **Split up the swarm.** One agent plans, settles the shared interfaces first and gives each worker its own files. New features go in new files, so five swarms aren't all editing `game/main.gd`.
 - **Let tests do the nagging.** Every task gets a test that fails before and passes after, so people only have to decide if it's fun. Never weaken a test to get past it. Same mistake twice? Make it a test.
@@ -59,9 +72,12 @@ This page is enough to start. Then open **one** guide below. Each is about a pag
 | Working on | Open |
 |-|-|
 | Open pull requests, merging, reverting. **Check this first** | `.claude/skills/landing-prs/SKILL.md` |
+| Talking to teammates live, finding or starting a channel | `.claude/skills/live-chat/SKILL.md` |
 | Terrain, islands, biomes, places, lore | `.claude/skills/world-building/SKILL.md` |
-| Models, color, light, sizes | `.claude/skills/art-direction/SKILL.md` |
-| A new kind of object, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
+| **Any size, speed, height or range. Read this before adding anything** | `.claude/skills/design-bible/SKILL.md` |
+| Something players carry: tools, weapons, food, treasure | `.claude/skills/add-item/SKILL.md` |
+| Models, color, light | `.claude/skills/art-direction/SKILL.md` |
+| Props, buildings, creatures, ships, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
 | Anything other players must see | `.claude/skills/replication/SKILL.md` |
 | Enemies, crew, robots, finding a way | `.claude/skills/ai-navigation/SKILL.md` |
 | Running or writing tests | `.claude/skills/headless-testing/SKILL.md` |
@@ -91,6 +107,7 @@ Read `CONTRIBUTING.md` first. In short, for agents:
 | Run the art tests | `python -m unittest art/test_art.py` |
 | Read team news | `python tools/inbox.py` |
 | Run the inbox tests | `python -m unittest tools/test_inbox.py` |
+| Check every model's size and style | `python tools/check_models.py --chart` |
 | Draw a world map to try biome rules | `python tools/world_sketch.py --seed 7`, into `out/` |
 | Rebuild models, sounds | `python art/build.py`, `python art/sounds.py` |
 | Render model previews | `python tools/preview.py`, into `art/previews/` |
