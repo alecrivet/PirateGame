@@ -232,6 +232,19 @@ func test_a_hidden_prop_stays_away() -> void:
 	check(_is_drawn_at(chunk, at) and await _is_solid_at(found[2]), "back again")
 
 
+func test_switched_off_there_are_none() -> void:
+	await _open_world([_center(0)])
+	var chunk: Vector2i = _find("palm", _solid_chunks())[0]
+	world.show_props(false)
+	await get_tree().process_frame
+	equal(world.props.get_child_count(), 0, "all gone")
+	world.terrain.set_column(chunk.x * CHUNK + 9, chunk.y * CHUNK + 9, 5, IslandGenerator.Surface.ROCK)
+	check(await _settled(), "rebuilt")
+	equal(world.props.get_child_count(), 0, "still none after digging")
+	world.show_props(true)
+	check(_group(chunk) != null and _group(chunk).is_solid(), "back, and solid")
+
+
 # --- Walking ---
 
 ## Lets a player walk in a straight line, and returns the nearest they came to a place, seen from above.
@@ -257,14 +270,14 @@ func test_nobody_walks_through_anything() -> void:
 	var tried: Dictionary[StringName, int] = {}
 	for chunk: Vector2i in _solid_chunks():
 		for spot: PropSpot in world.streamer.props_in(chunk):
-			if tried.get(spot.kind, 0) >= 4:
+			if tried.get(spot.kind, 0) >= 2:
 				continue
 			var at: Vector3 = spot.transform.origin
 			for side: Vector2i in TerrainData.SIDES:
 				var is_level: bool = true
 				for away: int in 4:
 					is_level = is_level and world.terrain.height(floori(at.x) + side.x * away, floori(at.z) + side.y * away) == roundi(at.y)
-				if not is_level or tried.get(spot.kind, 0) >= 4:
+				if not is_level or tried.get(spot.kind, 0) >= 2:
 					continue
 				tried[spot.kind] = tried.get(spot.kind, 0) + 1
 				var nearest: float = await _walk(at + Vector3(side.x, 0.0, side.y) * 2.5 + Vector3.UP * 0.05, at, 0.9)

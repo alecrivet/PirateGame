@@ -72,6 +72,7 @@ func return_to_dock() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	ground.show_props(net.features.on(&"props"))
 	if not net.is_active():
 		return
 	# On the host this is simply now.

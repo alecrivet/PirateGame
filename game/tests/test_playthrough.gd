@@ -8,6 +8,8 @@ const SHIP := Game.SLOOP
 const PACK := ItemWorld.BACKPACK
 ## A player walks around things. Anything slower than this is stuck.
 const PATIENCE: float = 12.0
+## Less when being stuck is what we expect.
+var _patience: float = PATIENCE
 
 var main: Node
 var game: Game
@@ -20,6 +22,7 @@ func _init() -> void:
 
 func after_each() -> void:
 	await _halt()
+	_patience = PATIENCE
 	MouseGrab.release()
 	if main != null:
 		game.net.leave()
@@ -118,7 +121,7 @@ func _halt() -> void:
 ## Holds down whichever of W, A, S and D lead there, seen from the camera, and jumps along if asked.
 ## The goal is in the same space as the player: the ship's when aboard, otherwise the world's.
 func _walk(goal: Callable, arrived: Callable, hop: bool = false) -> bool:
-	var left: float = PATIENCE
+	var left: float = _patience
 	while left > 0.0 and not arrived.call():
 		var away: Vector3 = goal.call() - _feet()
 		var push: Vector2 = Vector2(away.x, away.z).normalized().rotated(game.player.camera.yaw)
@@ -315,3 +318,30 @@ func test_drinking_then_falling_in() -> void:
 
 func _matters() -> Array:
 	return game.conditions.of(game.player.id).current(game.conditions.now())
+
+
+## The palm nearest the dock's shore end.
+func _palm_to_walk_to() -> Vector3:
+	var world: World = game.ground as World
+	var shore: Vector3 = world.dock_transform().origin
+	var best: Vector3 = Vector3.INF
+	for chunk: Vector2i in world.streamer.loaded_chunks():
+		for spot: PropSpot in world.streamer.props_in(chunk):
+			if spot.kind.begins_with("palm") and spot.transform.origin.distance_to(shore) < best.distance_to(shore):
+				best = spot.transform.origin
+	return best
+
+
+func test_a_palm_is_in_the_way_unless_switched_off() -> void:
+	await _open_game()
+	await _host()
+	check(await _walk_to(game.ground.dock_transform() * Vector3(0, 0, 3)), "walks off the dock")
+	var palm: Vector3 = _palm_to_walk_to()
+	var is_there: Callable = func() -> bool: return Vector2(palm.x - _feet().x, palm.z - _feet().z).length() < 0.5
+	check(await _walk(func() -> Vector3: return palm, func() -> bool:
+		return Vector2(palm.x - _feet().x, palm.z - _feet().z).length() < 1.0, true), "walks up to a palm")
+	_patience = 2.0
+	check(not await _walk(func() -> Vector3: return palm, is_there, true), "but not into it")
+	game.net.features.override(&"props", false)
+	await wait(0.1)
+	check(await _walk(func() -> Vector3: return palm, is_there, true), "with palms switched off, nothing is there")

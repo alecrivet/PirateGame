@@ -41,6 +41,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Who's in the game | `Session` |
 | Switching features on and off | `Features` |
 | Holding or freeing the mouse | `MouseGrab` |
+| Things that stand still: drawing them and bumping into them | `PropCatalog`, and `PropGroup` for any list of spots. `IslandProps` does it for the islands |
 | What the seed puts where | `IslandGenerator`, and a biome catalog for the sea |
 
 ## Prefabs (next)

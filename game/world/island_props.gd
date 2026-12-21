@@ -4,6 +4,7 @@ extends Node3D
 ## Which props there are and where follows from the seed and the dug ground, so nothing about them is sent.
 
 var _streamer: ChunkStreamer
+var _wanted: bool = true
 var _groups: Dictionary[Vector2i, PropGroup] = {}
 ## (chunk x, chunk z, place in the chunk's list) of props that aren't there anymore.
 var _hidden: Dictionary[Vector3i, bool] = {}
@@ -16,6 +17,15 @@ func _init(streamer: ChunkStreamer) -> void:
 	_streamer.chunk_shown.connect(_show)
 	_streamer.chunk_dropped.connect(_drop)
 	_streamer.chunk_solid_changed.connect(_match_ground)
+
+
+## Switches all of them on or off.
+func set_wanted(wanted: bool) -> void:
+	if wanted == _wanted:
+		return
+	_wanted = wanted
+	for chunk: Vector2i in _streamer.loaded_chunks():
+		_show(chunk)
 
 
 ## Takes one prop away, or puts it back, also in land that isn't loaded. This only changes what this PC shows:
@@ -39,6 +49,8 @@ func is_prop_hidden(chunk: Vector2i, index: int) -> bool:
 ## Also when the ground changed.
 func _show(chunk: Vector2i) -> void:
 	_drop(chunk)
+	if not _wanted:
+		return
 	var all: Array[PropSpot] = _streamer.props_in(chunk)
 	var spots: Array[PropSpot] = []
 	for i: int in all.size():

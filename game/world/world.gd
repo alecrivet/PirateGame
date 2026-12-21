@@ -35,5 +35,9 @@ func set_anchors(positions: Array[Vector3]) -> void:
 	streamer.set_anchors(positions + watched)
 
 
+func show_props(wanted: bool) -> void:
+	props.set_wanted(wanted)
+
+
 func is_ready_at(place: Vector3) -> bool:
 	return streamer.is_ready_at(place)
