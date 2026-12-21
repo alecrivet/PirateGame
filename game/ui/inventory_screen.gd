@@ -89,13 +89,13 @@ func open(hold: int = NONE) -> void:
 	for view: SlotView in _hold_grid.get_children():
 		view.where = hold
 	_set_open(true)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseGrab.release()
 
 
 func close() -> void:
 	if is_open:
 		_set_open(false)
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseGrab.hold()
 
 
 func _process(_delta: float) -> void:
@@ -109,7 +109,7 @@ func _input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo or game.player == null:
 		return
 	# With the mouse free and no backpack open, a menu is up, and the keys belong to it.
-	if not is_open and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not is_open and not MouseGrab.is_held():
 		return
 	if press(key.physical_keycode, key.shift_pressed):
 		get_viewport().set_input_as_handled()
