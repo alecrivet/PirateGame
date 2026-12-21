@@ -33,7 +33,7 @@ func _update() -> void:
 
 func _show(id: int, on: PirateVisual, mode: PlayerMotor.Mode) -> void:
 	var effects: Dictionary = _shown.get_or_add(id, {})
-	var current: Array[StringName] = game.conditions.of(id).current(game.conditions.now())
+	var current: Array[StringName] = game.conditions.of(id).current()
 	for condition: StringName in effects.keys():
 		if not condition in current:
 			(effects[condition] as Node).queue_free()

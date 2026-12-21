@@ -16,6 +16,15 @@ static func direct_client(address: String, port: int) -> MultiplayerPeer:
 	return peer if peer.create_client(address, port) == OK else null
 
 
+
+## ENet answers slow replies by dropping most messages sent without a guarantee, for over 5 seconds.
+## One stutter is enough, and someone who is just joining would never get the time or a ship.
+## We send little, so it never has to: this lets it send more again, but never less.
+static func drop_nothing(peer: MultiplayerPeer, id: int) -> void:
+	if peer is ENetMultiplayerPeer:
+		(peer as ENetMultiplayerPeer).get_peer(id).throttle_configure(5000, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
+
+
 # --- Steam ---
 # Uses Steam's public test app, because a game's own app ID costs money.
 # Friends see each other as playing "Spacewar". The host shares their Steam ID; no lobbies are used.

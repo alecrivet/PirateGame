@@ -8,7 +8,7 @@ signal left(reason: String)
 signal player_added(id: int)
 signal player_removed(id: int)
 
-const VERSION: String = "0.1.3"
+const VERSION: String = "0.1.5"
 const DEFAULT_PORT: int = 27777
 const MAX_PLAYERS: int = 10
 const MAX_NAME_LENGTH: int = 20
@@ -137,6 +137,7 @@ func _end(reason: String) -> void:
 # --- Joining: the client greets, the host answers with a welcome or a reason ---
 
 func _on_authenticating(id: int) -> void:
+	Transport.drop_nothing(multiplayer.multiplayer_peer, id)
 	if not _hosting:
 		_send(id, {"version": version, "name": _name})
 
