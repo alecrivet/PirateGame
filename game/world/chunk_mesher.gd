@@ -5,10 +5,6 @@ extends RefCounted
 const CHUNK := TerrainData.CHUNK
 ## How much lighter or darker a block can be than its neighbors, so the grid shows.
 const SHADE: float = 0.1
-## Colors as seen on screen, in the order of IslandGenerator.Surface.
-const TOPS: Array[Color] = [Color(0.76, 0.66, 0.45), Color(0.29, 0.46, 0.19), Color(0.43, 0.43, 0.45)]
-## What is under the top block.
-const BELOW: Array[Color] = [Color(0.69, 0.59, 0.39), Color(0.4, 0.29, 0.19), Color(0.38, 0.38, 0.4)]
 ## Corners of a wall on each of TerrainData.SIDES, clockwise from outside, starting at the bottom.
 const WALLS: Array[PackedVector3Array] = [
 	[Vector3(1, 0, 1), Vector3(1, 1, 1), Vector3(1, 1, 0), Vector3(1, 0, 0)],
@@ -34,27 +30,40 @@ static func build(data: TerrainData, chunk: Vector2i) -> ChunkGeometry:
 func _build(data: TerrainData, corner: Vector2i) -> ChunkGeometry:
 	# Asking for a height is slow, so ask once for each column, with one extra all around.
 	var wide: int = CHUNK + 2
+	var made: PackedInt32Array = []
+	made.resize(wide * wide)
 	var heights: PackedInt32Array = []
 	heights.resize(wide * wide)
 	for z: int in wide:
 		for x: int in wide:
-			heights[z * wide + x] = data.height(corner.x + x - 1, corner.y + z - 1)
-	var tops: Array[Color] = _linear(TOPS)
-	var below: Array[Color] = _linear(BELOW)
+			var place: Vector2i = corner + Vector2i(x - 1, z - 1)
+			made[z * wide + x] = data.generator.height(place.x, place.y)
+			heights[z * wide + x] = data.changed(place, Vector2i(made[z * wide + x], 0)).x
 	for z: int in CHUNK:
 		for x: int in CHUNK:
 			var at: int = (z + 1) * wide + x + 1
 			var height: int = heights[at]
-			var surface: int = data.surface(corner.x + x, corner.y + z)
-			var top: Color = below[surface] if data.is_changed(corner.x + x, corner.y + z) else tops[surface]
+			var lowest: int = mini(mini(made[at - 1], made[at + 1]), mini(made[at - wide], made[at + wide]))
+			var surface: int = data.generator.surface_from(corner.x + x, corner.y + z, made[at], lowest)
+			surface = data.changed(corner + Vector2i(x, z), Vector2i(0, surface)).y
 			var column: Vector3i = Vector3i(corner.x + x, height, corner.y + z)
-			_add_side(TOP, Vector3(x, height, z), Vector3.UP, _shaded(top, column))
+			# Colors in a mesh must be linear, like those of the models.
+			var colors: Array[Color] = data.generator.colors(column.x, column.z, surface)
+			# Nothing grows where players have dug or piled up.
+			var top: Color = colors[int(data.is_changed(column.x, column.z))].srgb_to_linear()
+			var below: Color = colors[1].srgb_to_linear()
+			add_side(TOP, Vector3(x, height, z), Vector3.UP, shaded(top, column))
 			for i: int in 4:
 				var side: Vector2i = TerrainData.SIDES[i]
 				for y: int in range(heights[at + side.y * wide + side.x] + 1, height + 1):
-					var color: Color = top if y == height else below[surface]
-					_add_side(WALLS[i], Vector3(x, y - 1, z), Vector3(side.x, 0, side.y),
-							_shaded(color, Vector3i(column.x, y, column.z)))
+					var color: Color = top if y == height else below
+					add_side(WALLS[i], Vector3(x, y - 1, z), Vector3(side.x, 0, side.y),
+							shaded(color, Vector3i(column.x, y, column.z)))
+	return finish()
+
+
+## Everything added so far, as one shape.
+func finish() -> ChunkGeometry:
 	var shape: ChunkGeometry = ChunkGeometry.new()
 	shape.arrays.resize(Mesh.ARRAY_MAX)
 	shape.arrays[Mesh.ARRAY_VERTEX] = _points
@@ -65,26 +74,19 @@ func _build(data: TerrainData, corner: Vector2i) -> ChunkGeometry:
 	return shape
 
 
-func _add_side(corners: PackedVector3Array, at: Vector3, normal: Vector3, color: Color) -> void:
+## Corners go from 0 to 1, times the size.
+func add_side(corners: PackedVector3Array, at: Vector3, normal: Vector3, color: Color, size: Vector3 = Vector3.ONE) -> void:
 	var first: int = _points.size()
 	for corner: Vector3 in corners:
-		_points.append(at + corner)
+		_points.append(at + corner * size)
 		_normals.append(normal)
 		_colors.append(color)
 	for i: int in [0, 1, 2, 0, 2, 3]:
 		_order.append(first + i)
-		_faces.append(at + corners[i])
+		_faces.append(at + corners[i] * size)
 
 
 ## The same block always gets the same shade, whichever chunk or side it's drawn for.
-func _shaded(color: Color, block: Vector3i) -> Color:
+static func shaded(color: Color, block: Vector3i) -> Color:
 	var amount: float = 1.0 + SHADE * ((hash(block) & 0xff) / 127.5 - 1.0)
 	return Color(color.r * amount, color.g * amount, color.b * amount)
-
-
-## Colors in a mesh must be linear, like those of the models.
-func _linear(colors: Array[Color]) -> Array[Color]:
-	var result: Array[Color] = []
-	for color: Color in colors:
-		result.append(color.srgb_to_linear())
-	return result

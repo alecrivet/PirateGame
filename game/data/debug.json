@@ -1,0 +1,10 @@
+{
+	"table_height": 0.8,
+	"table_depth": 0.8,
+	"items_per_table": 10.0,
+	"item_spacing": 1.0,
+	"aisle": 1.5,
+	"raft_start": 2.0,
+	"raft_thickness": 1.3,
+	"refill_seconds": 1.0
+}

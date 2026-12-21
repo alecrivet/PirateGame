@@ -60,6 +60,7 @@ func _init(land: Ground = null) -> void:
 	digging = DigWorld.new(self)
 	add_child(digging)
 	add_child(PlayerEffects.new(self))
+	add_child(DebugTable.new(self))
 	rules = LiveRules.new(self)
 	add_child(rules)
 

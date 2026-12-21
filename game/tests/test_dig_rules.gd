@@ -17,16 +17,16 @@ func before_each() -> void:
 	pack = Storage.new(24)
 
 
-## A column well inland made of this, with neighbors of the same height.
+## A column well inland made of this, with neighbors of the same height unless it's a cliff.
 func _column(surface: IslandGenerator.Surface) -> Vector2i:
 	var inland: Vector3 = land.generator.dock_transform() * Vector3(0, 0, 40)
 	var center: Vector2i = Vector2i(floori(inland.x), floori(inland.z))
-	for x: int in range(-30, 30):
-		for z: int in range(-30, 30):
+	for x: int in range(-60, 60):
+		for z: int in range(-60, 60):
 			var column: Vector2i = center + Vector2i(x, z)
 			var level: bool = TerrainData.SIDES.all(func(side: Vector2i) -> bool:
 				return land.height(column.x + side.x, column.y + side.y) == land.height(column.x, column.y))
-			if level and land.surface(column.x, column.y) == surface and _plan(DIG, column).refusal == "":
+			if (level or surface == IslandGenerator.Surface.ROCK) and land.surface(column.x, column.y) == surface and _plan(DIG, column).refusal == "":
 				return column
 	check(false, "seed %d has no such column" % SEED)
 	return Vector2i.ZERO
@@ -66,13 +66,13 @@ func test_every_surface_is_an_item() -> void:
 
 func test_mistakes_name_the_item() -> void:
 	var good: Dictionary = {"name": "Mud", "category": "material", "weight": 1, "stack": 6, "model": "item_dirt", "about": "Wet.",
-			"dig_seconds": 0.5, "ground": {"surface": "sand", "look": "dug_sand", "sound": "dig_soft"}}
+			"dig_seconds": 0.5, "ground": {"surfaces": ["sand"], "look": "dug_sand", "sound": "dig_soft"}}
 	var wrong: Dictionary[String, Array] = {
 		"\"dig_seconds\" must be a number above 0": ["dig_seconds", 0],
-		"\"ground\" must be a \"surface\", a \"look\" and a \"sound\"": ["ground", {"surface": "sand"}],
-		"\"ground\": there is no surface called \"cheese\"": ["ground", {"surface": "cheese", "look": "dug_sand", "sound": "dig_soft"}],
-		"\"ground\": there is no effect called \"soot\"": ["ground", {"surface": "sand", "look": "soot", "sound": "dig_soft"}],
-		"\"ground\": there is no sound called \"moo\"": ["ground", {"surface": "sand", "look": "dug_sand", "sound": "moo"}],
+		"\"ground\" must be \"surfaces\", a \"look\" and a \"sound\"": ["ground", {"surfaces": ["sand"]}],
+		"\"ground\": there is no surface called \"cheese\"": ["ground", {"surfaces": ["cheese"], "look": "dug_sand", "sound": "dig_soft"}],
+		"\"ground\": there is no effect called \"soot\"": ["ground", {"surfaces": ["sand"], "look": "soot", "sound": "dig_soft"}],
+		"\"ground\": there is no sound called \"moo\"": ["ground", {"surfaces": ["sand"], "look": "dug_sand", "sound": "moo"}],
 	}
 	equal(ItemCatalog.check_text(JSON.stringify({"mud": good})), "", "a good one")
 	for message: String in wrong:
@@ -284,3 +284,28 @@ func _sail(ship: Ship, blocked: Callable, seconds: float, goal: Vector2 = Vector
 		if ship.state.position.distance_to(goal) < 7.0:
 			return false
 	return false
+
+
+## Every kind of island, near and far: each surface can be dug to the bottom and filled in again.
+func test_every_kind_of_island_can_be_dug() -> void:
+	pack = Storage.new(100)
+	var kinds: Dictionary[StringName, bool] = {}
+	var surfaces: Dictionary[int, bool] = {}
+	for island: Island in land.generator.map.islands:
+		if kinds.has(island.kind.id):
+			continue
+		kinds[island.kind.id] = true
+		var seen: Dictionary[int, bool] = {}
+		for step: int in 400:
+			var spot: Vector2 = island.center + Vector2.from_angle(step * 2.4) * island.radius * sqrt(step / 400.0)
+			var column: Vector2i = Vector2i(spot.floor())
+			var surface: int = land.surface(column.x, column.y)
+			if seen.has(surface) or _plan(DIG, column).refusal != "":
+				continue
+			seen[surface] = true
+			surfaces[surface] = true
+			for i: int in 16:
+				equal(_do(DIG if i < 8 else RAISE, column), "", "block %d of %s on %s" % [i, DigRules._name(surface), island.kind.id])
+	equal(kinds.size(), IslandCatalog.main().kinds.size(), "all kinds")
+	equal(surfaces.size(), IslandGenerator.Surface.size(), "all surfaces")
+	check(land.changes().is_empty() and pack.slots.all(func(s: ItemStack) -> bool: return s == null), "all put back")

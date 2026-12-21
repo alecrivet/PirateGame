@@ -132,6 +132,7 @@ func _change(column: Vector2i, after: int, surface: int, item: StringName, playe
 	made.before = terrain.height(column.x, column.y)
 	made.after = after
 	made.surface = surface
+	made.material = surface if made.adds() else terrain.surface(column.x, column.y)
 	made.item = item
 	terrain.set_column(column.x, column.y, after, surface)
 	changed.emit(made, player_id)

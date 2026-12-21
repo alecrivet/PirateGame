@@ -32,6 +32,9 @@ class Job:
 		geometry = ChunkMesher.build(data, chunk)
 
 
+## Goes up whenever a chunk is shown or dropped.
+var changes: int = 0
+
 var _terrain: TerrainData
 ## A copy for the threads, which nobody changes. Null when out of date.
 var _copy: TerrainData = null
@@ -191,6 +194,7 @@ func _show(chunk: Vector2i, geometry: ChunkGeometry) -> void:
 	# The mesh has its own copy.
 	geometry.arrays = []
 	_loaded[chunk] = loaded
+	changes += 1
 	if _reach[chunk] <= _solid * _solid:
 		_add_body(loaded)
 	chunk_shown.emit(chunk)
@@ -223,6 +227,7 @@ func _drop(chunk: Vector2i) -> void:
 	if _loaded.has(chunk):
 		_loaded[chunk].drawn.queue_free()
 		_loaded.erase(chunk)
+		changes += 1
 
 
 func _mark_loading() -> void:

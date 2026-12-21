@@ -1,8 +1,8 @@
 {
 	"driftwood": {"name": "Driftwood", "category": "material", "weight": 2.0, "stack": 20, "model": "item_driftwood", "about": "Washed up and dried out. Good for a first fire or a first hut.", "start_in_hold": 30},
-	"stone": {"name": "Stone", "category": "material", "weight": 3.0, "stack": 20, "model": "item_stone", "about": "A fist-sized rock.", "ground": {"surface": "rock", "look": "dug_stone", "sound": "dig_hard"}, "start_in_hold": 12},
-	"sand": {"name": "Sand", "category": "material", "weight": 1.0, "stack": 20, "model": "item_sand", "about": "Gets everywhere. Now it's in your bag, too.", "ground": {"surface": "sand", "look": "dug_sand", "sound": "dig_soft"}},
-	"dirt": {"name": "Dirt", "category": "material", "weight": 1.0, "stack": 20, "model": "item_dirt", "about": "An island, in handy pieces.", "ground": {"surface": "grass", "look": "dug_dirt", "sound": "dig_soft"}},
+	"stone": {"name": "Stone", "category": "material", "weight": 3.0, "stack": 20, "model": "item_stone", "about": "A fist-sized rock.", "ground": {"surfaces": ["rock", "top"], "look": "dug_stone", "sound": "dig_hard"}, "start_in_hold": 12},
+	"sand": {"name": "Sand", "category": "material", "weight": 1.0, "stack": 20, "model": "item_sand", "about": "Gets everywhere. Now it's in your bag, too.", "ground": {"surfaces": ["sand"], "look": "dug_sand", "sound": "dig_soft"}},
+	"dirt": {"name": "Dirt", "category": "material", "weight": 1.0, "stack": 20, "model": "item_dirt", "about": "An island, in handy pieces.", "ground": {"surfaces": ["grass"], "look": "dug_dirt", "sound": "dig_soft"}},
 	"hide": {"name": "Hide", "category": "material", "weight": 1.0, "stack": 10, "model": "item_hide", "about": "Tough boar skin, for simple armor.", "start_in_hold": 6},
 	"stone_axe": {"name": "Stone axe", "category": "tool", "weight": 4.0, "stack": 1, "model": "item_stone_axe", "about": "Fells palms, slowly.", "start_in_hold": 1},
 	"kitchen_knife": {"name": "Kitchen knife", "category": "tool", "weight": 0.5, "stack": 1, "model": "item_kitchen_knife", "about": "Borrowed from the galley. The cook wants it back.", "start_in_hold": 1},

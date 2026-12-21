@@ -84,13 +84,16 @@ static func _problem(item: Variant) -> String:
 
 
 static func _problem_with_ground(ground: Variant) -> String:
-	if not ground is Dictionary or ground.size() != 3 or not ground.has_all(["surface", "look", "sound"]):
-		return " must be a \"surface\", a \"look\" and a \"sound\""
-	for key: String in ground:
+	if not ground is Dictionary or ground.size() != 3 or not ground.has_all(["surfaces", "look", "sound"]):
+		return " must be \"surfaces\", a \"look\" and a \"sound\""
+	if not ground["surfaces"] is Array or ground["surfaces"].is_empty():
+		return ": \"surfaces\" must be a list of at least one"
+	for key: String in ["look", "sound"]:
 		if not ground[key] is String:
 			return ": \"%s\" must be text" % key
-	if not IslandGenerator.Surface.has((ground["surface"] as String).to_upper()):
-		return ": there is no surface called \"%s\"" % ground["surface"]
+	for surface: Variant in ground["surfaces"]:
+		if not surface is String or not IslandGenerator.Surface.has((surface as String).to_upper()):
+			return ": there is no surface called \"%s\"" % str(surface)
 	if not EffectCatalog.has(ground["look"]):
 		return ": there is no effect called \"%s\"" % ground["look"]
 	if not ResourceLoader.exists("res://assets/sounds/%s.wav" % ground["sound"]):
@@ -123,7 +126,8 @@ static func _load() -> void:
 			found.holds[StringName(substance)] = holds[substance]
 		found.dig_seconds = settings.get("dig_seconds", 0.0)
 		if settings.has("ground"):
-			found.ground = IslandGenerator.Surface[(settings["ground"]["surface"] as String).to_upper()]
+			for surface: String in settings["ground"]["surfaces"]:
+				found.grounds.append(IslandGenerator.Surface[surface.to_upper()])
 			found.ground_look = StringName(settings["ground"]["look"])
 			found.ground_sound = StringName(settings["ground"]["sound"])
 		_kinds[found.id] = found

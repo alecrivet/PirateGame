@@ -27,13 +27,13 @@ func test_a_slower_ship_takes_longer() -> void:
 	check(slow > normal * 1.4, "%s s became %s s" % [normal, slow])
 
 
-func test_ends_at_anchor_in_clear_water_near_island_two() -> void:
+func test_ends_at_anchor_in_clear_water_near_the_first_stop() -> void:
 	var voyage: Scenario = VOYAGE.new()
 	voyage.run(3, {})
 	var ship: ShipState = voyage.ship
 	check(ship.anchored and ship.sail == 0.0 and ship.speed < 0.2, "lies still at anchor")
 	var land: IslandGenerator = IslandGenerator.new(3)
-	var ahead: Vector2 = ship.position.direction_to(land.island_centers()[1])
+	var ahead: Vector2 = ship.position.direction_to(land.first_stop.center)
 	var ashore: bool = range(1, 81).any(func(away: int) -> bool:
 		var spot: Vector2 = ship.position + ahead * away
 		return land.height(floori(spot.x), floori(spot.y)) > 0)

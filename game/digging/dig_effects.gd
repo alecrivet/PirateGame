@@ -37,11 +37,13 @@ class HoppingBlock:
 
 
 var _game: Game
+var _land: TerrainData
 
 
 func _init(digging: DigWorld) -> void:
 	name = "Effects"
 	_game = digging.game
+	_land = digging.terrain
 	digging.changed.connect(_on_changed)
 
 
@@ -49,7 +51,7 @@ func _on_changed(plan: DigRules.Plan, player_id: int) -> void:
 	var ground: ItemKind = ItemCatalog.kind(plan.item)
 	var middle: Vector3 = Vector3(plan.block()) + Vector3.ONE * 0.5
 	var block: HoppingBlock = HoppingBlock.new()
-	block.mesh = _cube(ChunkMesher.BELOW[ground.ground])
+	block.mesh = _cube(_land.generator.colors(plan.column.x, plan.column.y, plan.material)[1])
 	block.from = middle
 	block.to = middle
 	if plan.adds():

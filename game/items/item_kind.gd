@@ -17,8 +17,9 @@ var about: String
 var holds: Dictionary[StringName, float] = {}
 ## Seconds between two blocks when digging with it, or 0 if it can't dig.
 var dig_seconds: float = 0.0
-## Which IslandGenerator.Surface is made of it, or -1. With it, the dust and the sound of digging it.
-var ground: int = -1
+## Each IslandGenerator.Surface that is made of it. A pile of it becomes the first.
+var grounds: Array[int] = []
+## The dust and the sound of digging it.
 var ground_look: StringName
 var ground_sound: StringName
 ## Handed out until there is another way to get them.
@@ -27,7 +28,7 @@ var start_in_pack: int = 0
 
 
 func is_ground() -> bool:
-	return ground >= 0
+	return not grounds.is_empty()
 
 
 ## What using one is called, such as "Drink", or "" if it can't be used.

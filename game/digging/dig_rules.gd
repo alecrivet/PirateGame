@@ -19,6 +19,8 @@ class Plan:
 	var after: int
 	## What the column's top is made of afterward. One of IslandGenerator.Surface.
 	var surface: int
+	## What the block that comes or goes is made of.
+	var material: int
 	## The item this gives when digging, or uses when piling up.
 	var item: StringName = &""
 	## Empty if nothing is in the way.
@@ -45,8 +47,8 @@ func _init(terrain: TerrainData, dock: Transform3D) -> void:
 	_terrain = terrain
 	_to_dock = dock.affine_inverse()
 	for kind: ItemKind in ItemCatalog.kinds().values():
-		if kind.is_ground():
-			_items[kind.ground] = kind
+		for surface: int in kind.grounds:
+			_items[surface] = kind
 
 
 ## Returns what is wrong with the items land is made of, or "". Every surface must be exactly one item.
@@ -55,11 +57,10 @@ static func problem_with(kinds: Array[ItemKind]) -> String:
 	for kind: ItemKind in kinds:
 		if kind.dig_seconds > 0.0 and GunCatalog.kind(kind.id) != null:
 			return "\"%s\" both digs and shoots, with the same button" % kind.id
-		if not kind.is_ground():
-			continue
-		if found.has(kind.ground):
-			return "\"%s\" and \"%s\" are both the ground \"%s\"" % [found[kind.ground], kind.id, _name(kind.ground)]
-		found[kind.ground] = kind.id
+		for surface: int in kind.grounds:
+			if found.has(surface):
+				return "\"%s\" and \"%s\" are both the ground \"%s\"" % [found[surface], kind.id, _name(surface)]
+			found[surface] = kind.id
 	for surface: int in IslandGenerator.Surface.values():
 		if not found.has(surface):
 			return "no item is the ground \"%s\", so digging it would give nothing" % _name(surface)
@@ -126,8 +127,10 @@ func plan(action: Action, column: Vector2i, feet: Vector3, pack: Storage, leeway
 		made.refusal = "It won't pile any higher" if made.adds() else "Too hard to dig any deeper"
 	if made.adds():
 		_choose_material(made, natural, pack)
+		made.material = made.surface
 	else:
-		made.item = _items[piled if made.before > natural else original].id
+		made.material = piled if made.before > natural else original
+		made.item = _items[made.material].id
 	return made
 
 
@@ -139,7 +142,7 @@ func _choose_material(made: Plan, natural: int, pack: Storage) -> void:
 		for stack: ItemStack in pack.slots:
 			if stack != null and ItemCatalog.kind(stack.kind).is_ground():
 				made.item = stack.kind
-				made.surface = ItemCatalog.kind(stack.kind).ground
+				made.surface = ItemCatalog.kind(stack.kind).grounds[0]
 				return
 	else:
 		var needed: ItemKind = _items[made.surface]

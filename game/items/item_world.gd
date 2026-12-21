@@ -280,6 +280,19 @@ func settle(column: Vector2i, before: int, after: int) -> void:
 			_add_drop.rpc(found.id, found.stack.to_data(), Vector3(found.spot.x, 0.0 if floats else float(after), found.spot.z), -1, floats)
 
 
+## Lays something down exactly there. Only for the host. Returns its ID.
+func lay(stack: ItemStack, spot: Vector3) -> int:
+	_last_drop += 1
+	_add_drop.rpc(_last_drop, stack.to_data(), spot, -1, false)
+	return _last_drop
+
+
+## Makes something lying around disappear. Only for the host.
+func take_away(drop_id: int) -> void:
+	if drops.has(drop_id):
+		_remove_drop.rpc(drop_id)
+
+
 # --- Telling everyone ---
 
 ## Sends the new contents of these places to whoever can see them.

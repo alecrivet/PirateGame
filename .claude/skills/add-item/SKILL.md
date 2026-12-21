@@ -21,6 +21,6 @@ An item is **a model and a data entry**. If you're writing code for one particul
 
 **A tool that digs** needs `"dig_seconds": 0.28`, the time for each block. Nothing else: a better shovel is a faster entry.
 
-**What land is made of** is an item too: `"ground": {"surface": "sand", "look": "dug_sand", "sound": "dig_soft"}`. Digging gives it and piling up uses it. Every `IslandGenerator.Surface` needs exactly one, or the game won't start.
+**What land is made of** is an item too: `"ground": {"surfaces": ["sand"], "look": "dug_sand", "sound": "dig_soft"}`. Digging gives it and piling up uses it. Every `IslandGenerator.Surface` must be in exactly one item, or the game won't start.
 
 Other categories can't be used yet: build that for the whole category, not for your item. `game.hands.held_by(player)` says what anyone holds.
