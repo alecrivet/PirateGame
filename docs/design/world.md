@@ -60,6 +60,8 @@ A biome is **data**: an entry in a file, not an `if` in the generator. It must d
 
 To add one: add its entry, draw it with the sketch, compare its outline with the others in black, then write its props, places and enemies.
 
+**The sea can have biomes too** (#35: gooey water, icebergs). Treat those as a separate layer of noise over the four seas, not as more seas, so that they can overlap each other and any region. Each is an entry with a color, what floats in it and how it changes sailing.
+
 ## Size and pacing
 
 At the sloop's 10 m/s:

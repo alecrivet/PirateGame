@@ -1,20 +1,19 @@
 # Design review, 2026-12-21
 
-What was missing when this was written, with the evidence, and what to do first. Checked against `step-1-sail` at `cbf9930` with all seven open pull requests merged on one PC.
+What was missing when this was written, with the evidence, and what to do first. Checked against `step-1-sail` with every open pull request merged on one PC.
 
 ## First: land what's waiting
 
-**Seven pull requests are open, all green, none merged.** Together they are the islands, terrain, ocean, sky, sound, simulator and join form, so anyone who runs `step-1-sail` today sees two flat green squares. `main` is worse: it has only two design documents, and it's what every newcomer sees first.
+**Six pull requests are open, all green.** Together they are the islands, terrain, ocean, sky, simulator and join form, so anyone who runs `step-1-sail` today sees two flat green squares. `main` is worse: it has only two design documents, and it's what every newcomer sees first.
 
-They work together. Merged in this order, 242 game tests and 33 art tests pass, and a 4-player robot crew on a slow connection finishes with no drift and nobody dropped:
+They work together. Merged in this order, all game and art tests pass, and a 4-player robot crew on a slow connection finishes with no drift and nobody dropped:
 
 | Order | Pull request | |
 |-|-|-|
 | 1 | #21 join form, #22 simulator | No conflicts |
 | 2 | #23 islands, then #26 terrain | #26 is built on #23, so use merge commits, not squash |
-| 3 | #24 ocean | No conflicts |
-| 4 | #25 day and night | One conflict in `main.gd`: keep the ocean and the new sky, drop `PlainSky` and `PlainSea` |
-| 5 | #31 sounds | The same spot: keep everything, and add `_sea_sound` |
+| 3 | #24 ocean | One conflict in `main.gd`: keep the ocean and `_sea_sound`, drop `PlainSea` |
+| 4 | #25 day and night | The same spot: keep everything, and drop `PlainSky` |
 
 Then:
 
