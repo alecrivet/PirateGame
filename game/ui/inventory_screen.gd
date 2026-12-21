@@ -183,9 +183,10 @@ func _refresh() -> void:
 
 
 func _show_hint() -> void:
-	var held: ItemStack = _held(ItemWorld.BACKPACK, chosen)
-	var kind: ItemKind = ItemCatalog.kind(held.kind) if held != null else null
-	_hint.text = "F: %s %s" % [kind.verb(), kind.title] if kind != null and kind.verb() != "" and not is_open else ""
+	_hint.text = ""
+	if game.player != null and not is_open and game.items.can_use(chosen):
+		var kind: ItemKind = ItemCatalog.kind(_held(ItemWorld.BACKPACK, chosen).kind)
+		_hint.text = "F: %s %s" % [kind.verb(), kind.title]
 
 
 func _held(where: int, slot: int) -> ItemStack:

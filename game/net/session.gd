@@ -8,7 +8,7 @@ signal left(reason: String)
 signal player_added(id: int)
 signal player_removed(id: int)
 
-const VERSION: String = "0.1.1"
+const VERSION: String = "0.1.2"
 const DEFAULT_PORT: int = 27777
 const MAX_PLAYERS: int = 10
 const MAX_NAME_LENGTH: int = 20
@@ -19,6 +19,8 @@ const JOIN_LIMIT: float = 5.0
 var players: Dictionary[int, PlayerInfo] = {}
 ## Replaced only by tests.
 var version: String = VERSION
+## What is switched on. The host's apply to everyone.
+var features: Features = Features.new()
 ## Stops all sending, as if this PC had crashed. Used only by tests.
 var muted: bool = false
 
@@ -115,6 +117,7 @@ func _start(peer: MultiplayerPeer, player_name: String, hosting: bool) -> void:
 func _end(reason: String) -> void:
 	if not _active:
 		return
+	var was_guest: bool = not _hosting
 	_active = false
 	_joining = false
 	_hosting = false
@@ -123,6 +126,9 @@ func _end(reason: String) -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_expected.clear()
 	_heard.clear()
+	# Someone else's choices don't outlast their game.
+	if was_guest:
+		features = Features.new()
 	for id: int in players.keys():
 		_remove(id)
 	left.emit(reason)
@@ -146,7 +152,7 @@ func _on_greeting(id: int, bytes: PackedByteArray) -> void:
 		_send(id, {"refused": "This game is full (%d players)." % MAX_PLAYERS})
 	else:
 		_expected[id] = _new_player(id, greeting["name"])
-		_send(id, {"welcome": true})
+		_send(id, {"welcome": true, "features": features.to_data()})
 		_api().complete_auth(id)
 
 
@@ -155,6 +161,8 @@ func _on_answer(id: int, bytes: PackedByteArray) -> void:
 	if answer.get("refused") is String:
 		# Ending here would close the connection while it is still being read.
 		_end.call_deferred(answer["refused"])
+	elif not features.adopt(answer.get("features")):
+		_end.call_deferred("The host's game has different features. You both need the same version.")
 	else:
 		_api().complete_auth(id)
 
