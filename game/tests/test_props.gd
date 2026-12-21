@@ -37,9 +37,10 @@ func _settled() -> bool:
 	return await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 15.0)
 
 
-func _center(island: int) -> Vector3:
-	var center: Vector2 = IslandGenerator.new(SEED).island_centers()[island]
-	return Vector3(center.x, 0, center.y)
+## In the middle of the island with the dock, or of the next one, straight out to sea from the dock.
+func _center(island: int, world_seed: int = SEED) -> Vector3:
+	var at: Vector3 = IslandGenerator.new(world_seed).dock_transform() * Vector3(0, 0, [42.0, -360.0][island])
+	return Vector3(at.x, 0, at.z)
 
 
 ## The first prop whose name starts like this, on this island, as [chunk, index, spot]. The land must be loaded.
@@ -127,8 +128,9 @@ func test_solid_pieces_fit_the_models() -> void:
 func test_every_generated_prop_is_known() -> void:
 	for world_seed: int in range(1, 21):
 		var land: IslandGenerator = IslandGenerator.new(world_seed)
-		for center: Vector2 in land.island_centers():
-			var middle: Vector2i = TerrainData.chunk_at(floori(center.x), floori(center.y))
+		for island: int in 2:
+			var center: Vector3 = _center(island, world_seed)
+			var middle: Vector2i = TerrainData.chunk_at(floori(center.x), floori(center.z))
 			for x: int in range(-3, 4):
 				for z: int in range(-3, 4):
 					for spot: PropSpot in land.props(middle + Vector2i(x, z)):

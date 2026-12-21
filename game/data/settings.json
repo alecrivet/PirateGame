@@ -1,0 +1,26 @@
+{
+	"volume": {
+		"name": "Volume",
+		"about": "How loud everything is.",
+		"least": 0.0,
+		"most": 1.0,
+		"step": 0.05,
+		"start": 0.8
+	},
+	"mouse_speed": {
+		"name": "Mouse speed",
+		"about": "How fast the mouse looks around.",
+		"least": 0.2,
+		"most": 3.0,
+		"step": 0.1,
+		"start": 1.0
+	},
+	"ship_rocking": {
+		"name": "Ship rocking",
+		"about": "How much your view rocks with the ship. Turn it down if you feel seasick.",
+		"least": 0.0,
+		"most": 1.0,
+		"step": 0.05,
+		"start": 0.3
+	}
+}
