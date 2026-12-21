@@ -18,7 +18,7 @@ They work together. Merged in this order, all game and art tests pass, and a 4-p
 Then:
 
 1. Merge `step-1-sail` into `main`, and branch from `main` from now on.
-2. Give Alec and TMars98 write access. Today every merge waits for Brandon.
+2. Everyone with write access merges, not only Brandon. They can also press **Approve and run** when a newcomer's checks are waiting.
 3. Follow [merge fast, revert fast](../../CONTRIBUTING.md#merge-fast-revert-fast).
 
 ## Already solid: don't redo it

@@ -16,10 +16,12 @@ description: Get pull requests merged fast and revert fast when one breaks. Use 
 1. Checks pass and there's no conflict: merge. Don't wait for a review; read it afterward and fix forward.
 2. Land the one others are built on first.
 3. Use **squash** for a normal pull request, because it reverts as one commit. Use a **merge commit** for one that others are built on, or theirs will conflict.
-4. Update the next one from `step-1-sail`, wait for green, and repeat.
+4. Update the next one from the branch it goes into, wait for green, and repeat.
 5. After a batch, run `python tools/test.py`, then `python tools/robots.py --players 4 --seconds 20`, and look at one screenshot.
 
-Can't merge because you lack access? Comment `@FroncekB ready: green, no conflicts`, and carry on with the next task on a branch built on this one. An agent merges only if its user has said it may.
+Can't merge because you lack access? Comment `ready: green, no conflicts` and mention someone who has it, and carry on with the next task on a branch built on this one. An agent merges only if its user has said it may.
+
+**No checks at all?** GitHub holds back a newcomer's first run until someone with write access presses **Approve and run** on the pull request. `gh run list` shows those as `action_required`. Look for these first, because nobody gets told.
 
 ## Revert
 
