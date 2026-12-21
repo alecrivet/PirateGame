@@ -20,6 +20,6 @@ jobs:
       - uses: actions/checkout@v6
       - name: Download tools
         shell: powershell
-        run: ./tools/setup.ps1 -SkipTemplates
+        run: ./tools/setup.ps1 -SkipTemplates -SkipSteam
       - name: Run tests
         run: python tools/test.py

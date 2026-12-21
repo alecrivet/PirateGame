@@ -1,7 +1,8 @@
 # Downloads everything needed to build the game into tools/bin (ignored by git).
 # Safe to rerun: finished parts are skipped.
 #   -SkipTemplates   leave out the 1.3 GB export templates (only needed by export.ps1)
-param([switch]$SkipTemplates)
+#   -SkipSteam       leave out the Steam add-on (it crashes on GitHub's test machines, which have no Steam)
+param([switch]$SkipTemplates, [switch]$SkipSteam)
 $ErrorActionPreference = 'Stop'
 
 $version = '4.8-stable'
@@ -64,7 +65,7 @@ if (-not $SkipTemplates) {
 }
 # Lets friends connect through Steam. The game still runs without it.
 $steamDir = Join-Path $PSScriptRoot '..\game\addons\godotsteam'
-if (-not (Test-Path (Join-Path $steamDir 'godotsteam.gdextension'))) {
+if (-not $SkipSteam -and -not (Test-Path (Join-Path $steamDir 'godotsteam.gdextension'))) {
     $steamHash = 'D4358888959A03F4DF0C71AAFBCDCA8F34B8CB9D4522AA5C8454F0E9E3DEBBF7'
     $zip = Get-Download 'https://codeberg.org/godotsteam/godotsteam/releases/download/v4.24-gde/godotsteam-4.24-gdextension-plugin-4.4.zip' 'godotsteam.zip'
     if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $steamHash) {
