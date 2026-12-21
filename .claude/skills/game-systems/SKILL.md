@@ -1,6 +1,6 @@
 ---
 name: game-systems
-description: How things affect each other - conditions such as wet, drunk, burning or slimed, stats, buffs, debuffs, food and drink effects, damage over time, status effects and emergent behavior. Use when an item, creature, weapon, place or weather should DO something to someone, or when choosing between ECS, components and inheritance for behavior.
+description: How things affect each other - conditions such as wet, drunk, burning or slimed, stats, buffs, debuffs, food and drink effects, damage over time, status effects and emergent behavior. Use when an item, creature, weapon, place or weather should DO something to someone. This is the only system for it, so never build a second.
 ---
 
 # Things that affect each other
@@ -26,4 +26,4 @@ description: How things affect each other - conditions such as wet, drunk, burni
 
 Only players have conditions so far. Test the rules in `test_conditions.gd`, and two games together in `test_condition_world.gd`.
 
-Read more only if you need it: [why not ECS, tags, fire, and what's next](../../../docs/design/systems.md).
+Read more only if you need it: [tags, fire, and what's next](../../../docs/design/systems.md).

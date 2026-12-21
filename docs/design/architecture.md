@@ -2,13 +2,13 @@
 
 Read this before adding a new kind of thing to the game, or sending anything new over the network. **Now** is what the code does; **next** is a proposal.
 
-## The choice: scene tree plus plain rules, not ECS
+## One way to build things
 
-| Option | Verdict |
-|-|-|
-| **Godot nodes built from parts, with rules in plain classes (now)** | Keep. It's what Godot is made for, and rules already run without a window |
-| Actor and component, as in Unreal | Nearly the same thing. A node with child nodes is an actor with components |
-| ECS | No. It pays off with tens of thousands of similar things. We expect hundreds, and it would mean leaving Godot's physics, scenes and tools |
+**This is settled. Don't mix in another.** Two half-used architectures are worse than either one.
+
+> Content is a **data entry**. What's true about a thing now is **plain state**. What changes it is a **plain rule**. A **Godot node** draws it.
+
+No ECS: it pays off with tens of thousands of similar things, we expect hundreds, and it would cost us Godot's physics and scenes. No component framework, event bus, service locator or class trees either. Changing this is a decision for the whole team in the chat, never something one pull request does.
 
 Every thing has three parts, as `Ship` shows:
 
@@ -23,6 +23,25 @@ How things affect each other (conditions, stats, fire that spreads) is in [syste
 Prefer parts over inheritance: a burning crate is a crate with the condition burning, not a `BurningCrate`.
 
 **When there are many of something**, such as arrows or debris, don't give each a script with `_process`. Keep their states in one array, update them in one loop, and draw them with a `MultiMesh`. Do this above roughly 200, or when a measurement says so.
+
+### One system for each job
+
+Before creating a manager, catalog or message, look here. If the job is listed, **extend that one**, even if yours would be nicer. Built a new one? Add it here in the same pull request.
+
+| Job | The only system |
+|-|-|
+| A number to adjust | `Tuning` and `game/data/*.json` |
+| What kinds of a thing exist | A catalog, as `ItemCatalog`: one JSON file, checked on loading, permanent names |
+| Who holds what, and what lies around | `ItemWorld`, `Storage`, `ItemStack` |
+| One thing affecting another | `ConditionWorld`, `Conditions`, `Stats` |
+| Particles and flashes | `EffectCatalog` and `effects.json` |
+| Doing something with E | `Interaction` |
+| Positions sent many times a second | `StateCodec`, `SnapshotBuffer` |
+| Shared time | `NetClock` |
+| Who's in the game | `Session` |
+| Switching features on and off | `Features` |
+| Holding or freeing the mouse | `MouseGrab` |
+| What the seed puts where | `IslandGenerator`, and a biome catalog for the sea |
 
 ## Prefabs (next)
 

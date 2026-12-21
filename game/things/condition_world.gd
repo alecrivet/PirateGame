@@ -40,7 +40,7 @@ func change(player_id: int, changes: Dictionary[StringName, int]) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if not game.net.is_active() or not game.net.is_host():
+	if not game.net.is_active() or not game.net.is_host() or not game.net.features.on(&"conditions"):
 		return
 	for id: int in game.net.players:
 		var state: PlayerState = game.state_of(id)
