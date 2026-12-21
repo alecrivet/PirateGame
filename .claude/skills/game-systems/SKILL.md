@@ -9,7 +9,7 @@ description: How things affect each other - conditions such as wet, drunk, burni
 
 | You want | You do |
 |-|-|
-| A new condition | An entry in `game/data/conditions.json`: levels, seconds, stats, what it lowers, and a `look` |
+| A new condition | An entry in `game/data/conditions.json`: levels, seconds, stats and a `look`. Don't use `lowers`: it's being replaced |
 | Food or drink that does something | `"use": {"drunk": 1}` on its entry in `items.json`. F uses what's in hand |
 | Code that gives one | On the host only: `game.conditions.change(player_id, {&"drunk": 1})` |
 | To read a stat | `game.conditions.stat(&"walk")` for this PC's player |
@@ -26,4 +26,4 @@ description: How things affect each other - conditions such as wet, drunk, burni
 
 Only players have conditions so far. Test the rules in `test_conditions.gd`, and two games together in `test_condition_world.gd`.
 
-Read more only if you need it: [tags, fire, and what's next](../../../docs/design/systems.md).
+Read more only if you need it: [substances, contact, heat and fire: where this is going](../../../docs/design/systems.md).
