@@ -12,6 +12,18 @@ description: Environment work - terrain, islands, biomes, height maps, procedura
 5. Sizes come from the [design bible](../../../docs/design/design-bible.md#ground-rule): 1 m blocks, 3 m paths, 20 x 20 m clearings, 4 m tunnels, landmarks over 15 m.
 6. A new tree, rock or prop needs a model with a class in `art/sizes.json`. See the `prefabs` skill.
 
+## Before you build a place, answer these
+
+Write the answers down, as [sea-biomes.md](../../../docs/design/sea-biomes.md) does for the first two. A weak answer means the idea isn't ready, so make it stranger or merge it into another.
+
+1. What should the crew feel?
+2. What do they do differently here, and which old habit stops working?
+3. What do they see and hear before they're in it?
+4. What can they only find, learn or see here?
+5. What goes hilariously wrong, and how does a friend help?
+6. How do they read the danger, beat it and get out?
+7. Why is the fifth visit still good, and what happens where it meets each other biome?
+
 ## Do it
 
 1. Try it first: change `tools/world_sketch.py`, run `python tools/world_sketch.py --seed 7`, and look at `out/`. Try three seeds.

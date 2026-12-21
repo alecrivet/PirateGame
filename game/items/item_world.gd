@@ -9,8 +9,6 @@ signal hold_opened(ship_id: int)
 
 ## Stands for your own backpack. Any other place is the ID of the ship whose hold it is.
 const BACKPACK: int = 0
-## Where a sloop's hold opens, relative to the ship.
-const HATCH: Vector3 = Vector3(0.0, 1.5, 1.1)
 ## The host is a little behind on where people are.
 const LEEWAY: float = 1.5
 ## Dropped things land this far from the feet, each in another direction, so they don't overlap.
@@ -32,7 +30,6 @@ var _names: Dictionary[int, String] = {}
 ## Backpacks of people who left, by name, in case they come back.
 var _kept: Dictionary[String, Array] = {}
 var _pack_size: int = int(Tuning.number("inventory.backpack_slots"))
-var _hold_size: int = int(Tuning.number("inventory.hold_slots"))
 var _reach: float = Tuning.number("inventory.pick_up_reach")
 var _hatch_reach: float = Tuning.number("inventory.hatch_reach")
 
@@ -45,6 +42,8 @@ func _init(owner_game: Game) -> void:
 	game.net.player_added.connect(_on_player_added)
 	game.net.player_removed.connect(_on_player_removed)
 	game.drawn.connect(_draw_drops)
+	# Finds any mistake in the data now, not when someone first opens a backpack.
+	ItemCatalog.kinds()
 
 
 # --- What this PC can see ---
@@ -82,7 +81,7 @@ func choose(otherwise: Interaction) -> Interaction:
 	var best: Interaction = otherwise
 	var closest: float = _distance_to(otherwise)
 	if motor.mode == PlayerMotor.Mode.ABOARD and hold(motor.ship.state.id) != null:
-		var away: float = motor.deck_position().distance_to(HATCH)
+		var away: float = motor.deck_position().distance_to(motor.ship.layout.points[&"hatch"])
 		if away <= _hatch_reach and away < closest:
 			best = Interaction.new(&"hold", motor.ship, "Open the hold")
 			closest = away
@@ -250,17 +249,17 @@ func _surface(from: Vector3) -> float:
 func _share(player: int, places: Array[int]) -> void:
 	for where: int in places:
 		if where != BACKPACK:
-			_receive_place.rpc(where, hold(where).to_data())
+			_receive_place.rpc(where, hold(where).slots.size(), hold(where).to_data())
 		elif player != 1:
-			_receive_place.rpc_id(player, BACKPACK, _packs[player].to_data())
+			_receive_place.rpc_id(player, BACKPACK, _pack_size, _packs[player].to_data())
 	changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_place(where: int, data: Array) -> void:
+func _receive_place(where: int, size: int, data: Array) -> void:
 	var storage: Storage = place(where)
 	if storage == null:
-		storage = Storage.new(_pack_size if where == BACKPACK else _hold_size)
+		storage = Storage.new(size)
 		if where == BACKPACK:
 			_packs[game.net.my_id()] = storage
 		else:
@@ -302,7 +301,9 @@ func _forget_drop(drop_id: int) -> void:
 
 func _on_joined() -> void:
 	if game.net.is_host():
-		_holds[Game.SLOOP] = _starting(_hold_size, func(kind: ItemKind) -> int: return kind.start_in_hold)
+		for ship: Ship in game.ships.values():
+			_holds[ship.state.id] = _starting(
+					ship.layout.hold_slots, func(kind: ItemKind) -> int: return kind.start_in_hold)
 		changed.emit()
 
 
@@ -315,9 +316,9 @@ func _on_player_added(id: int) -> void:
 			_pack_size, func(kind: ItemKind) -> int: return kind.start_in_pack)
 	if id == 1:
 		return
-	_receive_place.rpc_id(id, BACKPACK, _packs[id].to_data())
+	_receive_place.rpc_id(id, BACKPACK, _pack_size, _packs[id].to_data())
 	for ship_id: int in _holds:
-		_receive_place.rpc_id(id, ship_id, _holds[ship_id].to_data())
+		_receive_place.rpc_id(id, ship_id, _holds[ship_id].slots.size(), _holds[ship_id].to_data())
 	for drop: DroppedItem in drops.values():
 		_add_drop.rpc_id(id, drop.id, drop.stack.to_data(), drop.spot, _ship_id(drop), drop.afloat)
 
@@ -360,7 +361,9 @@ func _world_place(state: PlayerState) -> Vector3:
 
 
 func _is_at_hatch(state: PlayerState, ship_id: int, reach: float) -> bool:
-	return state != null and state.ship_id == ship_id and state.position.distance_to(HATCH) <= reach
+	if state == null or state.ship_id != ship_id or not game.ships.has(ship_id):
+		return false
+	return state.position.distance_to(game.ships[ship_id].layout.points[&"hatch"]) <= reach
 
 
 ## Swimmers' feet hang far below what floats beside them, so height counts for less.

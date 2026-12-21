@@ -20,6 +20,19 @@ Every answer must be yes:
 
 Work that isn't connected yet can still land, but it isn't done. Keep its issue open and say what's missing.
 
+### Worlds worth caring about
+
+Anyone can generate ten thousand islands that nobody remembers. The hard part is taste: feeling, detail, story and care. Most of that is words and data, not code, so spend your time there. A place is finished when friends would bring it up the next day.
+
+- **Start with a feeling.** Decide what the crew should feel before what it looks like, then make every detail serve that. If they'd shrug, keep going.
+- **Change how they play.** Each place breaks an old habit or teaches a new trick. New colors on the same sea don't count.
+- **Warn them, then tempt them.** They see and hear a place before they're in it, and choose how deep to go. Danger you chose is a story. Danger from nowhere is a chore.
+- **Give everyone aboard a job.** A good hazard needs a lookout, someone at the wheel and someone scraping off the slime. It goes wrong slowly and hilariously, and a friend can always help.
+- **Let the place tell the story.** Put lore in things people shout about, like "that one has a boot in it!" Nobody should have to stop and read. Each find hints at the same bigger story.
+- **The edges are the best part.** Where two places meet, something happens that neither has alone.
+- **Go larger than life.** That's where the fun is. This is a fantasy, so nothing has to be possible, and the real world is only a springboard: icebergs really do fizz, so ours hum shanties back at you. Between the sensible version and the ridiculous one, build the ridiculous one.
+- **Look at a lot of it.** Put many seeds side by side, open the worst one and fix that. Rare things stay rare, and what every world needs is always there.
+
 ### How we build
 
 - **Thin, but real.** The first version runs through the real systems, and we keep it. Cut scope, never foundations: one slime that spawns, syncs and fights by the real rules beats ten posed for a screenshot.

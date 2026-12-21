@@ -368,6 +368,7 @@ def layout():
         "width": 2 * max(HALF_WIDTHS) * V,
         "draft": -min(LAYERS) * V,
         "deck_height": deck,
+        "hold_slots": 32,
         "boxes": _boxes(),
         "outline": _outline(),
         "points": {
@@ -377,5 +378,6 @@ def layout():
             "ladder_bottom": [0.0, -0.8, 7.6],
             "ladder_top": [0.0, deck, 6.5],
             "spawn": [-1.25, deck, 1.25],
+            "hatch": [0.0, deck, 1.1],
         },
     }

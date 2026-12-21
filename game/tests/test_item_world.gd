@@ -48,7 +48,7 @@ func _arrived(game: Game) -> void:
 
 
 func _stand_at_hatch(game: Game) -> void:
-	game.player.board(game.ships[HOLD], ItemWorld.HATCH)
+	game.player.board(game.ships[HOLD], game.ships[HOLD].layout.points[&"hatch"])
 	await wait(0.4)
 
 

@@ -6,7 +6,8 @@ var _layout: ShipLayout = ShipLayout.load_file("res://ships/sloop_layout.json")
 func test_reads_the_sloop() -> void:
 	check(_layout.boxes.size() > 10, "has boxes")
 	near(_layout.draft, 1.5, 0.001, "draft")
-	for point: StringName in [&"wheel", &"sail", &"anchor", &"ladder_bottom", &"ladder_top", &"spawn"]:
+	equal(_layout.hold_slots, 32, "room in the hold")
+	for point: StringName in [&"wheel", &"sail", &"anchor", &"ladder_bottom", &"ladder_top", &"spawn", &"hatch"]:
 		check(_layout.points.has(point), "has " + point)
 
 

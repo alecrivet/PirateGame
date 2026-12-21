@@ -10,6 +10,8 @@ var outline: PackedVector2Array = []
 var points: Dictionary[StringName, Vector3] = {}
 var draft: float = 0.0
 var deck_height: float = 0.0
+## How much the hold takes. It opens at the point called "hatch".
+var hold_slots: int = 0
 
 
 static func load_file(path: String) -> ShipLayout:
@@ -17,6 +19,7 @@ static func load_file(path: String) -> ShipLayout:
 	var layout: ShipLayout = ShipLayout.new()
 	layout.draft = data["draft"]
 	layout.deck_height = data["deck_height"]
+	layout.hold_slots = int(data["hold_slots"])
 	for box: Array in data["boxes"]:
 		layout.boxes.append(AABB(Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5])))
 	for corner: Array in data["outline"]:

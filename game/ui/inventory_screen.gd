@@ -20,6 +20,7 @@ var _icons: ItemIcons = ItemIcons.new()
 var _hotbar: HBoxContainer = HBoxContainer.new()
 var _screen: DropArea = DropArea.new()
 var _hold_side: PanelContainer
+var _hold_grid: GridContainer = GridContainer.new()
 var _load: Label = Label.new()
 ## What can be done with what is in hand.
 var _hint: Label = Label.new()
@@ -58,8 +59,10 @@ func _ready() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 14)
 	_screen.add_child(column)
-	_hold_side = _new_panel(column, "Ship's hold", Label.new(), Game.SLOOP, int(Tuning.number("inventory.hold_slots")))
-	_new_panel(column, "Backpack", _load, ItemWorld.BACKPACK, int(Tuning.number("inventory.backpack_slots")))
+	_hold_side = _new_panel(column, "Ship's hold", Label.new(), _hold_grid)
+	var pack_grid: GridContainer = GridContainer.new()
+	_new_panel(column, "Backpack", _load, pack_grid)
+	_fill(pack_grid, ItemWorld.BACKPACK, int(Tuning.number("inventory.backpack_slots")))
 	var help: Label = Label.new()
 	help.text = "Drag to move, or off the panel to drop.   Shift+click: send across.   Right-click: split.   R: sort.   F: eat or drink what's in hand."
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -88,14 +91,19 @@ func open(hold: int = NONE) -> void:
 	if game.player == null:
 		return
 	open_hold = hold
+	# Ships differ in how much they hold.
+	if hold != NONE and _hold_grid.get_child_count() != game.items.hold(hold).slots.size():
+		_fill(_hold_grid, hold, game.items.hold(hold).slots.size())
+	for view: SlotView in _hold_grid.get_children():
+		view.where = hold
 	_set_open(true)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseGrab.release()
 
 
 func close() -> void:
 	if is_open:
 		_set_open(false)
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseGrab.hold()
 
 
 func _process(_delta: float) -> void:
@@ -109,7 +117,7 @@ func _input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo or game.player == null:
 		return
 	# With the mouse free and no backpack open, a menu is up, and the keys belong to it.
-	if not is_open and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not is_open and not MouseGrab.is_held():
 		return
 	if press(key.physical_keycode, key.shift_pressed):
 		get_viewport().set_input_as_handled()
@@ -214,7 +222,16 @@ func _new_slot(where: int, index: int) -> SlotView:
 	return view
 
 
-func _new_panel(parent: Control, title: String, note: Label, where: int, slots: int) -> PanelContainer:
+func _fill(grid: GridContainer, where: int, slots: int) -> void:
+	for view: SlotView in grid.get_children():
+		_views.erase(view)
+		grid.remove_child(view)
+		view.queue_free()
+	for slot: int in slots:
+		grid.add_child(_new_slot(where, slot))
+
+
+func _new_panel(parent: Control, title: String, note: Label, grid: GridContainer) -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var box: StyleBoxFlat = StyleBoxFlat.new()
@@ -232,10 +249,7 @@ func _new_panel(parent: Control, title: String, note: Label, where: int, slots: 
 	top.add_child(words)
 	top.add_child(note)
 	column.add_child(top)
-	var grid: GridContainer = GridContainer.new()
 	grid.columns = COLUMNS
-	for slot: int in slots:
-		grid.add_child(_new_slot(where, slot))
 	column.add_child(grid)
 	panel.add_child(column)
 	parent.add_child(panel)

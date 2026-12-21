@@ -31,6 +31,8 @@ var _steps: StepClock = StepClock.new()
 
 func _init(land: Ground = null) -> void:
 	ground = land if land != null else FlatGround.new()
+	# Messages find their way by name, so it must be the same on every PC.
+	name = "Game"
 	net.name = "Net"
 	clock.name = "Clock"
 	clock.net = net
