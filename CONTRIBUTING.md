@@ -33,10 +33,10 @@ GitHub comments are how we, and our Claude sessions, talk. A hook runs `tools/in
 
 ## Branches
 
-- Branch from `step-1-sail`, named after the issue, such as `issue-3-ocean`.
-- Open a pull request into `step-1-sail`, not `main`, with "Part of #3" in the description. Drafts are welcome early, since they show what you're touching.
-- Merge the latest `step-1-sail` into your branch before asking for a merge.
-- Never force-push `step-1-sail` or `main`.
+- Branch from `main`, named after the issue, such as `issue-3-ocean`.
+- Open a pull request into `main`, with "Part of #3" in the description. Drafts are welcome early, since they show what you're touching.
+- Merge the latest `main` into your branch before asking for a merge.
+- Never force-push `main`.
 - Commit the `.uid` file Godot creates beside each new script.
 
 ## Merge fast, revert fast
