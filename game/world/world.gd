@@ -4,6 +4,7 @@ extends Ground
 
 var terrain: TerrainData
 var streamer: ChunkStreamer
+var props: IslandProps
 ## Also keep land loaded here, for a camera that is away from every player.
 var watched: Array[Vector3] = []
 
@@ -12,6 +13,8 @@ func _init(world_seed: int = int(Tuning.number("world.seed"))) -> void:
 	terrain = TerrainData.new(IslandGenerator.new(world_seed))
 	streamer = ChunkStreamer.new(terrain)
 	add_child(streamer)
+	props = IslandProps.new(streamer)
+	add_child(props)
 
 
 func _ready() -> void:

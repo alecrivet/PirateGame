@@ -6,3 +6,5 @@ extends RefCounted
 var arrays: Array = []
 ## The same triangles, three corners each, for ConcavePolygonShape3D.
 var faces: PackedVector3Array = []
+## What stands on it, in the world.
+var props: Array[PropSpot] = []

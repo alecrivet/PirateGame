@@ -1,0 +1,62 @@
+class_name IslandProps
+extends Node3D
+## The palms, rocks and cargo on the islands. They come, go and turn solid together with the ground they stand on.
+## Which props there are and where follows from the seed and the dug ground, so nothing about them is sent.
+
+var _streamer: ChunkStreamer
+var _groups: Dictionary[Vector2i, PropGroup] = {}
+## (chunk x, chunk z, place in the chunk's list) of props that aren't there anymore.
+var _hidden: Dictionary[Vector3i, bool] = {}
+
+
+func _init(streamer: ChunkStreamer) -> void:
+	# Finds any mistake in the data now, and has it ready before other threads need it.
+	PropCatalog.kinds()
+	_streamer = streamer
+	_streamer.chunk_shown.connect(_show)
+	_streamer.chunk_dropped.connect(_drop)
+	_streamer.chunk_solid_changed.connect(_match_ground)
+
+
+## Takes one prop away, or puts it back, also in land that isn't loaded. This only changes what this PC shows:
+## whoever fells a palm has to tell the others, and whoever joins later.
+func set_prop_hidden(chunk: Vector2i, index: int, hidden: bool) -> void:
+	var id: Vector3i = Vector3i(chunk.x, chunk.y, index)
+	if hidden == _hidden.has(id):
+		return
+	if hidden:
+		_hidden[id] = true
+	else:
+		_hidden.erase(id)
+	if _streamer.has_chunk(chunk):
+		_show(chunk)
+
+
+func is_prop_hidden(chunk: Vector2i, index: int) -> bool:
+	return _hidden.has(Vector3i(chunk.x, chunk.y, index))
+
+
+## Also when the ground changed.
+func _show(chunk: Vector2i) -> void:
+	_drop(chunk)
+	var all: Array[PropSpot] = _streamer.props_in(chunk)
+	var spots: Array[PropSpot] = []
+	for i: int in all.size():
+		if not is_prop_hidden(chunk, i):
+			spots.append(all[i])
+	if spots.is_empty():
+		return
+	_groups[chunk] = PropGroup.new(spots, Vector3(chunk.x, 0, chunk.y) * TerrainData.CHUNK)
+	add_child(_groups[chunk])
+	_match_ground(chunk)
+
+
+func _drop(chunk: Vector2i) -> void:
+	if _groups.has(chunk):
+		_groups[chunk].queue_free()
+		_groups.erase(chunk)
+
+
+func _match_ground(chunk: Vector2i) -> void:
+	if _groups.has(chunk):
+		_groups[chunk].set_solid(_streamer.is_solid(chunk))
