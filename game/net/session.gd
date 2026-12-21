@@ -40,6 +40,8 @@ func _ready() -> void:
 	var api: SceneMultiplayer = _api()
 	api.auth_timeout = JOIN_LIMIT
 	api.peer_authenticating.connect(_on_authenticating)
+	# Gone before the connection was finished, so peer_disconnected never comes.
+	api.peer_authentication_failed.connect(func(id: int) -> void: _expected.erase(id))
 	api.peer_connected.connect(_on_peer_connected)
 	api.peer_disconnected.connect(_on_peer_disconnected)
 	api.connection_failed.connect(func() -> void: _end("Couldn't reach the host."))
