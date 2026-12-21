@@ -35,11 +35,16 @@ var spring: float = 1.0
 ## func(world: Vector3) -> float
 var water_height: Callable = func(_at: Vector3) -> float: return 0.0
 
-var _walk: float = Tuning.number("player.walk_speed")
-var _run: float = Tuning.number("player.run_speed")
-var _swim: float = Tuning.number("player.swim_speed")
-var _gravity: float = Tuning.number("player.gravity")
-var _jump_speed: float = sqrt(2.0 * _gravity * Tuning.number("player.jump_height"))
+var _walk: float:
+	get: return Tuning.number("player.walk_speed")
+var _run: float:
+	get: return Tuning.number("player.run_speed")
+var _swim: float:
+	get: return Tuning.number("player.swim_speed")
+var _gravity: float:
+	get: return Tuning.number("player.gravity")
+var _jump_speed: float:
+	get: return sqrt(2.0 * _gravity * Tuning.number("player.jump_height"))
 ## Feet at the end of the last step, in the world and relative to each nearby ship.
 var _was_world: Vector3 = Vector3.ZERO
 var _was_local: Dictionary[int, Vector3] = {}

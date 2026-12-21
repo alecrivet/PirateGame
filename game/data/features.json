@@ -1,8 +1,3 @@
 {
-	"conditions": {
-		"about": "Being wet or drunk, and eating or drinking what's in hand with F.",
-		"on": true,
-		"issue": 32,
-		"remove_when": "A few evenings of play have gone by without having to switch it off."
-	}
+	"conditions": {"name": "Drunk, wet, eating and drinking", "on": true}
 }

@@ -12,6 +12,8 @@ var game: Game
 
 var _main: VBoxContainer = Look.column()
 var _settings: SettingsPage = SettingsPage.new()
+var _rules: RulesPage = RulesPage.new()
+var _open_rules: Button = Look.button("Rules for everyone", _show_rules.bind(true))
 var _crew: Label = Look.label("")
 var _invite: Label = Look.label("", Look.SMALL)
 var _resume: Button = Look.button("Back to the game", close)
@@ -38,15 +40,19 @@ func _ready() -> void:
 	panel.add_child(inside)
 	inside.add_child(_main)
 	inside.add_child(_settings)
+	_rules.game = game
+	inside.add_child(_rules)
 	_main.add_child(Look.label("The sea won't wait", Look.HEADING))
 	_main.add_child(_crew)
 	_main.add_child(_resume)
 	_main.add_child(Look.button("Return to the dock", _return_to_dock))
 	_main.add_child(Look.button("Settings", _show_settings.bind(true)))
+	_main.add_child(_open_rules)
 	_main.add_child(_copy)
 	_main.add_child(_invite)
 	_main.add_child(_leave)
 	_settings.closed.connect(_show_settings.bind(false))
+	_rules.closed.connect(_show_rules.bind(false))
 	# However the game ends, the main menu takes over from here.
 	game.net.left.connect(func(_reason: String) -> void: _set_open(false))
 
@@ -68,7 +74,7 @@ func close() -> void:
 
 ## One step back: from the settings to the menu, and from there to the game.
 func back() -> void:
-	if _settings.visible:
+	if _settings.visible or _rules.visible:
 		_show_settings(false)
 	else:
 		close()
@@ -87,6 +93,7 @@ func _process(_delta: float) -> void:
 	var hosting: bool = game.net.is_host()
 	# Steam may be running while this game is hosted by address.
 	var on_steam: bool = Transport.steam_id() != 0 and not multiplayer.multiplayer_peer is ENetMultiplayerPeer
+	_open_rules.visible = hosting
 	_copy.visible = hosting and on_steam
 	_invite.visible = hosting
 	_invite.text = "Send it to your friends so they can join." if on_steam \
@@ -101,10 +108,22 @@ func _set_open(now: bool) -> void:
 
 
 func _show_settings(now: bool) -> void:
+	_rules.visible = false
 	_settings.visible = now
 	_main.visible = not now
 	if not now:
 		_resume.grab_focus()
+
+
+func open_rules() -> void:
+	open()
+	_show_rules(true)
+
+
+func _show_rules(now: bool) -> void:
+	_show_settings(false)
+	_rules.visible = now
+	_main.visible = not now
 
 
 func _return_to_dock() -> void:

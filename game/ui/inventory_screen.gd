@@ -64,7 +64,7 @@ func _ready() -> void:
 	_new_panel(column, "Backpack", _load, pack_grid)
 	_fill(pack_grid, ItemWorld.BACKPACK, int(Tuning.number("inventory.backpack_slots")))
 	var help: Label = Label.new()
-	help.text = "Drag to move, or off the panel to drop.   Shift+click: send across.   Right-click: split.   R: sort.   F: eat or drink what's in hand."
+	help.text = "Drag to move, or off the panel to drop.   Shift+click: send across.   Right-click: split.   R: sort."
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.add_theme_font_size_override("font_size", 14)
 	help.add_theme_constant_override("outline_size", 6)
