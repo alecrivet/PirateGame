@@ -30,16 +30,22 @@ static func build(data: TerrainData, chunk: Vector2i) -> ChunkGeometry:
 func _build(data: TerrainData, corner: Vector2i) -> ChunkGeometry:
 	# Asking for a height is slow, so ask once for each column, with one extra all around.
 	var wide: int = CHUNK + 2
+	var made: PackedInt32Array = []
+	made.resize(wide * wide)
 	var heights: PackedInt32Array = []
 	heights.resize(wide * wide)
 	for z: int in wide:
 		for x: int in wide:
-			heights[z * wide + x] = data.height(corner.x + x - 1, corner.y + z - 1)
+			var place: Vector2i = corner + Vector2i(x - 1, z - 1)
+			made[z * wide + x] = data.generator.height(place.x, place.y)
+			heights[z * wide + x] = data.changed(place, Vector2i(made[z * wide + x], 0)).x
 	for z: int in CHUNK:
 		for x: int in CHUNK:
 			var at: int = (z + 1) * wide + x + 1
 			var height: int = heights[at]
-			var surface: int = data.surface(corner.x + x, corner.y + z)
+			var lowest: int = mini(mini(made[at - 1], made[at + 1]), mini(made[at - wide], made[at + wide]))
+			var surface: int = data.generator.surface_from(corner.x + x, corner.y + z, made[at], lowest)
+			surface = data.changed(corner + Vector2i(x, z), Vector2i(0, surface)).y
 			var column: Vector3i = Vector3i(corner.x + x, height, corner.y + z)
 			# Colors in a mesh must be linear, like those of the models.
 			var colors: Array[Color] = data.generator.colors(column.x, column.z, surface)

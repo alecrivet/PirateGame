@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Blocks reach this far under the sea, so waves never show a gap.
 const UNDER: int = -2
+## Meters down per meter along where the ground shows as rock, about as steep as where the real blocks do.
+const STEEP: float = 1.2
 
 
 ## Measured from the corner of the island's first chunk, at sea level. See corner().
@@ -31,7 +33,11 @@ static func build(land: IslandGenerator, island: Island, block: int) -> Array:
 			if height == UNDER:
 				continue
 			var column: Vector2i = from + Vector2i(x, z) * block + Vector2i.ONE * (block / 2)
-			var colors: Array[Color] = land.colors(column.x, column.y, land.surface(column.x, column.y))
+			var lowest: int = height
+			for side: Vector2i in TerrainData.SIDES:
+				if height - heights[at + side.y * row + side.x] > block * STEEP:
+					lowest = height - 2
+			var colors: Array[Color] = land.colors(column.x, column.y, land.surface_from(column.x, column.y, height, lowest))
 			var top: Color = ChunkMesher.shaded(colors[0].srgb_to_linear(), Vector3i(column.x, height, column.y))
 			mesh.add_side(ChunkMesher.TOP, Vector3(x * block, height, z * block), Vector3.UP, top, Vector3(block, 1, block))
 			for i: int in 4:

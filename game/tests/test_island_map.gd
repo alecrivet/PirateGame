@@ -20,7 +20,7 @@ func test_known_answer() -> void:
 			var spot: Vector2 = island.center + Vector2.from_angle(step * 2.4) * island.radius * step / 40.0
 			seen.append(land.height(floori(spot.x), floori(spot.y)))
 			seen.append(land.surface(floori(spot.x), floori(spot.y)))
-	equal([IslandGenerator.VERSION, seen.size(), hash(seen)], [2, 12155, 1913601759], "version, numbers and their hash")
+	equal([IslandGenerator.VERSION, seen.size(), hash(seen)], [2, 12155, 1976988871], "version, numbers and their hash")
 
 
 func test_a_channel_stays_open_between_all_islands() -> void:

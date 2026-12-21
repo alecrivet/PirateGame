@@ -61,10 +61,12 @@ func show_from(eye: Vector2) -> void:
 			_drawn[island].queue_free()
 			_drawn.erase(island)
 	var waiting: bool = false
+	# The land around the player comes first.
+	var most: int = 1 if _streamer.is_in_group(ChunkStreamer.LOADING_GROUP) else MOST_JOBS
 	for island: Island in _land.map.near(eye, distance):
 		if _drawn.has(island) or _jobs.has(island):
 			continue
-		if _jobs.size() >= MOST_JOBS:
+		if _jobs.size() >= most:
 			waiting = true
 			break
 		var job: Job = Job.new()

@@ -75,19 +75,24 @@ func height(x: int, z: int) -> int:
 
 ## One of Surface.
 func surface(x: int, z: int) -> int:
-	var spot: Vector2 = Vector2(x + 0.5, z + 0.5)
-	var here: float = _elevation(spot)
-	if here < BEACH_TOP:
-		return Surface.SAND
-	var block: int = roundi(here)
+	var lowest: int = height(x, z)
 	for side: Vector2i in TerrainData.SIDES:
-		if block - height(x + side.x, z + side.y) >= 2:
-			return Surface.ROCK
-	var patches: float = _ground.get_noise_2dv(spot / 14.0)
-	var island: Island = map.at(spot)
-	if here < BEACH_TOP + 0.9 + patches * 2.0:
+		lowest = mini(lowest, height(x + side.x, z + side.y))
+	return surface_from(x, z, height(x, z), lowest)
+
+
+## The same, for whoever already knows the generated heights of a column and its lowest neighbor. Heights are the slow part.
+func surface_from(x: int, z: int, block: int, lowest: int) -> int:
+	if block <= BEACH_TOP:
 		return Surface.SAND
-	return Surface.TOP if here > island.peak * (island.kind.high + patches * 0.15) else Surface.GRASS
+	if block - lowest >= 2:
+		return Surface.ROCK
+	var spot: Vector2 = Vector2(x + 0.5, z + 0.5)
+	var patches: float = _ground.get_noise_2dv(spot / 14.0)
+	if block < BEACH_TOP + 0.9 + patches * 2.0:
+		return Surface.SAND
+	var island: Island = map.at(spot)
+	return Surface.TOP if block > island.peak * (island.kind.high + patches * 0.15) else Surface.GRASS
 
 
 ## The colors of a surface at a column: its top block, and what's under that.
