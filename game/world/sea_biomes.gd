@@ -25,6 +25,8 @@ var _seed: int
 var _dock: Vector2
 var _is_land: Callable
 var _patches: Dictionary[StringName, Patches] = {}
+## Every prop, the one that needs the most room first.
+var _props: Array[SeaRule] = []
 
 
 ## is_land is func(point: Vector2, draft: float) -> bool, true where the seabed or land rises above -draft.
@@ -43,6 +45,9 @@ func _init(world_seed: int, dock: Vector2, is_land: Callable, biomes: Dictionary
 		patches.noise.fractal_octaves = 2
 		patches.rim = _rim_for(patches)
 		_patches[id] = patches
+		_props.append_array(patches.biome.props)
+	_props.sort_custom(func(a: SeaRule, b: SeaRule) -> bool:
+		return [-a.room, String(a.biome), String(a.kind)] < [-b.room, String(b.biome), String(b.kind)])
 
 
 ## A sea with no biomes in it.
@@ -83,6 +88,12 @@ func swim_pace(at: Vector2) -> float:
 
 ## What the seed puts in one square of a rule's grid, or null.
 func spot_in(rule: SeaRule, square: Vector2i) -> SeaSpot:
+	var spot: SeaSpot = _wanted_in(rule, square)
+	return null if spot == null or not _has_room(rule, spot.position) or _gives_way(spot) else spot
+
+
+## What the seed would put there if nothing were in the way.
+func _wanted_in(rule: SeaRule, square: Vector2i) -> SeaSpot:
 	var chance: RandomNumberGenerator = RandomNumberGenerator.new()
 	chance.seed = hash([_seed, "sea", String(rule.biome), String(rule.kind), square.x, square.y])
 	var spot: SeaSpot = SeaSpot.new()
@@ -91,9 +102,24 @@ func spot_in(rule: SeaRule, square: Vector2i) -> SeaSpot:
 	# Only the middle half of the square, so neighbors keep their distance.
 	spot.position = (Vector2(square) + Vector2(chance.randf_range(0.25, 0.75), chance.randf_range(0.25, 0.75))) * rule.spacing
 	spot.turn = chance.randf() * TAU
-	if chance.randf() >= rule.chance * amount(rule.biome, spot.position) or not _has_room(rule, spot.position):
-		return null
-	return spot
+	return null if chance.randf() >= rule.chance * amount(rule.biome, spot.position) else spot
+
+
+## True if a prop of a kind that needs more room is too close. Creatures give way to every prop.
+## Each kind only looks at the kinds before it, so everyone gets the same answer in any order.
+func _gives_way(spot: SeaSpot) -> bool:
+	for other: SeaRule in _props:
+		if other.biome == spot.rule.biome and other.kind == spot.rule.kind:
+			return false
+		var apart: float = spot.rule.room + other.room
+		var first: Vector2i = Vector2i(((spot.position - Vector2.ONE * apart) / other.spacing).floor())
+		var last: Vector2i = Vector2i(((spot.position + Vector2.ONE * apart) / other.spacing).floor())
+		for x: int in range(first.x, last.x + 1):
+			for z: int in range(first.y, last.y + 1):
+				var there: SeaSpot = _wanted_in(other, Vector2i(x, z))
+				if there != null and there.position.distance_to(spot.position) < apart and spot_in(other, there.square) != null:
+					return true
+	return false
 
 
 ## Everything a rule puts within this distance of a place.
