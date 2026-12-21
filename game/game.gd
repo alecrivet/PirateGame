@@ -90,6 +90,8 @@ func _physics_process(delta: float) -> void:
 	player.motor.pace = items.pace() * conditions.stat(&"walk")
 	player.motor.spring = conditions.stat(&"jump")
 	player.stagger = conditions.stat(&"stagger")
+	var place: Vector3 = player.motor.world_position()
+	player.motor.swim_pace = ground.sea.swim_pace(Vector2(place.x, place.z))
 	var asked: MoveInput = player.step(delta)
 	interaction = items.choose(Interaction.find(player, ships, ground))
 	_since_send += delta
@@ -123,7 +125,7 @@ func _run_ships(delta: float, time: float) -> void:
 	for id: int in ships:
 		var ship: Ship = ships[id]
 		controls[id].tick(delta, _aboard(id))
-		ship.simulate(delta, time, ground.is_blocked.bind(ship.layout.draft))
+		ship.simulate(delta, time, ground.is_blocked.bind(ship.layout.draft), ground.sea.ship_pace(ship.state.position))
 
 
 func _place_ships() -> void:

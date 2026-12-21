@@ -178,3 +178,22 @@ func test_follows_the_clock_it_is_given() -> void:
 	equal(_rings(ocean)[0].position, Vector3(500, 0, -700), "nearest water")
 	for node: Node in [ocean, clock, net, camera]:
 		node.queue_free()
+
+
+func test_takes_its_colors_from_the_sea_around_the_camera() -> void:
+	var world: World = World.new()
+	var ocean: Ocean = Ocean.new()
+	ocean.sea = world.sea
+	add_child(ocean)
+	for eye: Vector3 in [Vector3(300, 5, 300), Vector3(5000, 5, -2000)]:
+		ocean.show_at(12.0, eye)
+		while ocean.is_in_group(&"loading"):
+			OS.delay_msec(1)
+			ocean.show_at(12.0, eye)
+		for title: String in ["near", "far"]:
+			var chart: Vector3 = ocean.material.get_shader_parameter(title + "_chart")
+			check(Rect2(chart.x, chart.y, chart.z, chart.z).grow(chart.z * -0.4).has_point(Vector2(eye.x, eye.z)),
+					"%s chart at %s is not around %s" % [title, chart, eye])
+			equal(ocean.material.get_shader_parameter(title + "_colors"), ocean.charts[title].texture, title + " colors")
+	ocean.free()
+	world.free()

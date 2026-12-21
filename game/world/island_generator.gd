@@ -280,6 +280,14 @@ func _is_good_harbor() -> bool:
 		for inland: int in range(4, 40, 4):
 			if _natural(_from_shore(across, -inland), map.home) < BEACH_HEIGHT * 0.5:
 				return false
+	# Straight up the beach, nobody should walk into a wall.
+	for across: int in range(-1, 2):
+		var last: int = roundi(BEACH_HEIGHT)
+		for inland: int in range(1, 40):
+			var next: int = roundi(_elevation(_from_shore(across, -inland)))
+			if absi(next - last) > 1:
+				return false
+			last = next
 	return true
 
 

@@ -1,11 +1,13 @@
 class_name World
 extends Ground
-## The real islands: made from a seed, drawn and solid around whoever needs them.
+## The real islands and what stands in the sea: made from a seed, drawn and solid around whoever needs them.
 
 var terrain: TerrainData
 var streamer: ChunkStreamer
 ## Islands too far away for blocks.
 var far: FarIslands
+var props: SeaProps
+var prop_streamer: SeaPropStreamer
 ## Also keep land loaded here, for a camera that is away from every player.
 var watched: Array[Vector3] = []
 
@@ -16,6 +18,11 @@ func _init(world_seed: int = int(Tuning.number("world.seed"))) -> void:
 	add_child(streamer)
 	far = FarIslands.new(terrain.generator, streamer)
 	add_child(far)
+	var dock: Vector3 = dock_transform().origin
+	sea = SeaBiomes.new(world_seed, Vector2(dock.x, dock.z), _was_land, SeaBiomeCatalog.biomes())
+	props = SeaProps.new(sea)
+	prop_streamer = SeaPropStreamer.new(props)
+	add_child(prop_streamer)
 
 
 func _ready() -> void:
@@ -32,9 +39,20 @@ func is_land(point: Vector2, draft: float) -> bool:
 	return terrain.height(floori(point.x), floori(point.y)) > -draft
 
 
+## The same, but as the seed made it, whatever players have dug or built since.
+func _was_land(point: Vector2, draft: float) -> bool:
+	return terrain.generator.height(floori(point.x), floori(point.y)) > -draft
+
+
+## Counts what stands in the sea too.
+func is_blocked(point: Vector2, draft: float) -> bool:
+	return props.is_blocked(point, draft) or super(point, draft)
+
+
 func set_anchors(positions: Array[Vector3]) -> void:
 	streamer.set_anchors(positions + watched)
+	prop_streamer.set_anchors(positions + watched)
 
 
 func is_ready_at(place: Vector3) -> bool:
-	return streamer.is_ready_at(place)
+	return streamer.is_ready_at(place) and prop_streamer.is_ready_at(place)
