@@ -17,6 +17,7 @@ var ships: Dictionary[int, Ship] = {}
 var controls: Dictionary[int, ShipControl] = {}
 var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
+var creatures: CreatureWorld
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -42,6 +43,8 @@ func _init(land: Ground = null) -> void:
 	net.player_removed.connect(_on_player_removed)
 	items = ItemWorld.new(self)
 	add_child(items)
+	creatures = CreatureWorld.new(self)
+	add_child(creatures)
 
 
 func use() -> void:

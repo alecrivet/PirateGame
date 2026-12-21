@@ -13,6 +13,8 @@ var read_input: Callable = _read_keyboard
 var ground: Ground
 var frozen: bool = true
 
+## Thrown off the wheel, though this PC may not have heard yet that it's free.
+var _off_wheel: bool = false
 var _facing: float = 0.0
 var _speed: float = 0.0
 var _last_ship: Ship = null
@@ -28,7 +30,13 @@ func _init() -> void:
 
 
 func is_steering() -> bool:
-	return motor.ship != null and motor.ship.state.wheel_holder == id
+	return _holds_wheel() and not _off_wheel
+
+
+## Something hit the player: throws them, and off the wheel if they had it.
+func shove(push: Vector3) -> void:
+	_off_wheel = true
+	motor.shove(push)
 
 
 ## Runs one physics step. Returns what the player asked for, so steering can use it.
@@ -37,6 +45,7 @@ func step(delta: float) -> MoveInput:
 		if not ground.is_ready_at(motor.world_position()):
 			return MoveInput.new()
 		frozen = false
+	_off_wheel = _off_wheel and _holds_wheel()
 	var input: MoveInput = read_input.call()
 	var asked: MoveInput = input
 	if is_steering():
@@ -91,6 +100,10 @@ func current_state(time: float) -> PlayerState:
 	state.speed = _speed
 	state.airborne = not _on_ground()
 	return state
+
+
+func _holds_wheel() -> bool:
+	return motor.ship != null and motor.ship.state.wheel_holder == id
 
 
 ## Relative to the ship when on one.
