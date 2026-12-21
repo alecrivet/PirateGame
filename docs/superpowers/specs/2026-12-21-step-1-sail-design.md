@@ -1,6 +1,6 @@
 # Step 1: Sail
 
-Status: draft, awaiting approval
+Status: approved 2026-12-21
 Date: 2026-12-21
 Parent: [Overall Design](2026-12-21-overall-game-design.md)
 
@@ -17,6 +17,7 @@ Prove the riskiest part first: several people walking around on a moving ship, o
 3. With 100 ms of added delay and 2% packet loss, a player standing still on deck stays still relative to the deck on every screen, and walkers move smoothly.
 4. Ten players (one host, nine automated) stay connected for 10 minutes with the host at 60 fps or better on Brandon's PC.
 5. Two groups can be at different islands at the same time, and both work normally.
+6. One command simulates 1,000 voyages across different worlds in about a minute, and reports any ship that gets stuck or never arrives.
 
 ## Included
 
@@ -46,7 +47,7 @@ This choice is a **(call)**. It directly targets the main anti-goal.
 
 ### Walking on deck
 
-- Each ship has an invisible, motionless copy of its collision shape in a separate physics space.
+- Each ship has an invisible, motionless copy of its collision shape, parked far below the world where nothing else can touch it.
 - A player aboard moves inside that still copy. The game then draws them at the matching spot on the real ship.
 - The network sends "on ship 3, at this spot on the deck", so the delay in the ship's position never affects where someone stands on it.
 - The camera follows the ship's heading, and only part of its rocking, to limit motion sickness.
@@ -121,6 +122,12 @@ art/               Python model generators and preview images
 docs/              designs and plans
 ```
 
+## Simulating voyages
+
+Step 1 has no damage or gear to balance, but it sets up the simulator that later steps use for that. Its first job is sailing: an automatic helmsman takes the sloop from the dock to the second island in 1,000 seeded worlds, using the real ship rules, without graphics. The report covers arrival rate, travel time and groundings, and names the seeds that failed so they can be replayed.
+
+Ship and player numbers live in `game/data/`, as the overall design requires.
+
 ## Models to make
 
 Pirate character, sloop with moving wheel, sail and anchor, palm tree, rocks, dock, barrel and crate.
@@ -129,6 +136,7 @@ Pirate character, sloop with moving wheel, sail and anchor, palm tree, rocks, do
 
 - **Automated rules tests, no graphics:** wave formula, chunk generation from a seed, terrain changes, boarding switch (including beside a dock), conversion between deck and world positions, wheel ownership.
 - **Automated multiplayer test:** a host and nine robot players on one PC, with added delay and packet loss. It measures how far a still player drifts relative to the deck; the limit is 2 cm.
+- **Simulation:** 1,000 voyages. At least 99% arrive, and none stay stuck.
 - **Visual checks:** screenshots of models, islands, ocean and ship.
 - **By hand:** Brandon plays solo, then with one friend over the internet. Only this test can confirm "done when" items 1 and 2.
 
