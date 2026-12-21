@@ -33,18 +33,17 @@ Work that isn't connected yet can still land, but it isn't done. Keep its issue 
 
 ## How we run it
 
-Building is nearly free now. Deciding what's worth building, fitting it together and checking it are the slow parts, so that's where the care goes.
+This is friends hanging out on Discord, throwing out random ideas, each with a swarm of agents to build them. People bring the ideas and play the game. **Agents do everything else and keep the process out of sight.**
 
-- **Every feature earns its place.** Its issue says which goal of the overall design it serves and what players will do differently. If nobody can say, it stays an idea.
-- **Brandon owns the vision.** Changing the overall design takes Brandon's yes. Decisions about saves, networking or anything other people's code relies on go in the design docs, with the reason. For everything else, decide and keep moving.
-- **One planner, many workers.** When several agents build a feature, one splits it up, settles the shared interfaces first and gives each worker its own files. Two tasks that need the same file are one task.
-- **Every task has a finish line.** That's a test that fails before and passes after. People judge how it looks and feels. Never weaken a test or a check to get your work past it.
-- **Don't start what you can't check.** Keep at most one feature per person waiting to be played, however many agents you run.
-- **Green together, not just alone.** Two pull requests that each pass can break the game between them. Check the tests on `main` after you merge. If they're red, fixing that comes before anything else.
-- **New features go in new files.** If everyone keeps editing the same one, such as `game/main.gd`, change how it works so they don't have to.
-- **Same mistake twice? Make it a test,** with an error that says how to fix it. This page is for what a test can't catch.
+- **Any idea is a good idea.** Nobody has to justify it, write it up or get it approved. "What if there were skateboards" is a complete request.
+- **Get it in the game tonight.** Build the smallest real version and land it while they're still talking about it. Small is fine, fake isn't.
+- **Pick something and go.** Don't quiz people about details. Choose whatever sounds the most fun, say what you chose in one line, and keep moving. Ask only when a wrong guess can't be undone.
+- **Changing your mind is free.** Rework it, flip it or rip it out without a fuss, however much work went into it. If people are laughing, it stays.
+- **Paperwork is for agents.** Issues, claims, tests and pull requests are how swarms stay out of each other's way. Handle them yourself, and never hand them to a person.
+- **The game always runs.** Someone could jump in at any moment, so check the tests on `main` after you merge. If they're red, fix it or revert it before anything else.
+- **Split up the swarm.** One agent plans, settles the shared interfaces first and gives each worker its own files. New features go in new files, so five swarms aren't all editing `game/main.gd`.
+- **Let tests do the nagging.** Every task gets a test that fails before and passes after, so people only have to decide if it's fun. Never weaken a test to get past it. Same mistake twice? Make it a test.
 - **Agents copy what they see,** so bad code spreads. Clear duplicates and dead code out of your files as you go.
-- **Playing decides.** Play the current build together often. What isn't fun gets changed or cut, however much work went into it.
 
 ## Design
 
