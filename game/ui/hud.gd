@@ -29,6 +29,8 @@ func _ready() -> void:
 	_sea_title.grow_horizontal = Control.GROW_DIRECTION_BOTH
 
 	_conditions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 20)
+	# Above the hotbar and the prompt, which long lines would run into.
+	_conditions.offset_bottom -= 130
 	_conditions.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_conditions.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
@@ -42,17 +44,15 @@ func _process(delta: float) -> void:
 	_sea_title.text = _sea_title_text(delta)
 
 
-## Such as "Drunk x2  31 s", one to a line.
+## Such as "Drunk x2: Braver, bouncier, and no longer in charge of your feet.", one to a line.
 func _conditions_text() -> String:
 	if game.player == null:
 		return ""
 	var own: Conditions = game.conditions.of(game.player.id)
-	var time: float = game.conditions.now()
 	var lines: PackedStringArray = []
-	for id: StringName in own.current(time):
-		var level: int = own.level(id, time)
-		lines.append("%s%s  %d s" % [ConditionCatalog.kind(id).title, " x%d" % level if level > 1 else "",
-				ceili(own.remaining(id, time))])
+	for id: StringName in own.current():
+		var kind: ConditionKind = ConditionCatalog.kind(id)
+		lines.append("%s%s: %s" % [kind.title, " x%d" % own.level(id) if own.level(id) > 1 else "", kind.about])
 	return "\n".join(lines)
 
 

@@ -8,5 +8,8 @@
 	"ship.turn_degrees_per_second": {"name": "Ship turning", "least": 2, "most": 90, "step": 2},
 	"ship.max_tilt_degrees": {"name": "Ship tilting in waves", "least": 0, "most": 30, "step": 1},
 	"inventory.comfortable_weight": {"name": "Weight you can carry", "least": 5, "most": 500, "step": 5},
-	"inventory.slowest_pace": {"name": "Slowest pace when overloaded", "least": 0.05, "most": 1, "step": 0.05}
+	"inventory.slowest_pace": {"name": "Slowest pace when overloaded", "least": 0.05, "most": 1, "step": 0.05},
+	"matter.drying_speed": {"name": "How fast things dry", "least": 0, "most": 20, "step": 0.5},
+	"matter.digesting_speed": {"name": "How fast you sober up", "least": 0, "most": 20, "step": 0.5},
+	"matter.calming_speed": {"name": "How fast feelings fade", "least": 0, "most": 20, "step": 0.5}
 }
