@@ -30,7 +30,7 @@ Anyone can generate ten thousand islands that nobody remembers. The hard part is
 - **Give everyone aboard a job.** A good hazard needs a lookout, someone at the wheel and someone scraping off the slime. It goes wrong slowly and hilariously, and a friend can always help.
 - **Let the place tell the story.** Put lore in things people shout about, like "that one has a boot in it!" Nobody should have to stop and read. Each find hints at the same bigger story.
 - **The edges are the best part.** Where two places meet, something happens that neither has alone.
-- **Steal from the real world.** Icebergs fizz, and some seas glow white all night. Look it up before you make it up.
+- **Go weird.** This is a fantasy, so nothing has to be possible. The real world is a springboard: icebergs really do fizz, so ours can hum shanties back at you.
 - **Look at a lot of it.** Put many seeds side by side, open the worst one and fix that. Rare things stay rare, and what every world needs is always there.
 
 ### How we build

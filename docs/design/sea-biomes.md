@@ -1,6 +1,6 @@
 # The seas and what they're like
 
-Read this before adding to a sea biome or making a new one. It says what each should feel like, so everything added to it pulls the same way. Numbers live in `game/data/sea_biomes.json`. "True" marks something real.
+Read this before adding to a sea biome or making a new one. It says what each should feel like, so everything added to it pulls the same way. Numbers live in `game/data/sea_biomes.json`. "True" marks something real, as a springboard. Nothing here has to be possible.
 
 Both follow the premise in [world.md](world.md): the sea keeps what's lost on it, and what it keeps comes back changed.
 
@@ -19,6 +19,8 @@ Thick green water full of fat slimes. **Feeling:** disgusted giggling, then pani
 
 True: warm, slow seas really grow sheets of slime, called sea snot. Hagfish slime swells about 10,000 times in under half a second. On some nights the sea glows white to the horizon, and a ship's wake cuts through it black.
 
+Weirder: slimes wear the hats they've swallowed. The biggest has a crown, and the others follow it.
+
 ## The Groaning
 
 Icebergs, cold grey water and quiet. **Feeling:** small. Then you hear the ice.
@@ -34,6 +36,8 @@ Icebergs, cold grey water and quiet. **Feeling:** small. Then you hear the ice.
 
 True: icebergs fizz as air trapped long ago escapes, and they can roll over without warning. Some are bottle green. Sailors found ice beyond the horizon by its glare on the clouds. Shackleton's crew heard their ship's timbers crack like pistol shots.
 
+Weirder: the ice hums old shanties, slightly out of tune. Sing near a berg for long enough and it learns yours.
+
 ## Where they meet
 
 Neither sea wins. The slime gets into the ice and the ice gets into the slime.
@@ -43,6 +47,8 @@ Neither sea wins. The slime gets into the ice and the ice gets into the slime.
 - A groan, then a *plop*, and nobody aboard agrees on what they heard.
 
 True: slime from algae that live in Arctic ice changes how the ice freezes.
+
+Weirder: a frozen slime as big as a house, with a whole ship inside. Its crew are still sailing, very slowly.
 
 ## What to add next
 
