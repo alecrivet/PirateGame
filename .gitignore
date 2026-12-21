@@ -1,0 +1,12 @@
+# Downloaded tools
+tools/bin/
+game/addons/godotsteam/
+# Godot
+.godot/
+*.translation
+# Output
+builds/
+out/
+__pycache__/
+# Agent scratch
+.superpowers/

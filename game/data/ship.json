@@ -1,0 +1,11 @@
+{
+	"max_speed": 10.0,
+	"backing_speed": 1.0,
+	"seconds_to_speed_up": 5.0,
+	"seconds_to_slow_down": 6.0,
+	"seconds_to_stop_at_anchor": 1.2,
+	"turn_degrees_per_second": 18.0,
+	"max_tilt_degrees": 8.0,
+	"empty_ship_stops_after": 30.0,
+	"wheel_reach": 2.0
+}
