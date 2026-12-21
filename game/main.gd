@@ -4,12 +4,15 @@ extends Node
 ##   --join=ADDRESS:PORT      join straight away
 ##   --name=X                 player name
 ##   --spawn=sloop            start aboard instead of on the dock
+##   --robot=ROLE             let a robot play: still, walk, steer, island_a or island_b
 ##   --quit-after=SECONDS     close by itself
 ##   --report=PATH            write what happened as JSON when closing
+##   --linger=SECONDS         after reporting, wait this long before leaving
 
 var _game: Game = Game.new()
 var _menu: TrialMenu
 var _left_reason: String = ""
+var _recorder: Recorder = null
 
 
 func _ready() -> void:
@@ -24,12 +27,21 @@ func _ready() -> void:
 	_game.net.left.connect(_on_left)
 	_game.started.connect(func() -> void:
 		_menu.hide()
-		if not Options.has("shot"):
+		if not Options.has("shot") and not Options.has("robot"):
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
 	_menu = TrialMenu.new()
 	_menu.net = _game.net
 	_menu.clock = _game.clock
 	add_child(_menu)
+	if Options.has("robot"):
+		var robot: Robot = Robot.new()
+		robot.game = _game
+		robot.role = Options.text("robot")
+		add_child(robot)
+	if Options.has("report"):
+		_recorder = Recorder.new()
+		_recorder.game = _game
+		add_child(_recorder)
 	if Options.has("shot"):
 		add_child(ScreenshotTaker.new())
 	if Options.has("quit-after"):
@@ -80,10 +92,12 @@ func _notification(what: int) -> void:
 
 func _quit() -> void:
 	if Options.has("report"):
-		var names: Array = _game.net.players.values().map(func(p: PlayerInfo) -> String: return p.name)
-		var report: Dictionary = {"players": names, "left": _left_reason}
+		var report: Dictionary = _recorder.report()
+		report["names"] = _game.net.players.values().map(func(p: PlayerInfo) -> String: return p.name)
+		report["left"] = _left_reason
 		var file: FileAccess = FileAccess.open(Options.text("report"), FileAccess.WRITE)
 		file.store_string(JSON.stringify(report, "\t"))
 		file.close()
+		await get_tree().create_timer(Options.number("linger")).timeout
 	_game.net.leave()
 	get_tree().quit()
