@@ -71,7 +71,7 @@ func test_swimming_makes_you_wet_and_sober() -> void:
 
 func test_what_has_no_use_stays() -> void:
 	var host: Game = await _join(0)
-	host.player.board(host.ships[Game.SLOOP], ItemWorld.HATCH)
+	host.player.board(host.ships[Game.SLOOP], host.ships[Game.SLOOP].layout.points[&"hatch"])
 	host.items.send(Game.SLOOP, host.items.hold(Game.SLOOP).slots.find_custom(
 			func(s: ItemStack) -> bool: return s != null and s.kind == &"stone"), ItemWorld.BACKPACK)
 	await wait(0.2)

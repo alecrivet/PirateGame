@@ -297,3 +297,21 @@ func test_sailing_and_swimming_with_cargo() -> void:
 	check(game.items.drops.values().any(func(d: DroppedItem) -> bool: return d.afloat), "it floats")
 	await _tap(KEY_E)
 	equal(_carried(&"coconut"), 2, "and can be fished out")
+
+
+func test_drinking_then_falling_in() -> void:
+	await _open_game()
+	await _host()
+	var rum: int = game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"rum")
+	await _tap(KEY_1 + rum as Key)
+	await _tap(KEY_F)
+	equal(game.items.pack().total(&"rum"), 0, "drank it")
+	equal(_matters(), [&"drunk"], "and feels it")
+	var dock: Transform3D = game.ground.dock_transform()
+	check(await _walk(func() -> Vector3: return dock * Vector3(12, 0, -10),
+			func() -> bool: return game.player.motor.mode == PlayerMotor.Mode.SWIM), "walks off the dock, however crookedly")
+	check(await until(func() -> bool: return _matters() == [&"wet"], 2.0), "wet, and sober again")
+
+
+func _matters() -> Array:
+	return game.conditions.of(game.player.id).current(game.conditions.now())

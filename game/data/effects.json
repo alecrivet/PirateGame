@@ -33,7 +33,7 @@
 		"size": 0.125,
 		"colors": ["#B4D6E0", "#EEF6F8", "#6FA3B8"],
 		"area": [0.4, 0.1, 0.4],
-		"height": 1.3,
+		"height": 0.1,
 		"speed": 4.0,
 		"rise": -14.0,
 		"glows": false

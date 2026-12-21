@@ -45,7 +45,10 @@ func _show(id: int, on: PirateVisual, mode: PlayerMotor.Mode) -> void:
 	var swims: bool = mode == PlayerMotor.Mode.SWIM
 	if swims and not _swimming.get(id, true):
 		var splash: CPUParticles3D = EffectCatalog.create(SPLASH)
-		on.add_child(splash)
+		# On the surface, not on the diver, or it would sink along with them.
+		var at: Vector3 = on.global_position
+		splash.position += Vector3(at.x, WaveField.height(Vector2(at.x, at.z), game.clock.render_time()), at.z)
+		add_child(splash)
 		splash.emitting = true
 	_swimming[id] = swims
 
