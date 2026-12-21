@@ -2,25 +2,6 @@
 
 What was missing when this was written, with the evidence, and what to do first. Checked against `step-1-sail` with every open pull request merged on one PC.
 
-## First: land what's waiting
-
-**Six pull requests are open, all green.** Together they are the islands, terrain, ocean, sky, simulator and join form, so anyone who runs `step-1-sail` today sees two flat green squares. `main` is worse: it has only two design documents, and it's what every newcomer sees first.
-
-They work together. Merged in this order, all game and art tests pass, and a 4-player robot crew on a slow connection finishes with no drift and nobody dropped:
-
-| Order | Pull request | |
-|-|-|-|
-| 1 | #21 join form, #22 simulator | No conflicts |
-| 2 | #23 islands, then #26 terrain | #26 is built on #23, so use merge commits, not squash |
-| 3 | #24 ocean | One conflict in `main.gd`: keep the ocean and `_sea_sound`, drop `PlainSea` |
-| 4 | #25 day and night | The same spot: keep everything, and drop `PlainSky` |
-
-Then:
-
-1. Merge `step-1-sail` into `main`, and branch from `main` from now on.
-2. Everyone with write access merges, not only Brandon. They can also press **Approve and run** when a newcomer's checks are waiting.
-3. Follow [merge fast, revert fast](../../CONTRIBUTING.md#merge-fast-revert-fast).
-
 ## Already solid: don't redo it
 
 - **Replication exists.** The host owns ships, each PC owns its player, deck positions are sent relative to the ship, and movement is smoothed. See [architecture.md](architecture.md).
