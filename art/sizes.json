@@ -1,0 +1,37 @@
+{
+	"classes": {
+		"item_small":     {"about": "Held in the fingers: knife, bottle, fruit, coin purse", "length": [0.2, 0.55], "height": [0.05, 0.55], "voxels": [0.0625], "triangles": 700},
+		"item_one_hand":  {"about": "Swung in one hand: axe, club, cutlass, pistol", "length": [0.55, 0.95], "height": [0.05, 0.45], "voxels": [0.0625], "triangles": 700},
+		"item_two_hand":  {"about": "Needs both hands: musket, blunderbuss, harpoon, spear", "length": [0.95, 1.8], "height": [0.05, 0.45], "voxels": [0.0625], "triangles": 1000},
+		"prop":           {"about": "Stands around, waist high or less: barrel, crate, chest, stool", "length": [0.4, 1.5], "height": [0.4, 1.2], "voxels": [0.0625, 0.125], "triangles": 1200},
+		"rock":           {"about": "Boulders, from cover to climbable", "length": [1.0, 3.0], "height": [0.9, 2.5], "roots": 0.5, "voxels": [0.125], "triangles": 1500},
+		"tree":           {"about": "Anything with a trunk", "length": [2.0, 7.0], "height": [4.0, 12.0], "roots": 0.5, "voxels": [0.125], "triangles": 4000},
+		"person":         {"about": "Players, crew and human enemies", "length": [0.5, 1.0], "height": [1.7, 2.0], "voxels": [0.0625], "triangles": 1500},
+		"creature_small": {"about": "Knee high: crab, slime, monkey", "length": [0.4, 1.4], "height": [0.3, 1.0], "voxels": [0.0625], "triangles": 1000},
+		"creature_large": {"about": "Looks you in the eye or down at you: boar, jaguar, bear", "length": [1.4, 4.0], "height": [1.0, 3.0], "voxels": [0.0625, 0.125], "triangles": 2500},
+		"boss":           {"about": "Fills the screen", "length": [4.0, 40.0], "height": [3.0, 20.0], "voxels": [0.125, 0.25], "triangles": 10000},
+		"building_piece": {"about": "Walls, floors, roofs and doors that snap together", "length": [0.25, 2.0], "height": [0.125, 3.0], "voxels": [0.125], "triangles": 800},
+		"dock":           {"about": "Docks and piers. Posts reach the seabed", "length": [4.0, 24.0], "height": [0.0, 2.5], "roots": 6.0, "voxels": [0.0625], "triangles": 3000},
+		"ship":           {"about": "Everything that sails. The height includes the mast", "length": [3.0, 45.0], "height": [0.5, 35.0], "roots": 4.0, "voxels": [0.125, 0.25], "triangles": 12000}
+	},
+	"models": {
+		"pirate": "person",
+		"sloop": "ship",
+		"dock": "dock",
+		"barrel": "prop",
+		"crate": "prop",
+		"palm_1": "tree",
+		"palm_2": "tree",
+		"palm_3": "tree",
+		"rock_1": "rock",
+		"rock_2": "rock",
+		"rock_3": "rock",
+		"item_driftwood": "item_one_hand",
+		"item_stone": "item_small",
+		"item_hide": "item_one_hand",
+		"item_stone_axe": "item_one_hand",
+		"item_club": "item_one_hand",
+		"item_coconut": "item_small",
+		"item_rum": "item_small"
+	}
+}

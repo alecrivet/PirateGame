@@ -60,8 +60,10 @@ This page is enough to start. Then open **one** guide below. Each is about a pag
 |-|-|
 | Open pull requests, merging, reverting. **Check this first** | `.claude/skills/landing-prs/SKILL.md` |
 | Terrain, islands, biomes, places, lore | `.claude/skills/world-building/SKILL.md` |
-| Models, color, light, sizes | `.claude/skills/art-direction/SKILL.md` |
-| A new kind of object, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
+| **Any size, speed, height or range. Read this before adding anything** | `.claude/skills/design-bible/SKILL.md` |
+| Something players carry: tools, weapons, food, treasure | `.claude/skills/add-item/SKILL.md` |
+| Models, color, light | `.claude/skills/art-direction/SKILL.md` |
+| Props, buildings, creatures, ships, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
 | Anything other players must see | `.claude/skills/replication/SKILL.md` |
 | Enemies, crew, robots, finding a way | `.claude/skills/ai-navigation/SKILL.md` |
 | Running or writing tests | `.claude/skills/headless-testing/SKILL.md` |
@@ -91,6 +93,7 @@ Read `CONTRIBUTING.md` first. In short, for agents:
 | Run the art tests | `python -m unittest art/test_art.py` |
 | Read team news | `python tools/inbox.py` |
 | Run the inbox tests | `python -m unittest tools/test_inbox.py` |
+| Check every model's size and style | `python tools/check_models.py --chart` |
 | Draw a world map to try biome rules | `python tools/world_sketch.py --seed 7`, into `out/` |
 | Rebuild models, sounds | `python art/build.py`, `python art/sounds.py` |
 | Render model previews | `python tools/preview.py`, into `art/previews/` |
