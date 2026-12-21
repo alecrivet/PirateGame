@@ -1,15 +1,19 @@
 ---
 name: prefabs
-description: Reusable game objects and how code is structured. Use when adding a new kind of thing (item, building piece, prop, enemy, ship), when choosing between nodes, components, inheritance or ECS, or when code hard-codes one specific object.
+description: Add things that stand in the world - props, furniture, building pieces, docks, chests, creatures, ships - and decide how code is structured. Use when adding a new kind of thing, when choosing between nodes, components, inheritance or ECS, or when code hard-codes one specific object.
 ---
 
 # Prefabs and structure
 
-1. Split every thing into **state** (plain data), **rules** (plain class) and **node** (only draws). `ShipState`, `SailModel` and `Ship` are the example.
-2. Build from parts, not deep inheritance. No ECS.
-3. Something placed more than once is a prefab: a text `.tscn` plus its numbers in JSON, in `game/prefabs/KIND/`.
-4. Refer to it by kind in saves and messages, never by path.
+For things players carry, use `add-item` instead.
 
-The prefab system isn't built yet. If your task needs it, build the small version described in the architecture page first, starting with barrel and crate, as its own pull request.
+1. **Size and speed first.** Pick its class and numbers from the [design bible](../../../docs/design/design-bible.md). A building piece must fit the 2 x 3 m grid.
+2. **Model.** A script in `art/models/`, listed in `art/build.py`, with its class in `art/sizes.json`. Then `python art/build.py` and `python tools/check_models.py`.
+3. **Split it** into state (plain data), rules (plain class) and node (only draws). `ShipState`, `SailModel` and `Ship` are the example. Build from parts, not deep inheritance. No ECS.
+4. **Placed more than once?** Then it's a prefab: a text `.tscn` plus its numbers in JSON, in `game/prefabs/KIND/`. Saves and messages use the kind, never a path.
+5. **Collision is a few boxes**, not the detailed model. No lips over 0.08 m where people walk.
+6. **It's in the world by rule,** never at fixed coordinates.
 
-Read more only if you need it: [prefab layout, sockets, the ECS decision](../../../docs/design/architecture.md), [grid and sizes](../../../docs/design/metrics.md).
+The prefab system isn't built yet. If your task needs it, build the small version from the architecture page first, starting with barrel and crate, as its own pull request.
+
+Read more only if you need it: [prefab layout, sockets, the ECS decision](../../../docs/design/architecture.md).

@@ -10,7 +10,8 @@ description: Enemies, animals, crew, enemy ships and test robots, including navm
 3. Set `agent_max_climb` to 1.0. Godot's default of 0.25 breaks our 1 m blocks into dozens of islands.
 4. A path avoids walls. A fan of rays ("lidar") avoids what the path doesn't know about.
 5. Detect being stuck from the first day, and log it.
-6. The host runs AI near every player, not around one place.
+6. Speeds, notice distances and attack warnings come from the [design bible](../../../docs/design/design-bible.md#speeds-rule).
+7. The host runs AI near every player, not around one place.
 
 ## Prove it
 

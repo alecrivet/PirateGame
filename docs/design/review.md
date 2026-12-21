@@ -32,7 +32,7 @@ Then:
 | # | Finding | Evidence | Do this |
 |-|-|-|-|
 | 1 | **You can't see where you're going.** The horizon from the starting dock is empty | Second shore is 297-335 m from the dock (seeds 1-20); land is drawn to 256 m. See the picture below | Draw a simple far version of whole islands, out to at least 1,500 m |
-| 2 | **Hills are staircases you must jump up** | 25% of neighboring land columns on seed 1 differ by 1 m. `PlayerMotor` has no step-up | Decide on step assist, in [metrics.md](metrics.md). It affects feel, level design and AI |
+| 2 | **Hills are staircases you must jump up** | 25% of neighboring land columns on seed 1 differ by 1 m. `PlayerMotor` has no step-up | Decide on step assist, in [design-bible.md](design-bible.md). It affects feel, level design and AI |
 | 3 | **The world generator knows exactly two islands** | `IslandGenerator` loops over two centers, with three surfaces and no biome | Move to the layers in [world.md](world.md) before step 2 saves worlds, because a new generator changes every saved island |
 | 4 | **No prefabs** | The sloop is wired into `Game` (`const SLOOP`, `_add_ship`), the dock into `Ground` | Add prefabs before step 2's building pieces: [architecture.md](architecture.md) |
 | 5 | **Every update goes to every player** | 344 bytes for 10 players and 1 ship. About 26 more things that size pass 1,200 bytes, where packets start to be split and lost | Send by distance before step 3 adds enemies |
