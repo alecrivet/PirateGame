@@ -1,8 +1,7 @@
 class_name TerrainData
 extends RefCounted
 ## The generated land plus every column players have changed.
-## To read it on another thread, make a copy there is no way to change:
-##   var copy := TerrainData.new(generator); copy.load_changes(data.changes())
+## To read it on another thread, give that thread its own copy().
 
 ## Sent for each chunk that looks different now: the changed column's own chunk first, then any
 ## neighbor it borders, because the walls between two chunks depend on both.
@@ -53,6 +52,18 @@ func set_column(x: int, z: int, new_height: int, new_surface: int) -> bool:
 	for chunk: Vector2i in _chunks_showing(column):
 		chunk_changed.emit(chunk)
 	return true
+
+
+## Whether players have changed this column. Grass doesn't grow on it then.
+func is_changed(x: int, z: int) -> bool:
+	return _changes.has(Vector2i(x, z))
+
+
+## The same land, unaffected by later changes to this one.
+func copy() -> TerrainData:
+	var same: TerrainData = TerrainData.new(generator)
+	same._changes = _changes.duplicate()
+	return same
 
 
 ## A copy of every changed column, as (x, z) to (height, surface).

@@ -16,3 +16,7 @@ An item is **a model and a data entry**. If you're writing code for one particul
 7. **Prove it.** `python tools/test.py items check_models` and `python -m unittest art/test_art.py`. Then start the game, take it from the hold, carry it and drop it.
 
 **Food and drink** can do something: add `"use": {"drunk": 1}`, as the `game-systems` skill explains. Players use what's in hand with F. Other categories can't be used yet: build that for the whole category, not for your item.
+
+**A tool that digs** needs `"dig_seconds": 0.28`, the time for each block. Nothing else: a better shovel is a faster entry.
+
+**What land is made of** is an item too: `"ground": {"surface": "sand", "look": "dug_sand", "sound": "dig_soft"}`. Digging gives it and piling up uses it. Every `IslandGenerator.Surface` needs exactly one, or the game won't start.

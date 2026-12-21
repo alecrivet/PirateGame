@@ -153,8 +153,7 @@ func _start_jobs() -> void:
 
 func _start_job(chunk: Vector2i) -> void:
 	if _copy == null:
-		_copy = TerrainData.new(_terrain.generator)
-		_copy.load_changes(_terrain.changes())
+		_copy = _terrain.copy()
 	_changed.erase(chunk)
 	var job: Job = Job.new()
 	job.task = WorkerThreadPool.add_task(job.run.bind(_copy, chunk), false, "Build chunk")

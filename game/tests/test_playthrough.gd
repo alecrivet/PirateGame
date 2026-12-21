@@ -315,3 +315,157 @@ func test_drinking_then_falling_in() -> void:
 
 func _matters() -> Array:
 	return game.conditions.of(game.player.id).current(game.conditions.now())
+
+
+# --- Digging ---
+
+## Turns the camera with the mouse until it faces this way.
+func _look(yaw: float, pitch: float) -> void:
+	var camera: CameraRig = game.player.camera
+	var event: InputEventMouseMotion = InputEventMouseMotion.new()
+	event.relative = Vector2(wrapf(camera.yaw - yaw, -PI, PI), camera.pitch - pitch) / camera.sensitivity
+	event.position = get_viewport().get_visible_rect().get_center()
+	get_viewport().push_input(event, true)
+	await wait(0.1)
+
+
+func _press(button: MouseButton, seconds: float = 0.05) -> void:
+	var middle: Vector2 = get_viewport().get_visible_rect().get_center()
+	await _mouse(middle, button, true)
+	await wait(seconds)
+	await _mouse(middle, button, false)
+	await wait(0.4)
+
+
+## Looks up from their feet until the outline is on this column.
+func _look_at_column(tool: Shovel, column: Vector2i, yaw: float) -> void:
+	for pitch: float in [-1.4, -1.3, -1.2, -1.1, -1.0, -0.9, -0.8, -0.7, -0.6]:
+		await _look(yaw, pitch)
+		if _outlined(tool) == column:
+			return
+	check(false, "can't find %s with the outline" % column)
+
+
+func _outlined(tool: Shovel) -> Vector2i:
+	return Vector2i(floori(tool._outline.position.x), floori(tool._outline.position.z))
+
+
+func _land() -> int:
+	return _carried(&"sand") + _carried(&"dirt") + _carried(&"stone")
+
+
+func _join_friend(title: String) -> Game:
+	var branch: Node = Node.new()
+	_connect_branch(branch)
+	var friend: Game = Game.new(World.new(1))
+	branch.add_child(friend)
+	friend.net.join(Transport.direct_client("127.0.0.1", port), title)
+	check(await until(func() -> bool: return friend.player != null and not friend.player.frozen and friend.items.pack() != null, 10.0), "%s is here" % title)
+	friend.player.read_input = func() -> MoveInput: return MoveInput.new()
+	return friend
+
+
+## Two friends dig a moat, and a third, who joins late, falls into it.
+func test_digging_a_moat() -> void:
+	await _open_game()
+	await _host()
+	await _jump_aboard()
+	await _open_hold()
+	await _click(_slot(SHIP, &"shovel"), MOUSE_BUTTON_LEFT, true)
+	equal(_carried(&"shovel"), 1, "takes a shovel from the hold")
+	await _tap(KEY_E)
+	var dock: Transform3D = game.ground.dock_transform()
+	check(await _walk(func() -> Vector3: return Vector3(6, 0, 0) if _ship() != null else _feet(),
+			func() -> bool: return _ship() == null and game.player.motor.is_on_floor(), true), "jumps back to the dock")
+	check(await _walk_to(dock * Vector3(0, 0, -4), true), "along the dock")
+	check(await _walk_to(dock * Vector3(0, 0, 12), true), "and inland")
+	var land: TerrainData = (game.ground as World).terrain
+	var tool: Shovel = main.find_child("Shovel", false, false)
+	var inland: float = dock.basis.get_euler().y + PI
+	await _look(inland, -0.9)
+	await _press(MOUSE_BUTTON_LEFT)
+	check(land.changes().is_empty() and not tool._outline.visible, "a click without a shovel in hand does nothing")
+	await _tap((KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"shovel")) as Key)
+	check(tool._outline.visible, "with one, the block ahead is outlined")
+	var ahead: Vector2i = _outlined(tool)
+	var top: int = land.height(ahead.x, ahead.y)
+	await _press(MOUSE_BUTTON_LEFT)
+	equal([land.height(ahead.x, ahead.y), _land()], [top - 1, 1], "left click digs exactly that one")
+	# Now they look over the hole, at the block behind it.
+	await _look_at_column(tool, ahead, inland)
+	await _press(MOUSE_BUTTON_RIGHT)
+	equal([land.height(ahead.x, ahead.y), _land()], [top, 0], "right click puts it back")
+	await _press(MOUSE_BUTTON_RIGHT)
+	equal(tool._words.text, "Nothing to pile up. Dig some first", "and says why there can't be more")
+	# From here on, a moat of three columns, two deep, right in front of them.
+	var across: Vector2i = Vector2i(0, 1) if absf(dock.basis.z.x) > absf(dock.basis.z.z) else Vector2i(1, 0)
+	var moat: Array[Vector2i] = [ahead - across, ahead, ahead + across]
+	var friend: Game = await _join_friend("Anne")
+	var beside: Vector2i = ahead - across * 2
+	friend.player.place(Transform3D(Basis.IDENTITY, Vector3(beside.x + 0.5, land.height(beside.x, beside.y) + 0.1, beside.y + 0.5)))
+	game.items.give(friend.net.my_id(), ItemStack.new(&"shovel", 1))
+	await wait(0.5)
+	var spade: int = friend.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"shovel")
+	var bottom: int = land.height(ahead.x, ahead.y) - 2
+	await _look_at_column(tool, ahead, inland)
+	var middle: Vector2 = get_viewport().get_visible_rect().get_center()
+	await _mouse(middle, MOUSE_BUTTON_LEFT, true)
+	for i: int in 6:
+		var column: Vector2i = moat[2 * (i % 2)]
+		if friend.digging.terrain.height(column.x, column.y) > bottom:
+			friend.digging.ask(friend.digging.plan(DigRules.Action.DIG, column), spade)
+		if land.height(ahead.x, ahead.y) <= bottom:
+			await _mouse(middle, MOUSE_BUTTON_LEFT, false)
+		await wait(0.35)
+	await _mouse(middle, MOUSE_BUTTON_LEFT, false)
+	await wait(0.4)
+	for column: Vector2i in moat:
+		check(land.height(column.x, column.y) <= bottom, "the moat is dug at %s" % column)
+	equal(friend.digging.terrain.changes(), land.changes(), "both see the same moat")
+	check(_land() >= 2, "holding the button keeps digging")
+	var late: Game = await _join_friend("Mary")
+	equal(late.digging.terrain.changes(), land.changes(), "so does Mary, who joins late")
+	late.player.place(Transform3D(Basis.IDENTITY, _feet() + Vector3.UP * 0.1))
+	late.player.read_input = func() -> MoveInput:
+		var input: MoveInput = MoveInput.new()
+		var away: Vector3 = Vector3(ahead.x + 0.5, 0, ahead.y + 0.5) - late.player.motor.position
+		input.direction = Vector2(away.x, away.z).limit_length(1.0).rotated(late.player.camera.yaw)
+		return input
+	check(await until(func() -> bool: return late.player.motor.is_on_floor() and late.player.motor.position.y < bottom + 0.1, 5.0),
+			"Mary falls into the moat, at %s" % late.player.motor.position)
+	await _tap(KEY_Q)
+	check(tool._showing == DigRules.Action.LEVEL, "Q levels")
+
+
+func test_leveling_and_the_harbor() -> void:
+	await _open_game()
+	await _host()
+	var dock: Transform3D = game.ground.dock_transform()
+	var land: TerrainData = (game.ground as World).terrain
+	var tool: Shovel = main.find_child("Shovel", false, false)
+	game.items.give(1, ItemStack.new(&"shovel", 1))
+	await _tap((KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"shovel")) as Key)
+	await _look(dock.basis.get_euler().y + PI, -0.9)
+	check(await _walk_to(dock * Vector3(0, 0, 0)), "walks to the shore")
+	equal(tool._words.text, "The dock needs this ground", "explains")
+	await _press(MOUSE_BUTTON_LEFT)
+	check(land.changes().is_empty(), "the shore stays")
+	check(await _walk_to(dock * Vector3(0, 0, 18), true), "walks up the hill")
+	await wait(0.5)
+	var feet: int = roundi(_feet().y)
+	var before: Dictionary[Vector2i, int] = {}
+	_key(KEY_Q, true)
+	for turn: int in 12:
+		await _look(dock.basis.get_euler().y + PI + turn * TAU / 12.0, -0.6)
+		var column: Vector2i = _outlined(tool)
+		if not before.has(column):
+			before[column] = land.height(column.x, column.y)
+		await wait(1.2)
+		check(tool._words.text in ["Level with your feet", "Nothing to pile up. Dig some first"] or tool._words.text.begins_with("You need") or land.height(column.x, column.y) != before[column],
+				"turn %d says \"%s\"" % [turn, tool._words.text])
+	_key(KEY_Q, false)
+	var level: int = 0
+	for column: Vector2i in before:
+		check(absi(land.height(column.x, column.y) - feet) <= absi(before[column] - feet), "no further from level than before")
+		level += int(land.height(column.x, column.y) == feet)
+	check(level >= 6, "%d of %d around are level now" % [level, before.size()])

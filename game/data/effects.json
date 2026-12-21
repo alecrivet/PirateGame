@@ -25,6 +25,45 @@
 		"rise": 0.3,
 		"glows": false
 	},
+	"dug_sand": {
+		"about": "Sand was dug or piled up here.",
+		"kind": "burst",
+		"count": 18,
+		"seconds": 0.5,
+		"size": 0.0625,
+		"colors": ["#C2A873", "#B09663", "#D6C08E"],
+		"area": [0.4, 0.05, 0.4],
+		"height": 0.1,
+		"speed": 2.6,
+		"rise": -14.0,
+		"glows": false
+	},
+	"dug_dirt": {
+		"about": "Dirt was dug or piled up here.",
+		"kind": "burst",
+		"count": 18,
+		"seconds": 0.5,
+		"size": 0.125,
+		"colors": ["#664A30", "#7A5A3C", "#4A7530"],
+		"area": [0.4, 0.05, 0.4],
+		"height": 0.1,
+		"speed": 3.0,
+		"rise": -14.0,
+		"glows": false
+	},
+	"dug_stone": {
+		"about": "Stone was dug or piled up here.",
+		"kind": "burst",
+		"count": 18,
+		"seconds": 0.5,
+		"size": 0.125,
+		"colors": ["#6E6E73", "#616166", "#90929A"],
+		"area": [0.4, 0.05, 0.4],
+		"height": 0.1,
+		"speed": 3.6,
+		"rise": -14.0,
+		"glows": false
+	},
 	"splash": {
 		"about": "Someone hit the water.",
 		"kind": "burst",

@@ -38,6 +38,10 @@ func _ready() -> void:
 	inventory.game = _game
 	add_child(inventory)
 	inventory.toggled.connect(func(now: bool) -> void: hud.quiet = now)
+	var shovel: Shovel = Shovel.new()
+	shovel.game = _game
+	shovel.screen = inventory
+	add_child(shovel)
 	_game.net.left.connect(_on_left)
 	_game.started.connect(func() -> void:
 		_menu.hide()

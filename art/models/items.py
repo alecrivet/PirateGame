@@ -18,6 +18,10 @@ STEEL_EDGE = (214, 220, 226)
 IRON = [(74, 76, 84), (92, 95, 104)]
 GOLD = [(236, 184, 64), (204, 150, 48)]
 BORE = (28, 26, 30)
+SAND = [(194, 168, 115), (180, 154, 102), (208, 184, 132)]
+SHELL = (240, 226, 206)
+DIRT = [(102, 74, 48), (90, 64, 42), (116, 86, 58)]
+GRASS = (74, 117, 48)
 
 
 def _blob(m, low, high, colors):
@@ -69,6 +73,45 @@ def _stone_axe():
     m.box(2, 0, 1, 3, 1, 1, STONE[1])
     m.box(3, 1, 0, 1, 1, 1, ROPE)
     m.box(2, 1, -1, 3, 1, 1, ROPE)
+    return m
+
+
+def _heap(colors, bits):
+    """A small mound, with odd bits sticking out of it."""
+    m = VoxelModel(1 / 16)
+    for y, half in enumerate((4, 3, 2)):
+        for x in range(-half, half):
+            for z in range(-half, half):
+                if y == 2 or not (x in (-half, half - 1) and z in (-half, half - 1)):
+                    m.box(x, y, z, 1, 1, 1, colors[(x * 5 + y * 3 + z * 7) % len(colors)])
+    for x, y, z, color in bits:
+        m.box(x, y, z, 1, 1, 1, color)
+    return m
+
+
+def _sand():
+    return _heap(SAND, [(0, 3, -1, SHELL), (-1, 3, -1, SHELL), (2, 1, -3, SHELL)])
+
+
+def _dirt():
+    return _heap(DIRT, [(0, 3, 0, GRASS), (-1, 3, 0, GRASS), (-1, 4, 0, GRASS), (2, 2, -1, GRASS), (-3, 2, 1, STONE[0])])
+
+
+def _shovel():
+    """The blade points to +X."""
+    m = VoxelModel(1 / 16)
+    m.box(-12, 0, -3, 1, 2, 6, HANDLE[1])  # crossbar
+    m.box(-11, 0, -1, 14, 2, 2, HANDLE[0])
+    for x in (-9, -4):
+        m.box(x, 0, -1, 1, 2, 2, ROPE)
+    m.box(2, 0, -1, 2, 3, 2, IRON[0])  # socket
+    for x in range(4, 13):  # the blade, narrowing to a point
+        half = 4 if x < 9 else 13 - x
+        m.box(x, 0, -half, 1, 1, half * 2, IRON[1] if x < 10 else STEEL)
+        if x < 9:  # turned-up sides
+            m.box(x, 1, -half, 1, 1, 1, IRON[0])
+            m.box(x, 1, half - 1, 1, 1, 1, IRON[0])
+    m.box(4, 1, -1, 4, 1, 2, IRON[0])
     return m
 
 
@@ -156,7 +199,7 @@ def _rum():
 
 
 def build_all():
-    makers = {"driftwood": _driftwood, "stone": _stone, "hide": _hide, "stone_axe": _stone_axe,
+    makers = {"driftwood": _driftwood, "stone": _stone, "sand": _sand, "dirt": _dirt, "shovel": _shovel, "hide": _hide, "stone_axe": _stone_axe,
               "kitchen_knife": _kitchen_knife, "club": _club,
               "blunderbuss": _blunderbuss, "grenade_launcher": _grenade_launcher,
               "coconut": _coconut, "rum": _rum}

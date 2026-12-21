@@ -193,7 +193,7 @@ func _pick_up(drop_id: int) -> void:
 	var found: DroppedItem = drops.get(drop_id)
 	if not game.net.is_host() or state == null or found == null or not _packs.has(asker):
 		return
-	if _distance_between(_world_place(state), found) > _reach + LEEWAY:
+	if _distance_between(world_place(state), found) > _reach + LEEWAY:
 		return
 	var left: int = _packs[asker].add(found.stack)
 	if left == found.stack.count:
@@ -230,7 +230,7 @@ func _put_down(stack: ItemStack, state: PlayerState) -> void:
 			if absf(deck_y - state.position.y) <= STEP or (spot == state.position and is_finite(deck_y)):
 				_add_drop.rpc(_last_drop, stack.to_data(), Vector3(spot.x, deck_y, spot.z), state.ship_id, false)
 				return
-	var feet: Vector3 = _world_place(state)
+	var feet: Vector3 = world_place(state)
 	var spot: Vector3 = feet + aside
 	var y: float = _surface(spot)
 	if not absf(y - feet.y) <= STEP:
@@ -246,6 +246,38 @@ func _surface(from: Vector3) -> float:
 			from + Vector3.UP * STEP, from + Vector3.DOWN * DEEPEST)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
 	return (hit["position"] as Vector3).y if hit.has("position") else -INF
+
+
+# --- For other rules, on the host ---
+
+## Null if they haven't arrived yet.
+func pack_of(player_id: int) -> Storage:
+	return _packs.get(player_id)
+
+
+## Puts something in a backpack. What doesn't fit ends up by their feet.
+func give(player_id: int, stack: ItemStack) -> void:
+	var left: int = _packs[player_id].add(stack)
+	_share(player_id, [BACKPACK])
+	if left > 0:
+		_put_down(stack.part(left), game.state_of(player_id))
+
+
+## Takes one from a backpack. Check that it's there first.
+func use_up(player_id: int, kind: StringName) -> void:
+	var slot: int = _packs[player_id].slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == kind)
+	_packs[player_id].take(slot, 1)
+	_share(player_id, [BACKPACK])
+
+
+## Moves whatever lay on a column of land to its new top, or lets it float if that's under water.
+func settle(column: Vector2i, before: int, after: int) -> void:
+	for found: DroppedItem in drops.values():
+		if found.ship != null or Vector2i(floori(found.spot.x), floori(found.spot.z)) != column:
+			continue
+		if after >= 0 if found.afloat else absf(found.spot.y - before) < 0.1:
+			var floats: bool = after < -SHALLOW
+			_add_drop.rpc(found.id, found.stack.to_data(), Vector3(found.spot.x, 0.0 if floats else float(after), found.spot.z), -1, floats)
 
 
 # --- Telling everyone ---
@@ -360,7 +392,8 @@ func _draw_drops() -> void:
 		drop.draw(time)
 
 
-func _world_place(state: PlayerState) -> Vector3:
+## Where someone's feet are in the world.
+func world_place(state: PlayerState) -> Vector3:
 	var ship: Ship = game.ships.get(state.ship_id)
 	return ship.pose() * state.position if ship != null else state.position
 

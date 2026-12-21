@@ -46,12 +46,13 @@ func _build(data: TerrainData, corner: Vector2i) -> ChunkGeometry:
 			var at: int = (z + 1) * wide + x + 1
 			var height: int = heights[at]
 			var surface: int = data.surface(corner.x + x, corner.y + z)
+			var top: Color = below[surface] if data.is_changed(corner.x + x, corner.y + z) else tops[surface]
 			var column: Vector3i = Vector3i(corner.x + x, height, corner.y + z)
-			_add_side(TOP, Vector3(x, height, z), Vector3.UP, _shaded(tops[surface], column))
+			_add_side(TOP, Vector3(x, height, z), Vector3.UP, _shaded(top, column))
 			for i: int in 4:
 				var side: Vector2i = TerrainData.SIDES[i]
 				for y: int in range(heights[at + side.y * wide + side.x] + 1, height + 1):
-					var color: Color = tops[surface] if y == height else below[surface]
+					var color: Color = top if y == height else below[surface]
 					_add_side(WALLS[i], Vector3(x, y - 1, z), Vector3(side.x, 0, side.y),
 							_shaded(color, Vector3i(column.x, y, column.z)))
 	var shape: ChunkGeometry = ChunkGeometry.new()

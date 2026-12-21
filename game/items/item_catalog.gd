@@ -65,6 +65,13 @@ static func _problem(item: Variant) -> String:
 			var issue: String = ConditionCatalog.problem_with_changes(value, ConditionCatalog.kinds())
 			if issue != "":
 				return ": \"use\"" + issue
+		elif key == "dig_seconds":
+			if not value is float or value <= 0.0:
+				return ": \"dig_seconds\" must be a number above 0"
+		elif key == "ground":
+			var issue: String = _problem_with_ground(value)
+			if issue != "":
+				return ": \"ground\"" + issue
 		else:
 			return " has an unknown setting called \"%s\"" % key
 	if not settings["category"] in CATEGORIES:
@@ -73,6 +80,21 @@ static func _problem(item: Variant) -> String:
 		return ": something of category \"%s\" can't be used yet" % settings["category"]
 	if not ResourceLoader.exists("res://assets/models/%s.glb" % settings["model"]):
 		return ": there is no model called \"%s\"" % settings["model"]
+	return ""
+
+
+static func _problem_with_ground(ground: Variant) -> String:
+	if not ground is Dictionary or ground.size() != 3 or not ground.has_all(["surface", "look", "sound"]):
+		return " must be a \"surface\", a \"look\" and a \"sound\""
+	for key: String in ground:
+		if not ground[key] is String:
+			return ": \"%s\" must be text" % key
+	if not IslandGenerator.Surface.has((ground["surface"] as String).to_upper()):
+		return ": there is no surface called \"%s\"" % ground["surface"]
+	if not EffectCatalog.has(ground["look"]):
+		return ": there is no effect called \"%s\"" % ground["look"]
+	if not ResourceLoader.exists("res://assets/sounds/%s.wav" % ground["sound"]):
+		return ": there is no sound called \"%s\"" % ground["sound"]
 	return ""
 
 
@@ -99,4 +121,9 @@ static func _load() -> void:
 		var use: Dictionary = settings.get("use", {})
 		for condition: String in use:
 			found.use[StringName(condition)] = int(use[condition])
+		found.dig_seconds = settings.get("dig_seconds", 0.0)
+		if settings.has("ground"):
+			found.ground = IslandGenerator.Surface[(settings["ground"]["surface"] as String).to_upper()]
+			found.ground_look = StringName(settings["ground"]["look"])
+			found.ground_sound = StringName(settings["ground"]["sound"])
 		_kinds[found.id] = found

@@ -79,6 +79,42 @@ def sail():
     return leveled(out, 0.8)
 
 
+def _bite(seed, low, high, grit, thud, seconds):
+    """A blade biting into the ground: a scrape of grit, then a thud as the block comes loose."""
+    count = int(RATE * seconds)
+    scrape = leveled(band(noise(count, seed), low, high), 1.0)
+    crumbs = leveled(band(noise(count, seed + 1), 60, 380), 1.0)
+    out = []
+    for i in range(count):
+        t = i / RATE
+        rub = min(1.0, t / 0.02) * math.exp(-max(0.0, t - 0.05) * 32) * (0.75 + 0.25 * math.sin(math.tau * grit * t))
+        late = max(0.0, t - 0.06)
+        fall = min(1.0, late / 0.004) * math.exp(-late * 24)
+        thump = math.sin(math.tau * (thud + thud * math.exp(-late * 40)) * late)
+        out.append(0.6 * scrape[i] * rub + fall * (0.5 * crumbs[i] + 0.7 * thump))
+    fade = int(RATE * 0.04)
+    for i in range(fade):
+        out[count - 1 - i] *= i / fade
+    return leveled(out, 0.8)
+
+
+def dig_soft():
+    return _bite(6, 500, 2600, 38, 70, 0.32)
+
+
+def dig_hard():
+    """Stone rings as well: two high notes that don't quite agree."""
+    out = _bite(8, 1800, 6500, 55, 95, 0.4)
+    for i in range(len(out)):
+        t = i / RATE
+        out[i] += min(1.0, t / 0.002) * math.exp(-t * 26) * 0.35 * (
+            math.sin(math.tau * 2350 * t) + 0.7 * math.sin(math.tau * 3610 * t))
+    fade = int(RATE * 0.04)
+    for i in range(fade):
+        out[len(out) - 1 - i] *= i / fade
+    return leveled(out, 0.7)
+
+
 def write_wav(path, samples, loop=False):
     values = array.array("h", (round(s * 32767) for s in samples))
     if sys.byteorder == "big":
@@ -97,6 +133,8 @@ def main():
     SOUNDS.mkdir(parents=True, exist_ok=True)
     write_wav(SOUNDS / "waves.wav", waves(), loop=True)
     write_wav(SOUNDS / "sail.wav", sail())
+    write_wav(SOUNDS / "dig_soft.wav", dig_soft())
+    write_wav(SOUNDS / "dig_hard.wav", dig_hard())
     for path in sorted(SOUNDS.glob("*.wav")):
         print(f"{path.name}: {path.stat().st_size // 1024} KB")
 

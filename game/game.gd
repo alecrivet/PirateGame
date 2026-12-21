@@ -18,6 +18,7 @@ var controls: Dictionary[int, ShipControl] = {}
 var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
 var conditions: ConditionWorld
+var digging: DigWorld
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -47,6 +48,8 @@ func _init(land: Ground = null) -> void:
 	add_child(items)
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
+	digging = DigWorld.new(self)
+	add_child(digging)
 	add_child(PlayerEffects.new(self))
 
 

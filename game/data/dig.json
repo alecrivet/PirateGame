@@ -1,0 +1,9 @@
+{
+	"reach": 4.0,
+	"loudness": 0.9,
+	"heard_within": 60.0,
+	"full_loudness_within": 6.0,
+	"hop_seconds": 0.4,
+	"land_seconds": 0.12,
+	"hop_height": 1.4
+}

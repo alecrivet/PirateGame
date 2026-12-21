@@ -33,6 +33,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | A number to adjust | `Tuning` and `game/data/*.json` |
 | What kinds of a thing exist | A catalog, as `ItemCatalog`: one JSON file, checked on loading, permanent names |
 | Who holds what, and what lies around | `ItemWorld`, `Storage`, `ItemStack` |
+| Changing the land | `DigWorld` asks and tells, `DigRules` decides, `TerrainData` holds every changed column |
 | One thing affecting another | `ConditionWorld`, `Conditions`, `Stats` |
 | Particles and flashes | `EffectCatalog` and `effects.json` |
 | Doing something with E | `Interaction` |
