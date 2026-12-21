@@ -24,6 +24,10 @@ Read `CONTRIBUTING.md` first. In short, for agents:
 | Download tools | `powershell -ExecutionPolicy Bypass -File tools/setup.ps1` |
 | Run all tests | `python tools/test.py` |
 | Run some tests | `python tools/test.py deck boarding` |
+| Run the art tests | `python -m unittest art/test_art.py` |
+| Rebuild models, sounds | `python art/build.py`, `python art/sounds.py` |
+| Render model previews | `python tools/preview.py`, into `art/previews/` |
+| Build a zip for friends | `powershell -ExecutionPolicy Bypass -File tools/export.ps1` |
 | Take a screenshot | `python tools/shot.py out/x.png --at 10,5,10 --look 0,0,0` |
 
 Play it: `tools/bin/godot/Godot_v4.8-stable_win64.exe --path game`
@@ -32,6 +36,8 @@ Play it: `tools/bin/godot/Godot_v4.8-stable_win64.exe --path game`
 
 - `game/data/`: every tunable number, as JSON, read with `Tuning.number("ship.max_speed")`
 - `game/tests/`: `test_*.gd`, extending `TestCase`
+- `game/net/`: connecting, roster, shared clock, smoothing
+- `art/`: Python scripts that generate every model and sound in `game/assets/`. Change the script, never the output.
 - `tools/`: command-line tools, Python standard library only
 - `out/`, `builds/`, `tools/bin/`: generated or downloaded, never committed
 

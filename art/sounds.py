@@ -1,0 +1,105 @@
+"""Makes the game's sounds from filtered noise, so there are no licenses to track.
+
+    python art/sounds.py
+"""
+import array
+import math
+import pathlib
+import random
+import struct
+import sys
+
+SOUNDS = pathlib.Path(__file__).resolve().parent.parent / "game" / "assets" / "sounds"
+RATE = 44100
+
+
+def noise(count, seed):
+    chance = random.Random(seed)
+    return [chance.random() * 2 - 1 for _ in range(count)]
+
+
+def low_pass(samples, hertz, looped=False):
+    """Softens everything above `hertz`. A looped sound is filtered as if already repeating."""
+    amount = 1 - math.exp(-math.tau * hertz / RATE)
+    level = 0.0
+    if looped:
+        for s in samples[-RATE:]:
+            level += amount * (s - level)
+    out = []
+    for s in samples:
+        level += amount * (s - level)
+        out.append(level)
+    return out
+
+
+def band(samples, low, high, looped=False):
+    top = low_pass(low_pass(samples, high, looped), high, looped)
+    return [a - b for a, b in zip(top, low_pass(top, low, looped))]
+
+
+def leveled(samples, peak):
+    loudest = max(map(abs, samples))
+    return [s * peak / loudest for s in samples]
+
+
+def waves():
+    """Two sets of swells washing past, over a steady low rumble. Everything repeats every 10 s."""
+    count = RATE * 10
+    rumble = leveled(band(noise(count, 1), 40, 220, True), 1.0)
+    wash = leveled(band(noise(count, 2), 250, 1100, True), 1.0)
+    hiss = leveled(band(noise(count, 3), 1500, 5000, True), 1.0)
+    out = []
+    for i in range(count):
+        turn = math.tau * i / count
+        # Whole numbers of swells per loop, so the end flows into the start.
+        first = (0.5 + 0.5 * math.sin(2 * turn + 0.6 * math.sin(turn))) ** 2
+        second = (0.5 + 0.5 * math.sin(3 * turn + 2.1)) ** 3
+        late = (0.5 + 0.5 * math.sin(2 * turn - 0.7)) ** 3  # foam hisses after the swell passes
+        out.append(rumble[i] * (0.4 + 0.25 * first) + wash[i] * (0.18 + 0.5 * first + 0.3 * second)
+                   + hiss[i] * (0.04 + 0.22 * late + 0.1 * second))
+    return leveled(out, 0.6)
+
+
+def sail():
+    """Canvas catching the wind: one big snap, then a few smaller flutters."""
+    count = int(RATE * 0.9)
+    body = leveled(band(noise(count, 4), 90, 500), 1.0)
+    snap = leveled(band(noise(count, 5), 700, 3200), 1.0)
+    out = [0.0] * count
+    for start, loud in ((0.02, 1.0), (0.17, 0.5), (0.28, 0.6), (0.40, 0.32), (0.50, 0.22), (0.61, 0.12)):
+        for i in range(int(start * RATE), count):
+            t = i / RATE - start
+            rise = min(1.0, t / 0.006)
+            thump = math.sin(math.tau * (62 + 50 * math.exp(-t * 30)) * t) * math.exp(-t * 26)
+            out[i] += loud * rise * (0.7 * body[i] * math.exp(-t * 20) + 0.55 * snap[i] * math.exp(-t * 45)
+                                     + 0.45 * thump)
+    fade = int(RATE * 0.1)
+    for i in range(fade):
+        out[count - 1 - i] *= i / fade
+    return leveled(out, 0.8)
+
+
+def write_wav(path, samples, loop=False):
+    values = array.array("h", (round(s * 32767) for s in samples))
+    if sys.byteorder == "big":
+        values.byteswap()
+    data = values.tobytes()
+    chunks = struct.pack("<4sIHHIIHH", b"fmt ", 16, 1, 1, RATE, RATE * 2, 2, 16)
+    if loop:
+        # Godot reads this chunk on import and repeats the sound without further settings.
+        chunks += struct.pack("<4sI9I", b"smpl", 60, 0, 0, 1_000_000_000 // RATE, 60, 0, 0, 0, 1, 0)
+        chunks += struct.pack("<6I", 0, 0, 0, len(values) - 1, 0, 0)
+    chunks += struct.pack("<4sI", b"data", len(data)) + data
+    path.write_bytes(struct.pack("<4sI4s", b"RIFF", 4 + len(chunks), b"WAVE") + chunks)
+
+
+def main():
+    SOUNDS.mkdir(parents=True, exist_ok=True)
+    write_wav(SOUNDS / "waves.wav", waves(), loop=True)
+    write_wav(SOUNDS / "sail.wav", sail())
+    for path in sorted(SOUNDS.glob("*.wav")):
+        print(f"{path.name}: {path.stat().st_size // 1024} KB")
+
+
+if __name__ == "__main__":
+    main()
