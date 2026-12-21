@@ -189,7 +189,11 @@ func test_dug_grass_is_bare() -> void:
 	var points: PackedVector3Array = shape.arrays[Mesh.ARRAY_VERTEX]
 	var colors: PackedColorArray = shape.arrays[Mesh.ARRAY_COLOR]
 	var corner: Vector2i = column - chunk * TerrainData.CHUNK
-	var at: int = points.find(Vector3(corner.x, land.height(column.x, column.y), corner.y))
+	# Blocks around the hole share its corners, so look for the whole top.
+	var at: int = 0
+	var first: Vector3 = Vector3(corner.x, land.height(column.x, column.y), corner.y)
+	while points[at] != first + ChunkMesher.TOP[0] or points[at + 2] != first + ChunkMesher.TOP[2]:
+		at += 4
 	check(colors[at].r > colors[at].g, "brown, not green: %s" % colors[at])
 
 

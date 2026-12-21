@@ -327,6 +327,20 @@ func test_switched_off() -> void:
 	host.digging._dig.rpc_id(1, camp + Vector2i(0, 1), _height(camp + Vector2i(0, 1)), false, _shovel(host))
 	await wait(0.2)
 	equal(host.digging.terrain.changes().size(), 1, "and nobody can dig, even by asking directly")
+	host.rules.switch(&"digging", true)
+	await wait(0.2)
+	check(late.digging.is_on(), "on again for everyone")
+	equal(await _use(host, DIG, column), "", "and it goes on where it stopped")
+	equal(host.digging.terrain.changes().size(), 1, "in the same hole")
+
+
+func test_the_speed_dial() -> void:
+	await _start(0)
+	near(DigWorld.speed_of(host.items.pack(), _shovel(host)), ItemCatalog.kind(&"shovel").dig_seconds, 0.001, "as in the data")
+	host.rules.turn("dig.speed", 10.0)
+	near(DigWorld.speed_of(host.items.pack(), _shovel(host)), ItemCatalog.kind(&"shovel").dig_seconds / 10.0, 0.001, "ten times as fast")
+	host.rules.turn("dig.reach", 12.0)
+	equal(host.digging.plan(DIG, camp + Vector2i(8, 0)).refusal, "", "and three times as far")
 
 
 func test_flat_ground_cannot_be_dug() -> void:

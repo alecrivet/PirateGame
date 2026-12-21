@@ -8,7 +8,7 @@ signal left(reason: String)
 signal player_added(id: int)
 signal player_removed(id: int)
 
-const VERSION: String = "0.1.2"
+const VERSION: String = "0.1.3"
 const DEFAULT_PORT: int = 27777
 const MAX_PLAYERS: int = 10
 const MAX_NAME_LENGTH: int = 20
@@ -188,7 +188,7 @@ func _on_peer_disconnected(id: int) -> void:
 func _new_player(id: int, player_name: String) -> PlayerInfo:
 	var info: PlayerInfo = PlayerInfo.new()
 	info.id = id
-	info.name = player_name.left(MAX_NAME_LENGTH)
+	info.name = JoinForm.clean_name(player_name)
 	var used: Array = (players.values() + _expected.values()).map(
 			func(other: PlayerInfo) -> int: return other.color_index)
 	while info.color_index in used:

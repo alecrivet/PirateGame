@@ -35,7 +35,8 @@ class Plan:
 var _terrain: TerrainData
 var _to_dock: Transform3D
 var _limit: int = int(Tuning.number("world.max_height_change"))
-var _reach: float = Tuning.number("dig.reach")
+var _reach: float:
+	get: return Tuning.number("dig.reach")
 ## The item each surface is made of.
 var _items: Dictionary[int, ItemKind] = {}
 

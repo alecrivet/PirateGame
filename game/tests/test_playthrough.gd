@@ -3,7 +3,7 @@ extends NetTestCase
 ## Nothing here reaches into the rules: it looks at what happened, then presses the next key.
 
 const REAL_TIME := true
-const SHARDS := 5
+const SHARDS := 8
 const SHIP := Game.SLOOP
 const PACK := ItemWorld.BACKPACK
 ## A player walks around things. Anything slower than this is stuck.
@@ -15,7 +15,7 @@ var screen: InventoryScreen
 
 
 func _init() -> void:
-	port = 29700 + 50 * int(Options.number("shard"))
+	port = 30400 + 50 * int(Options.number("shard"))
 
 
 func after_each() -> void:
@@ -33,6 +33,7 @@ func after_each() -> void:
 		branch.queue_free()
 	_branches.clear()
 	Tuning.reload()
+	Settings.use_file("")
 	await wait(0.1)
 
 
@@ -47,12 +48,42 @@ func _open_game(world_seed: int = 1) -> void:
 	await wait(0.2)
 
 
-## Starts hosting by clicking the button in the menu.
+## Clicks the button that says this, on whichever menu is up.
+func _press(words: String) -> void:
+	for button: Button in main.find_children("*", "Button", true, false):
+		if button.text == words and button.is_visible_in_tree():
+			await _click(_middle(button))
+			return
+	check(false, "no button says \"%s\"" % words)
+
+
+func _reads(words: String) -> bool:
+	return main.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text == words)
+
+
+func _type(text: String) -> void:
+	for letter: String in text:
+		var event: InputEventKey = InputEventKey.new()
+		event.unicode = letter.unicode_at(0)
+		event.pressed = true
+		get_viewport().push_input(event, true)
+	await wait(0.1)
+
+
+func _menu() -> MainMenu:
+	return main.get("_menu")
+
+
+func _pause() -> PauseMenu:
+	return main.get("_pause")
+
+
+## Starts hosting by clicking through the menu.
 func _host() -> void:
 	Options.text("port")
 	Options._values["port"] = str(port)
-	var button: Button = main.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Host by address")[0]
-	await _click(_middle(button))
+	await _press("Host a game")
+	await _press("Host by address")
 	check(await until(func() -> bool: return game.player != null and not game.player.frozen, 10.0), "clicked Host, and standing in the game")
 	await wait(0.3)
 
@@ -206,7 +237,7 @@ func test_backpack_keys_on_the_dock() -> void:
 	await _click(Vector2(60, 60))
 	check(screen.is_open and not MouseGrab.is_held(), "a click beside it changes nothing")
 	await _tap(KEY_ESCAPE)
-	check(not screen.is_open and MouseGrab.is_held() and not (main.get("_menu") as Control).visible, "Escape closes it, without opening the menu")
+	check(not screen.is_open and MouseGrab.is_held() and not _pause().visible, "Escape closes it, without opening the menu")
 	await _tap(KEY_1)
 	await _tap(KEY_G)
 	equal([_carried(&"coconut"), game.items.drops.size()], [1, 1], "G drops one coconut")
@@ -214,7 +245,7 @@ func test_backpack_keys_on_the_dock() -> void:
 	await _tap(KEY_E)
 	equal([_carried(&"coconut"), game.items.drops.size()], [2, 0], "E picks it up")
 	await _tap(KEY_ESCAPE)
-	check((main.get("_menu") as Control).visible, "with nothing open, Escape brings up the menu")
+	check(_pause().visible, "with nothing open, Escape brings up the menu")
 
 
 ## Every island has its own hills, so what works on one can fail on another.
@@ -287,6 +318,8 @@ func test_sailing_and_swimming_with_cargo() -> void:
 		equal(game.interaction.prompt, job[1], "prompt")
 		await _tap(KEY_E)
 	check(await until(func() -> bool: return ship.state.speed > 1.5, 8.0), "under way")
+	# Between a physics step and the next picture, the ship has moved and the bottle hasn't been drawn yet.
+	await game.drawn
 	near((ship.pose().affine_inverse() * rum.position).distance_to(rum.spot), 0.0, 0.02, "the rum stays put on deck")
 	check(await _walk(func() -> Vector3: return Vector3(-4.5, 0, 0) if _ship() != null else _feet() + ship.pose().basis * Vector3(-3, 0, 0),
 			func() -> bool: return game.player.motor.mode == PlayerMotor.Mode.SWIM, true), "jumps overboard")
@@ -317,19 +350,102 @@ func _matters() -> Array:
 	return game.conditions.of(game.player.id).current(game.conditions.now())
 
 
+func test_pausing_settings_and_going_home() -> void:
+	await _open_game()
+	check(_menu().visible and not MouseGrab.is_held(), "starts on the main menu")
+	await _host()
+	check(not _menu().visible and MouseGrab.is_held(), "the menu makes way for the game")
+	check(await _walk_to(game.ground.dock_transform() * Vector3(0, 0, -1)), "walks down the dock")
+	await _tap(KEY_ESCAPE)
+	check(_pause().visible and not MouseGrab.is_held(), "Escape pauses and frees the mouse")
+	var stood: Vector3 = _feet()
+	_key(KEY_W, true)
+	await wait(0.4)
+	await _halt()
+	check(_feet().distance_to(stood) < 0.05, "stands still on the menu")
+	await _click(Vector2(60, 60))
+	check(_pause().visible and not MouseGrab.is_held(), "a click beside it changes nothing")
+	await _press("Settings")
+	var slider: HSlider = _pause().find_child("volume", true, false)
+	await _click(slider.get_global_rect().position + Vector2(slider.size.x * 0.25, slider.size.y / 2.0))
+	near(Settings.number(&"volume"), 0.25, 0.06, "the slider sets the volume")
+	near(AudioServer.get_bus_volume_linear(0), Settings.number(&"volume"), 0.01, "and it's heard")
+	await _tap(KEY_ESCAPE)
+	check(_pause().visible, "Escape leaves the settings first")
+	await _tap(KEY_ESCAPE)
+	check(not _pause().visible and MouseGrab.is_held(), "and then the menu")
+	await _tap(KEY_ESCAPE)
+	await _press("Return to the dock")
+	check(not _pause().visible and MouseGrab.is_held(), "back in the game")
+	check(await until(func() -> bool: return _feet().distance_to(game.ground.dock_spawn().origin) < 0.5, 2.0), "where everyone starts")
+	await _tap(KEY_ESCAPE)
+	await _press("End the game for everyone")
+	check(_menu().visible and _menu().page == MainMenu.HOME and not _pause().visible, "home again")
+	check(game.player == null and not MouseGrab.is_held(), "the game is over")
+	port += 1
+	await _host()
+
+
+func test_joining_from_the_menu() -> void:
+	await _open_game()
+	await _press("Aboard the sloop")
+	await _press("Join a friend")
+	await _press("Join")
+	check(_reads("Enter the host's Steam ID or address."), "says what's missing")
+	await _type("localhost:%d" % port)
+	await _press("Join")
+	equal(_menu().page, MainMenu.WAITING, "looking for the host")
+	check(await until(func() -> bool: return _reads("Couldn't reach the host."), 10.0), "nobody is hosting yet")
+	equal(_menu().page, MainMenu.JOIN, "ready to try again")
+	await _press("Join")
+	await _press("Cancel")
+	check(_menu().page == MainMenu.JOIN and not game.net.is_active(), "Cancel stops looking")
+	var branch: Node = Node.new()
+	_connect_branch(branch)
+	var friend: Game = Game.new(World.new(1))
+	branch.add_child(friend)
+	friend.net.host(Transport.direct_host(port), "Anne")
+	check(await until(func() -> bool: return friend.player != null, 8.0), "a friend hosts")
+	friend.player.read_input = func() -> MoveInput: return MoveInput.new()
+	await _press("Join")
+	check(await until(func() -> bool: return game.player != null, 8.0), "joined")
+	check(_ship() != null and not _menu().visible, "aboard the sloop, as chosen")
+	await _tap(KEY_ESCAPE)
+	check(_reads("Crew: Anne, Pirate"), "the menu lists the crew")
+	friend.net.leave()
+	check(await until(func() -> bool: return _reads("The host closed the game."), 8.0), "says why it ended")
+	check(_menu().page == MainMenu.HOME and not _pause().visible, "on the main menu")
+
+
+func test_the_host_is_asked_twice_before_ending_it_for_friends() -> void:
+	await _open_game()
+	await _host()
+	var branch: Node = Node.new()
+	_connect_branch(branch)
+	var friend: Game = Game.new(World.new(1))
+	branch.add_child(friend)
+	friend.net.join(Transport.direct_client("127.0.0.1", port), "Anne")
+	check(await until(func() -> bool: return friend.player != null, 8.0), "a friend joins")
+	await _tap(KEY_ESCAPE)
+	await _press(PauseMenu.END)
+	check(game.net.is_active() and _pause().visible, "still playing")
+	await _press("Everyone gets sent home. Sure?")
+	check(not game.net.is_active() and _menu().visible, "ended")
+
+
 # --- Digging ---
 
 ## Turns the camera with the mouse until it faces this way.
 func _look(yaw: float, pitch: float) -> void:
 	var camera: CameraRig = game.player.camera
 	var event: InputEventMouseMotion = InputEventMouseMotion.new()
-	event.relative = Vector2(wrapf(camera.yaw - yaw, -PI, PI), camera.pitch - pitch) / camera.sensitivity
+	event.relative = Vector2(wrapf(camera.yaw - yaw, -PI, PI), camera.pitch - pitch) / (CameraRig.TURN * Settings.number(&"mouse_speed"))
 	event.position = get_viewport().get_visible_rect().get_center()
 	get_viewport().push_input(event, true)
 	await wait(0.1)
 
 
-func _press(button: MouseButton, seconds: float = 0.05) -> void:
+func _press_mouse(button: MouseButton, seconds: float = 0.05) -> void:
 	var middle: Vector2 = get_viewport().get_visible_rect().get_center()
 	await _mouse(middle, button, true)
 	await wait(seconds)
@@ -383,19 +499,19 @@ func test_digging_a_moat() -> void:
 	var tool: Shovel = main.find_child("Shovel", false, false)
 	var inland: float = dock.basis.get_euler().y + PI
 	await _look(inland, -0.9)
-	await _press(MOUSE_BUTTON_LEFT)
+	await _press_mouse(MOUSE_BUTTON_LEFT)
 	check(land.changes().is_empty() and not tool._outline.visible, "a click without a shovel in hand does nothing")
 	await _tap((KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"shovel")) as Key)
 	check(tool._outline.visible, "with one, the block ahead is outlined")
 	var ahead: Vector2i = _outlined(tool)
 	var top: int = land.height(ahead.x, ahead.y)
-	await _press(MOUSE_BUTTON_LEFT)
+	await _press_mouse(MOUSE_BUTTON_LEFT)
 	equal([land.height(ahead.x, ahead.y), _land()], [top - 1, 1], "left click digs exactly that one")
 	# Now they look over the hole, at the block behind it.
 	await _look_at_column(tool, ahead, inland)
-	await _press(MOUSE_BUTTON_RIGHT)
+	await _press_mouse(MOUSE_BUTTON_RIGHT)
 	equal([land.height(ahead.x, ahead.y), _land()], [top, 0], "right click puts it back")
-	await _press(MOUSE_BUTTON_RIGHT)
+	await _press_mouse(MOUSE_BUTTON_RIGHT)
 	equal(tool._words.text, "Nothing to pile up. Dig some first", "and says why there can't be more")
 	# From here on, a moat of three columns, two deep, right in front of them.
 	var across: Vector2i = Vector2i(0, 1) if absf(dock.basis.z.x) > absf(dock.basis.z.z) else Vector2i(1, 0)
@@ -448,7 +564,7 @@ func test_leveling_and_the_harbor() -> void:
 	await _look(dock.basis.get_euler().y + PI, -0.9)
 	check(await _walk_to(dock * Vector3(0, 0, 0)), "walks to the shore")
 	equal(tool._words.text, "The dock needs this ground", "explains")
-	await _press(MOUSE_BUTTON_LEFT)
+	await _press_mouse(MOUSE_BUTTON_LEFT)
 	check(land.changes().is_empty(), "the shore stays")
 	check(await _walk_to(dock * Vector3(0, 0, 18), true), "walks up the hill")
 	await wait(0.5)
@@ -464,6 +580,24 @@ func test_leveling_and_the_harbor() -> void:
 		check(tool._words.text in ["Level with your feet", "Nothing to pile up. Dig some first"] or tool._words.text.begins_with("You need") or land.height(column.x, column.y) != before[column],
 				"turn %d says \"%s\"" % [turn, tool._words.text])
 	_key(KEY_Q, false)
+	var behind: float = dock.basis.get_euler().y
+	await _look(behind, -1.0)
+	var middle: Vector2 = get_viewport().get_visible_rect().get_center()
+	await _mouse(middle, MOUSE_BUTTON_LEFT, true)
+	await wait(0.5)
+	game.rules.switch(&"digging", false)
+	await wait(0.2)
+	var dug: Dictionary[Vector2i, Vector2i] = land.changes()
+	check(not dug.is_empty() and not tool._outline.visible and tool._words.text == "", "switched off in the middle: no outline and no words")
+	await wait(0.6)
+	equal(land.changes(), dug, "nothing more is dug, and nothing is put back")
+	game.rules.switch(&"digging", true)
+	await wait(0.6)
+	equal(land.changes(), dug, "switched on, it waits for a new click")
+	check(tool._outline.visible, "and the outline is back")
+	await _mouse(middle, MOUSE_BUTTON_LEFT, false)
+	await _press_mouse(MOUSE_BUTTON_LEFT)
+	check(land.changes() != dug, "digs again")
 	var level: int = 0
 	for column: Vector2i in before:
 		check(absi(land.height(column.x, column.y) - feet) <= absi(before[column] - feet), "no further from level than before")

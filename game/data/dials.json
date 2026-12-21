@@ -1,0 +1,14 @@
+{
+	"player.walk_speed": {"name": "Walking speed", "least": 1, "most": 15, "step": 0.5},
+	"player.run_speed": {"name": "Running speed", "least": 1, "most": 30, "step": 0.5},
+	"player.swim_speed": {"name": "Swimming speed", "least": 0.5, "most": 20, "step": 0.5},
+	"player.jump_height": {"name": "Jump height", "least": 0.25, "most": 20, "step": 0.25},
+	"player.gravity": {"name": "Gravity", "least": 2, "most": 40, "step": 1},
+	"ship.max_speed": {"name": "Ship speed", "least": 1, "most": 40, "step": 1},
+	"ship.turn_degrees_per_second": {"name": "Ship turning", "least": 2, "most": 90, "step": 2},
+	"ship.max_tilt_degrees": {"name": "Ship tilting in waves", "least": 0, "most": 30, "step": 1},
+	"inventory.comfortable_weight": {"name": "Weight you can carry", "least": 5, "most": 500, "step": 5},
+	"inventory.slowest_pace": {"name": "Slowest pace when overloaded", "least": 0.05, "most": 1, "step": 0.05},
+	"dig.speed": {"name": "Digging speed", "least": 0.25, "most": 10, "step": 0.25},
+	"dig.reach": {"name": "Digging reach", "least": 2, "most": 20, "step": 1}
+}

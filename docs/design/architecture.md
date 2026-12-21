@@ -40,7 +40,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Positions sent many times a second | `StateCodec`, `SnapshotBuffer` |
 | Shared time | `NetClock` |
 | Who's in the game | `Session` |
-| Switching features on and off | `Features` |
+| Switching features on and off, and turning numbers, during play | `Features`, `Dials`, `LiveRules` |
 | Holding or freeing the mouse | `MouseGrab` |
 | What the seed puts where | `IslandGenerator`, and a biome catalog for the sea |
 

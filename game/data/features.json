@@ -1,14 +1,4 @@
 {
-	"conditions": {
-		"about": "Being wet or drunk, and eating or drinking what's in hand with F.",
-		"on": true,
-		"issue": 32,
-		"remove_when": "A few evenings of play have gone by without having to switch it off."
-	},
-	"digging": {
-		"about": "Digging, piling up and leveling land with a shovel. Land that was already changed stays that way.",
-		"on": true,
-		"issue": 15,
-		"remove_when": "A few evenings of play have gone by without having to switch it off."
-	}
+	"conditions": {"name": "Drunk, wet, eating and drinking", "on": true},
+	"digging": {"name": "Digging and piling up land", "on": true}
 }

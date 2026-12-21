@@ -51,7 +51,7 @@ func is_on() -> bool:
 ## Seconds between two blocks with whatever is in this slot of a backpack, or 0 if it can't dig.
 static func speed_of(pack: Storage, slot: int) -> float:
 	var held: ItemStack = pack.at(slot) if pack != null else null
-	return ItemCatalog.kind(held.kind).dig_seconds if held != null else 0.0
+	return ItemCatalog.kind(held.kind).dig_seconds / Tuning.number("dig.speed") if held != null else 0.0
 
 
 ## What this PC's player would do to a column. Don't ask for LEVEL: DigRules.toward() turns it into one of the others.

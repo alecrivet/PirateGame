@@ -1,4 +1,5 @@
 {
+	"speed": 1.0,
 	"reach": 4.0,
 	"loudness": 0.9,
 	"heard_within": 60.0,

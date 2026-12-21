@@ -19,6 +19,8 @@ var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
 var conditions: ConditionWorld
 var digging: DigWorld
+## What the host changes during play.
+var rules: LiveRules
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -51,6 +53,8 @@ func _init(land: Ground = null) -> void:
 	digging = DigWorld.new(self)
 	add_child(digging)
 	add_child(PlayerEffects.new(self))
+	rules = LiveRules.new(self)
+	add_child(rules)
 
 
 func use() -> void:
