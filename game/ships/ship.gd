@@ -2,7 +2,7 @@ class_name Ship
 extends Node3D
 ## A ship in the world. Its node sits at the drawn pose; players aboard move on its deck copy.
 
-## Longest gap covered by guessing ahead between two steps of the ship's rules.
+## Longest gap covered by guessing ahead or back between two steps of the ship's rules.
 const MAX_GUESS: float = 0.1
 
 var state: ShipState = ShipState.new()
@@ -49,7 +49,7 @@ func update_pose(time: float) -> void:
 		state = _buffer.sample(time, _blend)
 		transform = ShipFloat.pose(state, time)
 		return
-	var ahead: float = clampf(time - state.time, 0.0, MAX_GUESS)
+	var ahead: float = clampf(time - state.time, -MAX_GUESS, MAX_GUESS)
 	var shown: ShipState = ShipState.new()
 	shown.heading = state.heading + heading_rate() * ahead
 	shown.position = state.position + state.forward() * state.speed * ahead

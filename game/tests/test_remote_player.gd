@@ -79,3 +79,12 @@ func test_real_teleports_are_not_smoothed() -> void:
 
 func test_a_still_player_does_not_move() -> void:
 	near(_fastest(func(_time: float) -> Vector3: return Vector3(3, 1, 3), [5, 6, 7, 12], 1.5), 0.0, 0.0001, "speed")
+
+
+func test_catching_up_follows_the_time_drawn_not_the_frame_rate() -> void:
+	_fastest(_there_and_back, [20, 21, 22], 1.25)
+	var before: Vector3 = _remote.position
+	# The PC paused in the middle of the last frame, so hardly any time passed until this one.
+	_remote.draw(1.25 - FRAME - DRAWN_AFTER + 0.001, FRAME)
+	check(before.distance_to(_remote.position) < WALK * 2.0 * 0.001 + 0.0001,
+			"moved %.1f mm in 1 ms" % (before.distance_to(_remote.position) * 1000.0))
