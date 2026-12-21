@@ -1,3 +1,4 @@
 {
-	"conditions": {"name": "Drunk, wet, eating and drinking", "on": true}
+	"conditions": {"name": "Drunk, wet, eating and drinking", "on": true},
+	"guns": {"name": "Guns that fire", "on": true}
 }

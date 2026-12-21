@@ -7,6 +7,12 @@ const COATS: Array[Color] = [
 	Color("e67e22"), Color("17a2a2"), Color("f0f0f0"), Color("2c2c34"), Color("e58fb1"),
 ]
 const STRIDE: float = 2.2
+## Where a gun is held, in front of the chest, and any other item, in the fist of a hanging arm.
+const GUN_PLACE: Vector3 = Vector3(0.3, 1.2, -0.5)
+const FIST: Vector3 = Vector3(0.0, -0.5, -0.2)
+## Items lie on their side along +X. This points them ahead, right side up.
+const UPRIGHT: Vector3 = Vector3(-PI / 2.0, PI / 2.0, 0.0)
+const RECOIL: float = 0.35
 
 var _body: Node3D
 var _head: Node3D
@@ -17,6 +23,10 @@ var _leg_right: Node3D
 var _coat: ShaderMaterial = ShaderMaterial.new()
 var _phase: float = 0.0
 var _time: float = 0.0
+var _item: Node3D = null
+var _item_kind: StringName = &""
+var _has_gun: bool = false
+var _kicked: float = 0.0
 
 
 func _init() -> void:
@@ -35,6 +45,31 @@ func _init() -> void:
 
 func set_color_index(index: int) -> void:
 	_coat.set_shader_parameter(&"coat", COATS[posmod(index, COATS.size())])
+
+
+## Puts an item in the pirate's hands, or empties them with &"".
+func hold(kind: StringName) -> void:
+	if kind == _item_kind:
+		return
+	_item_kind = kind
+	if _item != null:
+		_item.queue_free()
+		_item = null
+	_has_gun = GunCatalog.kind(kind) != null
+	if kind == &"":
+		return
+	_item = VoxelModels.create(ItemCatalog.kind(kind).model)
+	_item.basis = Basis(Vector3.UP, UPRIGHT.y) * Basis(Vector3.RIGHT, UPRIGHT.x)
+	if _has_gun:
+		add_child(_item)
+	else:
+		_item.position = FIST
+		_arm_right.add_child(_item)
+
+
+## The gun jumps back.
+func recoil() -> void:
+	_kicked = RECOIL
 
 
 func show_state(mode: PlayerMotor.Mode, speed: float, on_ground: bool, delta: float, steering: bool = false) -> void:
@@ -58,6 +93,14 @@ func show_state(mode: PlayerMotor.Mode, speed: float, on_ground: bool, delta: fl
 	elif not on_ground:
 		arms = Vector2(2.6, 2.6)
 		legs = Vector2(0.5, -0.3)
+	var busy: bool = steering or mode == PlayerMotor.Mode.LADDER
+	if _has_gun and not busy:
+		arms = Vector2(1.45, 1.35)
+	if _item != null:
+		_item.visible = not busy
+		if _has_gun:
+			_kicked = move_toward(_kicked, 0.0, delta * 1.5)
+			_item.position = GUN_PLACE + Vector3(0.0, _kicked * 0.4, _kicked)
 	var ease_in: float = 1.0 - exp(-delta * 16.0)
 	_arm_left.rotation.x = lerpf(_arm_left.rotation.x, arms.x, ease_in)
 	_arm_right.rotation.x = lerpf(_arm_right.rotation.x, arms.y, ease_in)
