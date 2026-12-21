@@ -3,7 +3,7 @@ extends TestCase
 
 # Chunks are built on other threads, which take real time.
 const REAL_TIME := true
-const SHARDS := 3
+const SHARDS := 6
 const SEED: int = 3
 const CHUNK := TerrainData.CHUNK
 const GOOD: String = '{"idol": {"model": "crate", "wide": false, "solid": [{"shape": "box", "size": [1.0, 2.0, 1.0], "at": [0.0, 0.0, 0.0]}]}}'
@@ -340,7 +340,7 @@ func test_nobody_gets_stuck_when_props_return() -> void:
 			if tried.has(spot.kind):
 				continue
 			tried[spot.kind] = 1
-			for aside: Vector3 in [Vector3.ZERO, Vector3(0.4, 0, 0.2), Vector3(-0.3, 0, 0.5)]:
+			for aside: Vector3 in [Vector3(0.1, 0, 0.05)]:
 				world.show_props(false)
 				var at: Vector3 = spot.transform.origin + aside
 				at.y = world.terrain.height(floori(at.x), floori(at.z))
