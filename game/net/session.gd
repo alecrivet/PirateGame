@@ -137,6 +137,7 @@ func _end(reason: String) -> void:
 # --- Joining: the client greets, the host answers with a welcome or a reason ---
 
 func _on_authenticating(id: int) -> void:
+	Transport.drop_nothing(multiplayer.multiplayer_peer, id)
 	if not _hosting:
 		_send(id, {"version": version, "name": _name})
 
