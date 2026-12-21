@@ -48,7 +48,7 @@ func _ready() -> void:
 			_game.started.connect(inventory.open)
 		"hold":
 			_game.started.connect(func() -> void:
-				_game.player.board(_game.ships[Game.SLOOP], ItemWorld.HATCH)
+				_game.player.board(_game.ships[Game.SLOOP], _game.ships[Game.SLOOP].layout.points[&"hatch"])
 				inventory.open(Game.SLOOP))
 	_menu = TrialMenu.new()
 	_menu.net = _game.net

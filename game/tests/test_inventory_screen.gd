@@ -23,7 +23,7 @@ func before_each() -> void:
 	add_child(screen)
 	game.net.host(Transport.direct_host(port), "Host")
 	check(await until(func() -> bool: return game.player != null, 5.0), "started")
-	game.player.board(game.ships[HOLD], ItemWorld.HATCH)
+	game.player.board(game.ships[HOLD], game.ships[HOLD].layout.points[&"hatch"])
 	await wait(0.2)
 
 

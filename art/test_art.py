@@ -366,7 +366,7 @@ class SloopTests(unittest.TestCase):
 
     def test_points(self):
         points = self.layout["points"]
-        self.assertEqual(set(points), {"wheel", "sail", "anchor", "ladder_bottom", "ladder_top", "spawn"})
+        self.assertEqual(set(points), {"wheel", "sail", "anchor", "ladder_bottom", "ladder_top", "spawn", "hatch"})
         for name, (x, y, z) in points.items():
             if name == "ladder_bottom":
                 continue
@@ -379,8 +379,17 @@ class SloopTests(unittest.TestCase):
         names = sorted(points)
         for i, a in enumerate(names):
             for b in names[i + 1:]:
-                if {a, b} != {"ladder_bottom", "ladder_top"}:
+                # Nothing is used from the spawn point, and the closest of two points wins, so the hatch may be near.
+                if {a, b} != {"ladder_bottom", "ladder_top"} and "hatch" not in (a, b):
                     self.assertGreaterEqual(math.dist(points[a], points[b]), 2.5, f"{a} and {b}")
+
+    def test_hatch_is_drawn_where_the_hold_opens(self):
+        x, y, z = self.layout["points"]["hatch"]
+        grate = {self.parts["Hull"].model.voxels[int(x * 4) + i, int(y * 4) - 1, int(z * 4) + j]
+                 for i in (-1, 0) for j in (-1, 0, 1)}
+        self.assertIn(sloop.BLACK, grate)
+        for other in ("wheel", "sail", "anchor"):
+            self.assertGreaterEqual(math.dist((x, y, z), self.layout["points"][other]), 1.5, other)
 
     def test_ladder(self):
         x, y, z = self.layout["points"]["ladder_bottom"]

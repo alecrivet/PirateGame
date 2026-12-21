@@ -133,6 +133,7 @@ func load_data(data: Array) -> void:
 		var stack: ItemStack = ItemStack.from_data(entry.slice(1))
 		var slot: int = int(entry[0])
 		if stack == null or slot < 0 or slot >= slots.size():
+			push_warning("Left out something the game doesn't know: %s" % [entry])
 			continue
 		var most: int = ItemCatalog.kind(stack.kind).stack
 		if stack.count > most:
