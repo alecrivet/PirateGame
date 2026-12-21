@@ -7,7 +7,8 @@ Two or more people and an AI agent (Claude) build this at the same time. These r
 1. Start from the [roadmap](https://github.com/FroncekB/PirateGame/issues/19). Pick an issue labeled `ready` with nobody assigned.
 2. Assign yourself, or comment "I'll take this" if you can't. **First claim wins.**
 3. Leave anything labeled `in progress` alone. To help with it, comment and ask.
-4. If you stop, unassign yourself and say what's done.
+4. Claude uses the `FroncekB` account. It assigns itself every issue it's building, so an assigned issue is always taken.
+5. If you stop, unassign yourself and say what's done.
 
 ## Stay in your files
 
