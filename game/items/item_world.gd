@@ -253,6 +253,19 @@ func _surface(from: Vector3) -> float:
 	return (hit["position"] as Vector3).y if hit.has("position") else -INF
 
 
+## Lays something down exactly there. Only for the host. Returns its ID.
+func lay(stack: ItemStack, spot: Vector3) -> int:
+	_last_drop += 1
+	_add_drop.rpc(_last_drop, stack.to_data(), spot, -1, false)
+	return _last_drop
+
+
+## Makes something lying around disappear. Only for the host.
+func take_away(drop_id: int) -> void:
+	if drops.has(drop_id):
+		_remove_drop.rpc(drop_id)
+
+
 # --- Telling everyone ---
 
 ## Sends the new contents of these places to whoever can see them.
