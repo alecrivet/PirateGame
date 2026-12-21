@@ -343,7 +343,8 @@ func test_drinking_then_falling_in() -> void:
 	var dock: Transform3D = game.ground.dock_transform()
 	check(await _walk(func() -> Vector3: return dock * Vector3(12, 0, -10),
 			func() -> bool: return game.player.motor.mode == PlayerMotor.Mode.SWIM), "walks off the dock, however crookedly")
-	check(await until(func() -> bool: return _matters() == [&"wet"], 2.0), "wet, and sober again")
+	check(await until(func() -> bool: return &"wet" in _matters(), 2.0), "wet")
+	check(await until(func() -> bool: return _matters() == [&"wet"], 20.0), "and the cold sea sobers them up")
 
 
 func test_firing_the_blunderbuss() -> void:
@@ -373,7 +374,7 @@ func test_firing_the_blunderbuss() -> void:
 
 
 func _matters() -> Array:
-	return game.conditions.of(game.player.id).current(game.conditions.now())
+	return game.conditions.of(game.player.id).current()
 
 
 func test_pausing_settings_and_going_home() -> void:

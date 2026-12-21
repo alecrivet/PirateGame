@@ -11,6 +11,7 @@ func _init() -> void:
 
 func after_each() -> void:
 	await super.after_each()
+	Tuning.reload()
 	await wait(0.1)
 
 
@@ -28,7 +29,7 @@ func _join(client: int) -> Game:
 
 
 func _level(game: Game, player: Game, id: StringName) -> int:
-	return game.conditions.of(player.net.my_id()).level(id, game.conditions.now())
+	return game.conditions.of(player.net.my_id()).level(id)
 
 
 func _slot(game: Game, kind: StringName) -> int:
@@ -52,10 +53,15 @@ func test_drinking_is_seen_by_everyone_and_by_latecomers() -> void:
 	near(host.player.stagger, 0.0, 0.001, "the host walks straight")
 	client.items.use(_slot(client, &"coconut"))
 	await wait(0.4)
-	equal(_level(host, client, &"drunk"), 0, "lunch helped")
+	for game: Game in [host, client, late]:
+		equal([_level(game, client, &"drunk"), _level(game, client, &"fed")], [1, 1], "lunch settles it")
+	Tuning.override("matter.digesting_speed", 100.0)
+	await wait(0.6)
+	for game: Game in [host, client, late]:
+		equal(game.conditions.of(client.net.my_id()).current(), [] as Array[StringName], "sober and hungry")
 
 
-func test_swimming_makes_you_wet_and_sober() -> void:
+func test_swimming_makes_you_wet_and_sobers_you_faster() -> void:
 	var host: Game = await _join(0)
 	var client: Game = await _join(1)
 	client.items.use(_slot(client, &"rum"))
@@ -64,8 +70,9 @@ func test_swimming_makes_you_wet_and_sober() -> void:
 	client.player.frozen = false
 	await wait(0.8)
 	for game: Game in [host, client]:
-		equal([_level(game, client, &"wet"), _level(game, client, &"drunk")], [1, 0], "wet and sober")
-	check(client.player.visual.has_node("Drips") and not client.player.visual.has_node("RumBubbles"), "and it shows")
+		equal([_level(game, client, &"wet"), _level(game, client, &"drunk")], [1, 1], "wet, and drunk for now")
+	check(client.player.visual.has_node("Drips") and client.player.visual.has_node("RumBubbles"), "and both show")
+	check(host.conditions.of(client.net.my_id()).stat(&"digest") > 1.0, "a cold sea clears the head")
 	check(client.player.motor.pace < 1.0, "heavy boots")
 
 
@@ -79,3 +86,31 @@ func test_what_has_no_use_stays() -> void:
 	host.items._use.rpc_id(1, _slot(host, &"stone"), &"stone")
 	await wait(0.2)
 	equal(host.items.pack().total(&"stone"), 12, "nobody eats stones")
+
+
+func test_a_good_mood_is_catching_nearby() -> void:
+	var host: Game = await _join(0)
+	var client: Game = await _join(1)
+	host.conditions.pour(ConditionWorld.player(1), &"inside", {&"rum": 1.0})
+	await wait(0.8)
+	for game: Game in [host, client]:
+		equal([_level(game, client, &"merry") > 0, _level(game, client, &"drunk"), _level(game, host, &"merry")],
+				[true, 0, 0], "a friend cheers up, and nobody else drank")
+	client.player.place(Transform3D(Basis.IDENTITY, Vector3(300, -1, 300)))
+	client.player.frozen = false
+	Tuning.override("matter.calming_speed", 100.0)
+	await wait(1.0)
+	equal([_level(host, client, &"merry"), _level(client, client, &"merry")], [0, 0], "not from far away")
+
+
+func test_anything_can_take_part() -> void:
+	var host: Game = await _join(0)
+	var client: Game = await _join(1)
+	host.conditions.add(&"statue/1", &"pirate", func() -> Vector3: return host.player.motor.world_position())
+	host.conditions.pour(ConditionWorld.player(1), &"inside", {&"rum": 1.0})
+	await wait(0.8)
+	for game: Game in [host, client]:
+		check(game.conditions.on_thing(&"statue/1").level(&"merry") > 0, "it catches the mood like anyone")
+	host.conditions.remove(&"statue/1")
+	await wait(0.4)
+	equal(client.conditions.on_thing(&"statue/1").current(), [] as Array[StringName], "gone for everyone")

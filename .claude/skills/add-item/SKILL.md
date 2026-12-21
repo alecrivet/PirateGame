@@ -15,7 +15,7 @@ An item is **a model and a data entry**. If you're writing code for one particul
 6. **Build and look.** `python art/build.py`, `python tools/preview.py item_NAME`, then `python tools/check_models.py --chart` and open `out/size-chart.png`. Does it look right beside the pirate and the other items?
 7. **Prove it.** `python tools/test.py items check_models` and `python -m unittest art/test_art.py`. Then start the game, take it from the hold, carry it and drop it.
 
-**Food and drink** can do something: add `"use": {"drunk": 1}`, as the `game-systems` skill explains. Players use what's in hand with F.
+**Food and drink** can do something: add what one holds in liters, such as `"holds": {"rum": 0.33}`, as the `game-systems` skill explains. Players use what's in hand with F.
 
 **Guns** fire with a left click: add an entry under the item's name to `game/data/guns.json`. Pellets, spread, range, bounce, blast, push, kick and reload are all numbers there, so a new gun needs no code. `game/guns/gun_kind.gd` says what each means.
 

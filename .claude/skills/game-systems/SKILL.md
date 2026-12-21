@@ -1,29 +1,57 @@
 ---
 name: game-systems
-description: How things affect each other - conditions such as wet, drunk, burning or slimed, stats, buffs, debuffs, food and drink effects, damage over time, status effects and emergent behavior. Use when an item, creature, weapon, place or weather should DO something to someone. This is the only system for it, so never build a second.
+description: How things affect each other - substances such as rum, sea water, goo or oil, feelings such as cheer, fear or bad luck, conditions such as wet, drunk, burning, cursed or slimed, auras, contagion, stats, buffs, debuffs, food and drink effects, damage over time and emergent behavior. Use when an item, creature, weapon, ship, place, sound or weather should DO something to someone or something. This is the only system for it, so never build a second.
 ---
 
 # Things that affect each other
 
-**Anything that affects something gives it a condition.** Never write "if rum meets sea": both speak the language of conditions, and the meeting happens by itself.
+**Something fills a thing, and the rest follows.** Rum inside you makes you drunk. A drunk gives off cheer, and cheer in your heart makes you merry. Nobody wrote "drunks cheer up friends", and you shouldn't either: rules read numbers and never name a substance or a thing.
+
+It isn't only for liquids. **Fear, bad luck, cold and songs are substances too,** and ships, creatures and icebergs can be things, not only pirates.
+
+## Add something
+
+All data is in `game/data/`.
 
 | You want | You do |
 |-|-|
-| A new condition | An entry in `game/data/conditions.json`: levels, seconds, stats and a `look`. Don't use `lowers`: it's being replaced |
-| Food or drink that does something | `"use": {"drunk": 1}` on its entry in `items.json`. F uses what's in hand |
-| Code that gives one | On the host only: `game.conditions.change(player_id, {&"drunk": 1})` |
-| To read a stat | `game.conditions.stat(&"walk")` for this PC's player |
-| A new stat | One line in `game/things/stats.gd` **and the code that reads it**, together |
+| **A substance or feeling:** goo, whale oil, dread | An entry in `substances.json` |
+| **A condition:** slimed, cursed, seasick | An entry in `conditions.json`, a look in `effects.json`, and a substance that gives it |
+| **To affect whoever is near:** stench, song, warmth, fear | `gives_off` on the condition |
+| **Food or drink** | `"holds": {"rum": 0.33}` in `items.json`, in liters. F uses what's in hand |
+| **To put it on or in a thing** | On the host: `game.conditions.pour(ConditionWorld.player(id), &"on", {&"goo": 0.5})` |
+| **To read a stat** | `game.conditions.stat(&"walk")` for this PC's player |
+| **A new stat** | One line in `game/things/stats.gd` **and the code that reads it**, together |
+| **A new kind of thing** | An entry in `things.json`, then on the host `game.conditions.add(&"slime/7", &"slime", where)`, with `where` returning its position, and `remove` when it's gone. Read it with `game.conditions.on_thing(&"slime/7")` on every PC |
+
+## Worked example: stinking goo
+
+```json
+"goo":    {"on": {"lasts": 240, "gives": {"slimed": 2}}, "inside": {"lasts": 60, "gives": {"drunk": 1}}}
+"stench": {"heart": {"lasts": 10, "gives": {"queasy": 2}}}
+```
+
+and on the condition `slimed`: `"gives_off": {"substance": "stench", "to": "heart", "liters": 0.15, "reach": 4}`
+
+- **Places:** `on`, `inside` (stomach or hull) and `heart` (feelings).
+- `lasts` is the seconds a thing that's full of it takes to lose it all.
+- `gives` is the levels when full. Half full is half of it, rounded up.
+- `gives_off` is liters a second for each level, to everything within `reach` meters, but not to itself.
+- **You get for free:** a swim washes the goo off, friends back away, everyone sees it, late joiners too.
 
 ## Rules
 
-1. The host decides. `ConditionWorld` already sends it, late joiners included, so don't write your own message.
-2. Shares multiply (1 is normal) and amounts add up (0 is normal).
-3. Every condition has a look everyone can see. See the `vfx` skill.
-4. It meets at least two other things. Say which in the pull request.
-5. A friend can cure it, and it never takes away control completely.
-6. Multiply with what's there. Never overwrite `motor.pace`.
+1. **Never give a condition directly.** Find what fills them. A curse is 0.2 liters of bad luck.
+2. **Real amounts first,** then exaggerate.
+3. **It meets at least two other things.** Say which in the pull request. If it meets none, it's a number, not a system.
+4. **Everyone can see it,** and its `about` line says what's going on. See the `vfx` skill.
+5. **A friend can cure it,** and it never takes away control completely.
+6. **Chains end.** Give off less than what caused it. `test_anything_at_all_settles` tries all shipped data.
+7. Shares multiply (1 is normal), amounts add up (0 is normal). Multiply with what's there, never overwrite `motor.pace`.
+8. **Need a rule that isn't there?** Write it for everything, in `Things` or `Matter`, and have it use something up.
 
-Only players have conditions so far. Test the rules in `test_conditions.gd`, and two games together in `test_condition_world.gd`.
+Contact, spills and fire come next, so don't build your own.
 
-Read more only if you need it: [substances, contact, heat and fire: where this is going](../../../docs/design/systems.md).
+Test rules in `test_conditions.gd`, and several PCs in `test_condition_world.gd`.
+
+Read more only if you need it: [the layers, what's next, how an iceberg sings, and what other games learned](../../../docs/design/systems.md).

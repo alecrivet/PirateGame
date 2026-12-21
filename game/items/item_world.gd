@@ -131,7 +131,7 @@ func use(slot: int) -> void:
 
 ## Whether what's in this slot of the backpack can be eaten or drunk.
 func can_use(slot: int) -> bool:
-	return game.net.features.on(&"conditions") and _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).use.is_empty()
+	return game.net.features.on(&"conditions") and _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).holds.is_empty()
 
 
 func pick_up(drop_id: int) -> void:
@@ -184,10 +184,10 @@ func _drop(from: int, slot: int, count: int, kind: StringName) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _use(slot: int, kind: StringName) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
-	if not game.net.features.on(&"conditions") or not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).use.is_empty():
+	if not game.net.features.on(&"conditions") or not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).holds.is_empty():
 		return
 	_packs[asker].take(slot, 1)
-	game.conditions.change(asker, ItemCatalog.kind(kind).use)
+	game.conditions.pour(ConditionWorld.player(asker), &"inside", ItemCatalog.kind(kind).holds)
 	_share(asker, [BACKPACK])
 
 

@@ -35,7 +35,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Who holds what, and what lies around | `ItemWorld`, `Storage`, `ItemStack` |
 | What a player holds, on every PC | `Hands` |
 | Guns, and anything that flies, bounces, bursts or throws players | `Gunnery`, `GunCatalog` and `guns.json`, `PlayerMotor.shove` |
-| One thing affecting another | `ConditionWorld`, `Conditions`, `Stats` |
+| One thing affecting another | `ConditionWorld`, `Things`, `Matter`, `Conditions`, `Stats` |
 | Particles and flashes | `EffectCatalog` and `effects.json` |
 | Doing something with E | `Interaction` |
 | Positions sent many times a second | `StateCodec`, `SnapshotBuffer` |
