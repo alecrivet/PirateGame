@@ -3,6 +3,36 @@
 Blocky co-op pirate game for 2-10 friends, made in Godot 4.8 with GDScript. It is not commercial and must cost nothing.
 AI agents do all the development, so everything must be buildable and checkable from the command line.
 
+## What we're building
+
+A real game that friends come back to for months, not a pile of feature demos. It has to hold up with four seas, hundreds of islands and ideas nobody has had yet. When the quick way and the way that scales disagree, build a thin version of the way that scales.
+
+**Demo smoke is banned.** That's work that looks done in a screenshot or a test, but is hardcoded, a one-off, or not part of the real game. Treat it as broken even when the tests are green: don't merge it, and don't call it done.
+
+### Before you call it done
+
+Every answer must be yes:
+
+1. **Is it in the real game?** You can launch the game normally, get to it and use it, with no test scene or special option.
+2. **Does it work everywhere?** On any seed and any island, for every player, including one who is far away or joins late.
+3. **Could there be a hundred?** The next one of its kind needs a data entry and maybe a model, not new code.
+4. **Did you play it?** Say in the pull request what you did in the running game and what happened.
+
+Work that isn't connected yet can still land, but it isn't done. Keep its issue open and say what's missing.
+
+### How we build
+
+- **Thin, but real.** The first version runs through the real systems, and we keep it. Cut scope, never foundations: one slime that spawns, syncs and fights by the real rules beats ten posed for a screenshot.
+- **Generate the world, never place it.** Everything in it comes from the seed and the rules. No fixed coordinates, no "island one". A hand-made piece, such as a temple, is fine when rules decide where it goes.
+- **Content is data, behavior is code.** Each biome, creature, item and kind of island is an entry with a permanent name. No `if` or `match` on a particular one, because that's how the hundredth becomes impossible to add.
+- **Build the system, not the request.** A request describes one example. Find the system it belongs to and extend that. If there isn't one, build the smallest one that fits the request and the next thing like it.
+- **Fail loudly.** Check all content when the game starts. A missing value, unknown name or typo stops it with a clear error. Never fill in a default or skip the entry, because that hides the mistake.
+- **Stand-ins leave when the real thing arrives,** in the same pull request. Only tests may keep one.
+- **Experiments answer one question, then get deleted.** Keep them out of `game/`, and never copy one in. Build the real version from what you learned.
+- **Make a game, not an engine.** Add a setting or system when real content needs it, not before.
+
+## Design
+
 - Whole-game design: `docs/superpowers/specs/2026-12-21-overall-game-design.md`
 - Current step: `docs/superpowers/specs/2026-12-21-step-1-sail-design.md`, with its plan in `docs/superpowers/plans/`
 - What's missing and what to do first: `docs/design/review.md`
