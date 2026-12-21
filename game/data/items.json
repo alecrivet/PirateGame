@@ -5,6 +5,6 @@
 	"stone_axe": {"name": "Stone axe", "category": "tool", "weight": 4.0, "stack": 1, "model": "item_stone_axe", "about": "Fells palms, slowly.", "start_in_hold": 1},
 	"kitchen_knife": {"name": "Kitchen knife", "category": "tool", "weight": 0.5, "stack": 1, "model": "item_kitchen_knife", "about": "Borrowed from the galley. The cook wants it back.", "start_in_hold": 1},
 	"club": {"name": "Club", "category": "weapon", "weight": 4.0, "stack": 1, "model": "item_club", "about": "The heavy end goes toward the crab.", "start_in_hold": 1},
-	"coconut": {"name": "Coconut", "category": "food", "weight": 0.5, "stack": 10, "model": "item_coconut", "about": "Lunch, if you can open it.", "start_in_pack": 2},
-	"rum": {"name": "Rum", "category": "drink", "weight": 1.0, "stack": 6, "model": "item_rum", "about": "Made from molasses. Best shared.", "start_in_hold": 6, "start_in_pack": 1}
+	"coconut": {"name": "Coconut", "category": "food", "weight": 0.5, "stack": 10, "model": "item_coconut", "about": "Lunch, if you can open it. Settles the stomach.", "use": {"drunk": -1}, "start_in_pack": 2},
+	"rum": {"name": "Rum", "category": "drink", "weight": 1.0, "stack": 6, "model": "item_rum", "about": "Made from molasses. Best shared.", "use": {"drunk": 1}, "start_in_hold": 6, "start_in_pack": 1}
 }

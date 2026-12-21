@@ -21,6 +21,8 @@ var _hotbar: HBoxContainer = HBoxContainer.new()
 var _screen: DropArea = DropArea.new()
 var _hold_side: PanelContainer
 var _load: Label = Label.new()
+## What can be done with what is in hand.
+var _hint: Label = Label.new()
 ## Every slot on screen.
 var _views: Array[SlotView] = []
 
@@ -59,7 +61,7 @@ func _ready() -> void:
 	_hold_side = _new_panel(column, "Ship's hold", Label.new(), Game.SLOOP, int(Tuning.number("inventory.hold_slots")))
 	_new_panel(column, "Backpack", _load, ItemWorld.BACKPACK, int(Tuning.number("inventory.backpack_slots")))
 	var help: Label = Label.new()
-	help.text = "Drag to move, or off the panel to drop.   Shift+click: send across.   Right-click: split.   R: sort."
+	help.text = "Drag to move, or off the panel to drop.   Shift+click: send across.   Right-click: split.   R: sort.   F: eat or drink what's in hand."
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.add_theme_font_size_override("font_size", 14)
 	help.add_theme_constant_override("outline_size", 6)
@@ -67,6 +69,12 @@ func _ready() -> void:
 	column.add_child(help)
 	# In front of the screen, so things can be dragged onto it.
 	add_child(_hotbar)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 124)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.add_theme_font_size_override("font_size", 16)
+	_hint.add_theme_constant_override("outline_size", 6)
+	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	add_child(_hint)
 	game.items.changed.connect(_refresh)
 	game.items.hold_opened.connect(open)
 	game.net.left.connect(func(_reason: String) -> void: _set_open(false))
@@ -124,6 +132,9 @@ func press(key: Key, shift: bool = false) -> bool:
 			if held != null and not is_open:
 				game.items.drop(ItemWorld.BACKPACK, chosen, held.count if shift else 1)
 			return true
+		KEY_F:
+			game.items.use(chosen)
+			return true
 		KEY_E, KEY_ESCAPE:
 			if is_open:
 				close()
@@ -139,6 +150,7 @@ func _choose(slot: int) -> void:
 	chosen = slot
 	for i: int in _hotbar.get_child_count():
 		(_hotbar.get_child(i) as SlotView).choose(i == slot)
+	_show_hint()
 
 
 func _set_open(now: bool) -> void:
@@ -154,11 +166,18 @@ func _set_open(now: bool) -> void:
 func _refresh() -> void:
 	for view: SlotView in _views:
 		view.display(_held(view.where, view.index), _icons)
+	_show_hint()
 	var pack: Storage = game.items.pack()
 	if pack != null:
 		var most: float = Tuning.number("inventory.comfortable_weight")
 		_load.text = "%s / %d%s" % [String.num(pack.weight(), 1), int(most), "   Too heavy: you're slower" if pack.weight() > most else ""]
 		_load.modulate = Color(1.0, 0.55, 0.4) if pack.weight() > most else Color.WHITE
+
+
+func _show_hint() -> void:
+	var held: ItemStack = _held(ItemWorld.BACKPACK, chosen)
+	var kind: ItemKind = ItemCatalog.kind(held.kind) if held != null else null
+	_hint.text = "F: %s %s" % [kind.verb(), kind.title] if kind != null and kind.verb() != "" and not is_open else ""
 
 
 func _held(where: int, slot: int) -> ItemStack:

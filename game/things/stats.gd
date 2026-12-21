@@ -1,0 +1,23 @@
+class_name Stats
+extends RefCounted
+## The numbers that conditions, and later gear and food, can change. Each one is used somewhere in
+## the game: add one here only together with the code that reads it.
+
+## Shares of the usual value. Several changes multiply, so their order never matters.
+const SHARES: Array[StringName] = [&"walk", &"jump"]
+## Amounts that add up from zero. Stagger is how many degrees off course someone walks and steers.
+const AMOUNTS: Array[StringName] = [&"stagger"]
+
+
+static func has(stat: StringName) -> bool:
+	return stat in SHARES or stat in AMOUNTS
+
+
+## The value when nothing changes it.
+static func usual(stat: StringName) -> float:
+	return 1.0 if stat in SHARES else 0.0
+
+
+## Adds one more change, as many times over as its level.
+static func combine(stat: StringName, so_far: float, change: float, level: int) -> float:
+	return so_far * pow(change, level) if stat in SHARES else so_far + change * level
