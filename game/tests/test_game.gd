@@ -197,3 +197,23 @@ func test_leaving_and_hosting_again() -> void:
 	port += 1
 	games[1].net.host(Transport.direct_host(port), "Again")
 	check(await until(func() -> bool: return games[1].player != null, 3.0), "can host afterwards")
+
+
+func test_steps_run_in_a_bunch_are_stamped_as_evenly_as_they_move() -> void:
+	await _start(0)
+	await wait(0.3)
+	var before: float = host.ships[1].state.time
+	for i: int in 3:
+		host._physics_process(1.0 / 60.0)
+	near(host.ships[1].state.time - before, 0.05, 0.006, "ship time for three steps")
+
+
+func test_a_ship_stamped_slightly_ahead_is_drawn_where_it_was() -> void:
+	await _start(0)
+	_sail_away()
+	var ship: Ship = host.ships[1]
+	ship.state.time = 100.0
+	ship.update_pose(100.0)
+	var there: Vector3 = ship.pose().origin
+	ship.update_pose(99.98)
+	near(Vector2(there.x, there.z).distance_to(Vector2(ship.pose().origin.x, ship.pose().origin.z)), 0.2, 0.01, "distance")

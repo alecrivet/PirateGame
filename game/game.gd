@@ -24,6 +24,7 @@ var start_aboard: bool = false
 var interaction: Interaction = Interaction.new()
 
 var _since_send: float = 0.0
+var _steps: StepClock = StepClock.new()
 
 
 func _init(land: Ground = null) -> void:
@@ -60,7 +61,8 @@ func return_to_dock() -> void:
 func _physics_process(delta: float) -> void:
 	if not net.is_active():
 		return
-	var time: float = clock.now()
+	# On the host this is simply now.
+	var time: float = _steps.advance(delta, clock.arrival_time())
 	if net.is_host():
 		_run_ships(delta, time)
 	_place_ships()
@@ -73,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	_since_send += delta
 	if _since_send >= SEND_SECONDS:
 		_since_send = fmod(_since_send, SEND_SECONDS)
-		_send(asked)
+		_send(asked, time)
 
 
 func _process(delta: float) -> void:
@@ -195,8 +197,8 @@ func _on_player_removed(id: int) -> void:
 
 # --- Messages ---
 
-func _send(asked: MoveInput) -> void:
-	var own: PlayerState = player.current_state(clock.arrival_time())
+func _send(asked: MoveInput, time: float) -> void:
+	var own: PlayerState = player.current_state(time)
 	if player.is_steering():
 		_ask(_steer.bind(player.motor.ship.state.id, asked.direction.x))
 	if not net.is_host():

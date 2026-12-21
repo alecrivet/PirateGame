@@ -2,6 +2,9 @@ class_name Recorder
 extends Node
 ## Measures how smooth a game looks on this PC: frame times, and how others move on deck.
 
+## Shorter moments than this (s) say nothing reliable about speed.
+const SHORTEST: float = 0.001
+
 var game: Game
 ## Ignore the first moments, while people are still arriving.
 var warm_up: float = 6.0
@@ -10,8 +13,10 @@ var _time: float = 0.0
 var _frames: PackedFloat32Array = []
 var _first: Dictionary[int, Vector3] = {}
 var _last: Dictionary[int, Vector3] = {}
+var _last_time: Dictionary[int, float] = {}
 var _drift: Dictionary[int, float] = {}
-## Fastest movement seen between two frames, in m/s.
+## Fastest movement seen between two frames, in m/s of game time. Frame lengths would mislead, because
+## a frame can be drawn late and Godot reports long ones as shorter.
 var _fastest: Dictionary[int, float] = {}
 var _seen: Dictionary[int, int] = {}
 var _speed_total: float = 0.0
@@ -39,11 +44,15 @@ func _on_drawn() -> void:
 		var at: Vector3 = to_deck * remote.position
 		_first.get_or_add(id, at)
 		_drift[id] = maxf(_drift.get(id, 0.0), at.distance_to(_first[id]))
-		if _last.has(id):
-			var moved: Vector3 = at - _last[id]
-			_fastest[id] = maxf(_fastest.get(id, 0.0), Vector2(moved.x, moved.z).length() / delta)
-		_last[id] = at
 		_seen[id] = _seen.get(id, 0) + 1
+		if _last.has(id):
+			var passed: float = remote.drawn_time - _last_time[id]
+			if passed < SHORTEST:
+				continue
+			var moved: Vector3 = at - _last[id]
+			_fastest[id] = maxf(_fastest.get(id, 0.0), Vector2(moved.x, moved.z).length() / passed)
+		_last[id] = at
+		_last_time[id] = remote.drawn_time
 
 
 func report() -> Dictionary:
