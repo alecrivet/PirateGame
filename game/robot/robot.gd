@@ -7,6 +7,7 @@ const SPOTS: Array[Vector3] = [
 	Vector3(1.0, 1.5, -4.0), Vector3(-1.0, 1.5, -3.0), Vector3(1.4, 1.5, 0.0),
 	Vector3(-1.4, 1.5, 1.0), Vector3(1.2, 1.5, 4.5), Vector3(-1.2, 1.5, 5.0),
 ]
+const BESIDE_WHEEL: Vector3 = Vector3(1.25, 0.0, 0.0)
 ## Pirates change direction this often on land.
 const WANDER_SECONDS: float = 1.5
 
@@ -30,16 +31,21 @@ func _on_started() -> void:
 	game.player.read_input = _think
 	match role:
 		"island_a":
-			game.player.place(Transform3D(Basis.IDENTITY, _above(game.ground.dock_transform() * Vector3(0, 0, 25))))
+			game.player.place(_on_land(25.0))
 		"island_b":
-			game.player.place(Transform3D(Basis.IDENTITY, _above(game.ground.dock_transform() * Vector3(0, 0, -360))))
+			game.player.place(_on_land(-360.0))
 		"still", "walk":
 			var spot: Vector3 = SPOTS[_random.randi_range(0, SPOTS.size() - 1)]
 			game.player.board(game.ships[Game.SLOOP], spot)
 
 
-func _above(at: Vector3) -> Vector3:
-	return at + Vector3.UP * 0.2
+## A spot this many meters inland from the dock; below zero is out to sea, toward island two.
+func _on_land(inland: float) -> Transform3D:
+	var at: Vector3 = game.ground.dock_transform() * Vector3(0.0, 0.0, inland)
+	var world: World = game.ground as World
+	if world != null:
+		at.y = world.terrain.height(floori(at.x), floori(at.z))
+	return Transform3D(Basis.IDENTITY, at + Vector3.UP * 0.2)
 
 
 func _think() -> MoveInput:
@@ -100,8 +106,12 @@ func _sail() -> MoveInput:
 		job = &"anchor"
 	elif ship.state.sail < 0.95:
 		job = &"sail"
-	var move: MoveInput = _toward(ship.layout.points[job])
-	# Like a person, use it once it's within reach. The wheel itself blocks the way to the spot behind it.
+	var goal: Vector3 = ship.layout.points[job]
+	if job == &"wheel":
+		# From the front the wheel is in the way and the hold is closer, so walk up beside it.
+		goal += BESIDE_WHEEL
+	var move: MoveInput = _toward(goal)
+	# Like a person, use it once it's within reach.
 	if game.interaction.kind == job and _time > _next_change:
 		_next_change = _time + 2.0 # Wait to see the result before pressing again.
 		game.use()

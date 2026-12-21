@@ -70,7 +70,10 @@ def main():
     args = parser.parse_args()
     address, port = args.to.rsplit(":", 1)
     try:
-        asyncio.run(serve(args.listen, (address, int(port)), args.delay_ms, args.loss))
+        # Not asyncio.run: on Windows its sockets stop receiving for good after one message to a host that
+        # isn't listening yet.
+        asyncio.SelectorEventLoop().run_until_complete(
+            serve(args.listen, (address, int(port)), args.delay_ms, args.loss))
     except KeyboardInterrupt:
         pass
 
