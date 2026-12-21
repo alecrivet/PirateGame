@@ -251,7 +251,8 @@ func _terraced(climbed: float, offset: Vector2, spot: Vector2, kind: IslandKind)
 ## lie at the dock and leave, and players can walk ashore.
 func _build_harbor() -> void:
 	var trips: Array[Island] = map.near(map.home.center, HORIZON).filter(func(island: Island) -> bool:
-		return island != map.home and island.away(map.home.center) - map.home.radius >= Tuning.number("world.first_trip"))
+		return (island != map.home and _is_in_plain_sight(island)
+				and island.away(map.home.center) - map.home.radius >= Tuning.number("world.first_trip")))
 	for turn: int in range(0, 181, 5):
 		for island: Island in trips.slice(0, 5):
 			for side: int in ([1, -1] if turn > 0 else [1]):
@@ -261,6 +262,15 @@ func _build_harbor() -> void:
 				if _is_good_harbor():
 					return
 	push_error("Seed %d has no good place for the dock" % _seed)
+
+
+## Whether no other island lies on the way there from home.
+func _is_in_plain_sight(island: Island) -> bool:
+	for other: Island in map.near(map.home.center, HORIZON):
+		var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(other.center, map.home.center, island.center)
+		if other != map.home and other != island and other.away(nearest) < FAIRWAY:
+			return false
+	return true
 
 
 ## Walks in from the sea to the first dry column.
