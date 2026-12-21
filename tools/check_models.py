@@ -12,7 +12,7 @@ import pathlib
 import struct
 import sys
 
-from world_sketch import write_png
+from png import write_png
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS = ROOT / "game" / "assets" / "models"

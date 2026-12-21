@@ -39,6 +39,11 @@ func surface(x: int, z: int) -> int:
 	return _changes[column].y if _changes.has(column) else generator.surface(x, z)
 
 
+## A column's height and surface if players changed it, or else what is passed in.
+func changed(column: Vector2i, otherwise: Vector2i) -> Vector2i:
+	return _changes.get(column, otherwise)
+
+
 ## Returns false, changing nothing, if this is too far from the original height or not a real surface.
 func set_column(x: int, z: int, new_height: int, new_surface: int) -> bool:
 	if not _is_allowed(x, z, new_height, new_surface):

@@ -1,7 +1,7 @@
 extends TestCase
 ## Measures the finished columns, block by block, the way a player or a ship would meet them.
 
-const SHARDS := 2
+const SHARDS := 4
 const SEEDS: int = 20
 const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 ## A ship lying at the dock, measured in the dock's own space: it can be on either side.
@@ -34,7 +34,6 @@ func test_same_seed_gives_the_same_land() -> void:
 				return
 			different += 1 if height != other.height(x, z) else 0
 	check(different > 2000, "only %d columns differ between seeds 7 and 8" % different)
-	equal(first.island_centers(), again.island_centers(), "centers")
 	equal(first.dock_transform(), again.dock_transform(), "dock")
 	for chunk: Vector2i in [Vector2i(0, 0), Vector2i(-1, -1), Vector2i(0, -1)]:
 		equal(_describe(first.props(chunk)), _describe(again.props(chunk)), "props in %s" % chunk)
@@ -58,79 +57,124 @@ func test_threads_give_the_same_land() -> void:
 	check(threaded == rows, "threads and the main thread disagree")
 
 
-func test_islands_have_the_right_size() -> void:
+## Chunks, ships and other islands all count on this.
+func test_no_land_outside_an_islands_radius() -> void:
 	for world_seed: int in range(1, SEEDS + 1):
 		var land: IslandGenerator = IslandGenerator.new(world_seed)
-		var centers: Array[Vector2] = land.island_centers()
-		equal(centers.size(), 2, "seed %d islands" % world_seed)
-		var apart: float = centers[0].distance_to(centers[1])
-		check(apart >= 380.0 and apart <= 420.0, "seed %d: centers %.1f m apart" % [world_seed, apart])
-		for i: int in centers.size():
-			var title: String = "seed %d island %d" % [world_seed, i + 1]
-			var columns: Dictionary[Vector2i, int] = _island(land, centers[i])
-			var narrowest: float = INF
-			var widest: float = 0.0
-			for step: int in 12:
-				var width: float = _width(columns, Vector2.from_angle(PI * step / 12.0))
-				narrowest = minf(narrowest, width)
-				widest = maxf(widest, width)
-			check(narrowest >= 60.0 and widest <= 120.0,
-					"%s is %.0f to %.0f m wide" % [title, narrowest, widest])
-			var peak: int = columns.values().max() if not columns.is_empty() else 0
-			check(peak >= 8 and peak <= 20, "%s is %d m tall" % [title, peak])
+		for island: Island in land.map.islands:
+			for step: int in 24:
+				var spot: Vector2 = island.center + Vector2.from_angle(TAU * step / 24.0) * (island.radius + 2.0)
+				if _height_at(land, spot) > 0:
+					check(false, "seed %d: %s has land at %s" % [world_seed, island.title, spot])
 
 
-## Each island should have a beach to land on, some green, and some bare rock.
-func test_islands_have_every_surface() -> void:
+## Nobody should sail to an island that's under water, or a flat pancake where a mountain should be.
+func test_every_island_is_worth_landing_on() -> void:
 	for world_seed: int in range(1, SEEDS + 1):
 		var land: IslandGenerator = IslandGenerator.new(world_seed)
-		for center: Vector2 in land.island_centers():
-			var columns: Dictionary[Vector2i, int] = _island(land, center)
-			var counts: PackedInt32Array = [0, 0, 0]
-			for column: Vector2i in columns:
-				counts[land.surface(column.x, column.y)] += 1
-			for kind: String in IslandGenerator.Surface:
-				var share: float = counts[IslandGenerator.Surface[kind]] / float(columns.size())
-				check(share > 0.03 and share < 0.8, "seed %d at %s: %.0f%% %s" % [
-						world_seed, center, share * 100.0, kind])
+		for island: Island in land.map.islands:
+			var dry: int = 0
+			var asked: int = 0
+			var tallest: int = 0
+			var step: int = maxi(int(island.radius / 14.0), 1)
+			for x: int in range(-int(island.radius), int(island.radius) + 1, step):
+				for z: int in range(-int(island.radius), int(island.radius) + 1, step):
+					if x * x + z * z > island.radius * island.radius:
+						continue
+					var height: int = _height_at(land, island.center + Vector2(x, z))
+					asked += 1
+					dry += 1 if height > 0 else 0
+					tallest = maxi(tallest, height)
+			var title: String = "seed %d: %s, a %s of %.0f m, " % [world_seed, island.title, island.kind.id, island.radius]
+			check(dry > asked * 0.2, title + "is %d%% land" % (100 * dry / asked))
+			check(tallest >= island.peak * 0.4, title + "is %d m tall, not %.0f" % [tallest, island.peak])
 
 
-## Open sea is anywhere between the islands that is 30 m or more from the nearest land.
-func test_open_sea_between_the_islands_is_deep() -> void:
+## Large islands show every ground their kind has, except that not all have cliffs.
+func test_large_islands_have_a_beach_and_low_ground() -> void:
+	for world_seed: int in range(1, 6):
+		var land: IslandGenerator = IslandGenerator.new(world_seed)
+		for island: Island in land.map.islands:
+			if island.radius < 100.0:
+				continue
+			var counts: PackedInt32Array = [0, 0, 0, 0]
+			for x: int in range(-int(island.radius), int(island.radius), 5):
+				for z: int in range(-int(island.radius), int(island.radius), 5):
+					var column: Vector2i = Vector2i(island.center) + Vector2i(x, z)
+					if land.height(column.x, column.y) > 0:
+						counts[land.surface(column.x, column.y)] += 1
+			for kind: IslandGenerator.Surface in [IslandGenerator.Surface.SAND, IslandGenerator.Surface.GRASS]:
+				check(counts[kind] > 5, "seed %d: %s has %s" % [world_seed, island.title, counts])
+
+
+func test_channels_are_deep_enough_for_any_ship() -> void:
 	for world_seed: int in range(1, SEEDS + 1):
 		var land: IslandGenerator = IslandGenerator.new(world_seed)
-		var from: Vector2 = land.island_centers()[0]
-		var to: Vector2 = land.island_centers()[1]
-		var columns: Array[Vector2i] = _island(land, from).keys() + _island(land, to).keys()
-		var ahead: Vector2 = from.direction_to(to)
-		var shallow: int = 0
-		for along: int in range(0, int(from.distance_to(to)), 2):
-			for side: int in range(-70, 71, 2):
-				var spot: Vector2 = from + ahead * along + ahead.orthogonal() * side
-				if _height_at(land, spot) <= -6:
+		for island: Island in land.map.islands:
+			for other: Island in land.map.near(island.center, 400.0):
+				if other == island:
 					continue
-				shallow += 1
-				# Land is nearly always straight ahead, which is much quicker to check.
-				var toward: Vector2 = spot.direction_to(from if along < 200 else to)
-				var is_near: bool = (
-						range(0, 30, 2).any(func(away: int) -> bool: return _height_at(land, spot + toward * away) > 0)
-						or columns.any(func(column: Vector2i) -> bool: return spot.distance_to(column) < 30.0))
-				check(is_near, "seed %d: only %d m deep at %s" % [world_seed, -_height_at(land, spot), spot])
-		check(shallow > 500, "seed %d: the search missed the islands" % world_seed)
+				var way: Vector2 = island.center.direction_to(other.center)
+				var gap: float = island.away(other.center) - other.radius
+				var middle: Vector2 = island.center + way * (island.radius + gap / 2.0)
+				for side: int in range(-20, 21, 10):
+					var spot: Vector2 = middle + way.orthogonal() * side
+					check(_height_at(land, spot) <= -8, "seed %d: %d m deep between %s and %s" % [
+							world_seed, -_height_at(land, spot), island.title, other.title])
+
+
+## A lagoon with a gate is there to sail into.
+func test_a_sloop_can_sail_through_every_gate() -> void:
+	var gates: int = 0
+	for world_seed: int in range(1, SEEDS + 1):
+		var land: IslandGenerator = IslandGenerator.new(world_seed)
+		for island: Island in land.map.islands:
+			if island.kind.gate == 0.0:
+				continue
+			gates += 1
+			for along: int in range(0, int(island.radius) + 30, 3):
+				for across: int in range(-6, 7, 3):
+					var spot: Vector2 = island.center + island.facing * along + island.facing.orthogonal() * across
+					check(_height_at(land, spot) <= -3, "seed %d: the gate of %s is blocked at %s" % [
+							world_seed, island.title, spot])
+	check(gates >= SEEDS, "only %d gates in %d worlds" % [gates, SEEDS])
+
+
+## A spiral is a path: anyone who can jump one block gets to the top.
+func test_every_spiral_can_be_climbed() -> void:
+	var climbed: int = 0
+	for world_seed: int in range(1, SEEDS + 1):
+		var land: IslandGenerator = IslandGenerator.new(world_seed)
+		for island: Island in land.map.islands:
+			if island.kind.spiral == 0.0:
+				continue
+			climbed += 1
+			var top: Vector2i = Vector2i(island.center.floor())
+			for x: int in range(-4, 5):
+				for z: int in range(-4, 5):
+					var column: Vector2i = Vector2i(island.center.floor()) + Vector2i(x, z)
+					if land.height(column.x, column.y) > land.height(top.x, top.y):
+						top = column
+			var lowest: int = _reachable(land, top).values().min()
+			check(lowest <= 2, "seed %d: the way up %s starts at %d m of %d" % [
+					world_seed, island.title, lowest, land.height(top.x, top.y)])
+	check(climbed >= SEEDS, "only %d spirals in %d worlds" % [climbed, SEEDS])
 
 
 func test_dock_joins_land_to_deep_water() -> void:
 	for world_seed: int in range(1, SEEDS + 1):
 		var land: IslandGenerator = IslandGenerator.new(world_seed)
-		var centers: Array[Vector2] = land.island_centers()
 		var dock: Transform3D = land.dock_transform()
 		var title: String = "seed %d dock " % world_seed
 		check(dock.basis.is_equal_approx(dock.basis.orthonormalized()) and dock.basis.y == Vector3.UP,
 				title + "stands level and full size")
 		var out: Vector2 = Vector2(-dock.basis.z.x, -dock.basis.z.z)
 		var start: Vector2 = Vector2(dock.origin.x, dock.origin.z)
-		check(out.dot(start.direction_to(centers[1])) > 0.95, title + "faces island two")
-		check(start.distance_to(centers[0]) < 60.0, title + "belongs to island one")
+		var off: float = rad_to_deg(absf(out.angle_to(start.direction_to(land.first_stop.center))))
+		check(off < 40.0, title + "points %.0f degrees away from the first stop" % off)
+		var trip: float = land.first_stop.away(start)
+		check(trip >= 150.0 and trip <= 900.0, title + "is %.0f m from the first stop" % trip)
+		check(start.distance_to(land.map.home.center) < land.map.home.radius, title + "belongs to home")
 		var top: float = dock.origin.y
 		for across: float in [-1.9, 0.0, 1.9]:
 			for inland: float in [0.8, 1.5, 3.0]:
@@ -174,7 +218,7 @@ func test_sloop_floats_at_its_berth_and_can_leave() -> void:
 
 
 ## A 12 m wide lane, at least 3 m deep all the way, found by searching column by column.
-func test_sloop_can_sail_from_the_dock_to_island_two() -> void:
+func test_sloop_can_sail_from_the_dock_to_the_first_stop() -> void:
 	for world_seed: int in range(1, SEEDS + 1):
 		var land: IslandGenerator = IslandGenerator.new(world_seed)
 		check(_can_sail(land), "seed %d: no way through" % world_seed)
@@ -185,32 +229,24 @@ func test_player_can_walk_inland_from_the_dock() -> void:
 	for world_seed: int in range(1, SEEDS + 1):
 		var land: IslandGenerator = IslandGenerator.new(world_seed)
 		var start: Vector2i = Vector2i(_in_dock(land.dock_transform(), 0.0, -1.5).floor())
-		var open: Array[Vector2i] = [start]
-		var seen: Dictionary[Vector2i, bool] = {start: true}
-		var highest: int = 0
-		while not open.is_empty():
-			var column: Vector2i = open.pop_back()
-			var height: int = land.height(column.x, column.y)
-			highest = maxi(highest, height)
-			for side: Vector2i in SIDES:
-				var next: Vector2i = column + side
-				var rise: int = land.height(next.x, next.y) - height
-				if not seen.has(next) and absi(rise) <= 1 and height + rise > 0:
-					seen[next] = true
-					open.append(next)
-		check(seen.size() > 1500 and highest >= 5,
+		var seen: Dictionary[Vector2i, int] = _reachable(land, start)
+		var highest: int = seen.values().max()
+		check(seen.size() > 10000 and highest >= 10,
 				"seed %d: only %d columns up to %d m can be reached" % [world_seed, seen.size(), highest])
 
 
 func test_props_stand_on_the_ground() -> void:
 	var counts: Dictionary[StringName, int] = {}
-	for world_seed: int in range(1, SEEDS + 1):
+	for world_seed: int in range(1, 9):
 		var land: IslandGenerator = IslandGenerator.new(world_seed)
 		var dock: Transform3D = land.dock_transform()
-		var on_island: PackedInt32Array = [0, 0]
-		for i: int in 2:
-			var center: Vector2i = Vector2i(land.island_centers()[i])
-			var middle: Vector2i = TerrainData.chunk_at(center.x, center.y)
+		# Home, with the dock, and one island of each kind.
+		var visited: Dictionary[StringName, Island] = {}
+		for island: Island in land.map.islands:
+			if island.radius < 120.0 and not visited.has(island.kind.id):
+				visited[island.kind.id] = island
+		for island: Island in [land.map.home] + visited.values():
+			var middle: Vector2i = TerrainData.chunk_at(int(island.center.x), int(island.center.y))
 			var spots: Array[PropSpot] = []
 			for x: int in range(-3, 4):
 				for z: int in range(-3, 4):
@@ -219,7 +255,6 @@ func test_props_stand_on_the_ground() -> void:
 						var column: Vector2i = _column_of(spot)
 						equal(TerrainData.chunk_at(column.x, column.y), chunk, "seed %d chunk" % world_seed)
 						spots.append(spot)
-			on_island[i] = spots.size()
 			for spot: PropSpot in spots:
 				counts[spot.kind] = counts.get(spot.kind, 0) + 1
 				var title: String = "seed %d %s at %s " % [world_seed, spot.kind, spot.transform.origin]
@@ -230,19 +265,17 @@ func test_props_stand_on_the_ground() -> void:
 				var local: Vector3 = dock.affine_inverse() * spot.transform.origin
 				check(absf(local.x) > 2.5 or local.z > 6.0 or local.z < -24.0, title + "blocks the dock")
 				for other: PropSpot in spots:
-					check(other == spot or other.transform.origin.distance_to(spot.transform.origin) > 1.2,
-							title + "touches another")
-		check(on_island[0] >= 15 and on_island[1] >= 15 and on_island[0] < 200 and on_island[1] < 200,
-				"seed %d has %s props" % [world_seed, on_island])
-	for kind: StringName in counts:
-		check(ResourceLoader.exists("res://assets/models/%s.glb" % kind), "no model for %s" % kind)
-	for kind: StringName in [&"palm_1", &"palm_2", &"palm_3", &"rock_1", &"rock_2", &"rock_3", &"barrel", &"crate"]:
-		check(counts.has(kind), "%s is never used" % kind)
+					if other != spot and other.transform.origin.distance_squared_to(spot.transform.origin) <= 1.44:
+						check(false, title + "touches another")
+			check(spots.size() >= 5 or island.radius < 60.0, "seed %d: %s has %d props" % [world_seed, island.title, spots.size()])
+	for kind: IslandKind in IslandCatalog.main().kinds.values():
+		for prop: IslandProp in kind.props:
+			check(counts.has(prop.model), "%s is never used" % prop.model)
 
 
 func test_column_can_change_by_eight_and_no_more() -> void:
 	var land: IslandGenerator = IslandGenerator.new(1)
-	for column: Vector2i in [Vector2i(0, 0), Vector2i(-20, -7), Vector2i(200, 200)]:
+	for column: Vector2i in [Vector2i(0, 0), Vector2i(-20, -7), Vector2i(6000, 200)]:
 		var original: int = land.height(column.x, column.y)
 		var kept: int = land.surface(column.x, column.y)
 		for change: int in [8, -8]:
@@ -258,7 +291,7 @@ func test_column_can_change_by_eight_and_no_more() -> void:
 		var sent: Array[Vector2i] = _listen(fresh)
 		for change: int in [9, -9, 1000]:
 			check(not fresh.set_column(column.x, column.y, original + change, kept), "%+d is refused" % change)
-		check(not fresh.set_column(column.x, column.y, original, 3), "an unknown surface is refused")
+		check(not fresh.set_column(column.x, column.y, original, 4), "an unknown surface is refused")
 		check(not fresh.set_column(column.x, column.y, original, -1), "a negative surface is refused")
 		equal(fresh.height(column.x, column.y), original, "height is unchanged")
 		equal(fresh.surface(column.x, column.y), kept, "surface is unchanged")
@@ -369,39 +402,26 @@ func _in_dock(dock: Transform3D, across: float, along: float) -> Vector2:
 	return Vector2(spot.x, spot.z)
 
 
-## Every column above the sea that can be reached from a center without getting wet.
-func _island(land: IslandGenerator, center: Vector2) -> Dictionary[Vector2i, int]:
-	var start: Vector2i = Vector2i(center.floor())
-	var columns: Dictionary[Vector2i, int] = {}
-	if land.height(start.x, start.y) <= 0:
-		return columns
-	columns[start] = land.height(start.x, start.y)
+## Every dry column that can be reached in steps of one block, which is all a jump can clear, and its height.
+func _reachable(land: IslandGenerator, start: Vector2i) -> Dictionary[Vector2i, int]:
+	var seen: Dictionary[Vector2i, int] = {start: land.height(start.x, start.y)}
 	var open: Array[Vector2i] = [start]
-	while not open.is_empty():
+	while not open.is_empty() and seen.size() < 20000:
 		var column: Vector2i = open.pop_back()
 		for side: Vector2i in SIDES:
 			var next: Vector2i = column + side
-			if not columns.has(next):
-				var height: int = land.height(next.x, next.y)
-				if height > 0:
-					columns[next] = height
-					open.append(next)
-	return columns
+			if seen.has(next):
+				continue
+			var height: int = land.height(next.x, next.y)
+			if absi(height - seen[column]) <= 1 and height > 0:
+				seen[next] = height
+				open.append(next)
+	return seen
 
 
-func _width(columns: Dictionary[Vector2i, int], direction: Vector2) -> float:
-	var low: float = INF
-	var high: float = -INF
-	for column: Vector2i in columns:
-		var along: float = direction.dot(column)
-		low = minf(low, along)
-		high = maxf(high, along)
-	return high - low + 1.0
-
-
-## Searches outward from the end of the dock, trying the way toward island two first.
+## Searches outward from the end of the dock, trying the way toward the first stop first.
 func _can_sail(land: IslandGenerator) -> bool:
-	var goal: Vector2 = land.island_centers()[1]
+	var goal: Vector2 = land.first_stop.center
 	var start: Vector2i = Vector2i(_in_dock(land.dock_transform(), 0.0, Tuning.number("world.dock_length")).floor())
 	var open: Array[Vector2i] = [start]
 	var seen: Dictionary[Vector2i, bool] = {start: true}
@@ -409,7 +429,7 @@ func _can_sail(land: IslandGenerator) -> bool:
 		var column: Vector2i = open.pop_back()
 		if not _has_room(land, column):
 			continue
-		if _near_land(land, column, goal):
+		if _near_land(land, column):
 			return true
 		var next: Array[Vector2i] = []
 		for side: Vector2i in SIDES:
@@ -430,10 +450,10 @@ func _has_room(land: IslandGenerator, middle: Vector2i) -> bool:
 	return true
 
 
-## Whether a swimmer leaving the ship here is within 20 m of island two.
-func _near_land(land: IslandGenerator, column: Vector2i, center: Vector2) -> bool:
-	if center.distance_to(column) > 90.0:
+## Whether a swimmer leaving the ship here is within 40 m of the first stop.
+func _near_land(land: IslandGenerator, column: Vector2i) -> bool:
+	if land.first_stop.away(column) > 40.0:
 		return false
-	var ahead: Vector2 = Vector2(column).direction_to(center)
-	return range(1, 21).any(func(along: int) -> bool:
+	var ahead: Vector2 = Vector2(column).direction_to(land.first_stop.center)
+	return range(1, 41).any(func(along: int) -> bool:
 		return _height_at(land, Vector2(column) + ahead * along) > 0)

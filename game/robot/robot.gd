@@ -33,13 +33,25 @@ func _on_started() -> void:
 		"island_a":
 			game.player.place(_on_land(25.0))
 		"island_b":
-			game.player.place(_on_land(-360.0))
+			game.player.place(_far_ashore())
 		"still", "walk":
 			var spot: Vector3 = SPOTS[_random.randi_range(0, SPOTS.size() - 1)]
 			game.player.board(game.ships[Game.SLOOP], spot)
 
 
-## A spot this many meters inland from the dock; below zero is out to sea, toward island two.
+## The highest ground across the middle of the island the dock faces.
+func _far_ashore() -> Transform3D:
+	var land: IslandGenerator = (game.ground as World).terrain.generator
+	var best: Vector3 = Vector3(0.0, -INF, 0.0)
+	for along: int in range(-int(land.first_stop.radius), int(land.first_stop.radius)):
+		var column: Vector2i = Vector2i(land.first_stop.center) + Vector2i(along, 0)
+		var height: int = land.height(column.x, column.y)
+		if height > best.y:
+			best = Vector3(column.x + 0.5, height, column.y + 0.5)
+	return Transform3D(Basis.IDENTITY, best + Vector3.UP * 0.2)
+
+
+## A spot this many meters inland from the dock.
 func _on_land(inland: float) -> Transform3D:
 	var at: Vector3 = game.ground.dock_transform() * Vector3(0.0, 0.0, inland)
 	var world: World = game.ground as World
