@@ -9,7 +9,8 @@ extends Node
 ##   --report=PATH            write what happened as JSON when closing
 ##   --linger=SECONDS         after reporting, wait this long before leaving
 
-var _game: Game = Game.new()
+var _world: World = World.new()
+var _game: Game = Game.new(_world)
 var _menu: TrialMenu
 var _left_reason: String = ""
 var _recorder: Recorder = null
@@ -49,6 +50,9 @@ func _ready() -> void:
 		AudioServer.set_bus_mute(0, true)
 	if Options.has("shot"):
 		add_child(ScreenshotTaker.new())
+		if Options.has("at"):
+			_world.watched = [Options.vector("at", Vector3.ZERO), Options.vector("look", Vector3.ZERO)]
+			_world.set_anchors([])
 	if Options.has("quit-after"):
 		get_tree().create_timer(Options.number("quit-after")).timeout.connect(_quit)
 	var player_name: String = Options.text("name", "Pirate")
