@@ -26,6 +26,8 @@ var mode: Mode = Mode.LAND
 ## The ship being stood on or climbed, or null.
 var ship: Ship = null
 var ships: Dictionary[int, Ship] = {}
+## Slows walking and running, from 0 to 1. A heavy load does this.
+var pace: float = 1.0
 ## func(world: Vector3) -> float
 var water_height: Callable = func(_at: Vector3) -> float: return 0.0
 
@@ -114,7 +116,7 @@ func step(input: MoveInput, yaw: float, delta: float) -> void:
 		Mode.SWIM:
 			_swim_step(wish, input.jump, delta)
 		_:
-			_walk_step(wish * (_run if input.run else _walk), input.jump, delta)
+			_walk_step(wish * (_run if input.run else _walk) * pace, input.jump, delta)
 	move_and_slide()
 	if mode == Mode.SWIM:
 		_keep_out_of_hulls()

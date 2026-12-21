@@ -6,7 +6,7 @@ import json
 import pathlib
 
 from glb import write_glb
-from models import barrel, crate, dock, palm, pirate, rock, sloop
+from models import barrel, crate, dock, items, palm, pirate, rock, sloop
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS = ROOT / "game" / "assets" / "models"
@@ -17,7 +17,7 @@ def models():
     """File name to finished model."""
     found = {"pirate": pirate.build(), "sloop": sloop.build(), "dock": dock.build(),
              "barrel": barrel.build(), "crate": crate.build()}
-    for kind in (palm, rock):
+    for kind in (palm, rock, items):
         found.update(kind.build_all())
     return found
 

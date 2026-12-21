@@ -1,0 +1,104 @@
+"""Small things to pick up. Each lies on the ground, about as big as it looks in the hand."""
+from voxel import Part, VoxelModel
+
+WOOD = [(158, 138, 112), (142, 122, 98), (172, 152, 126)]
+HANDLE = [(136, 92, 54), (122, 80, 46)]
+STONE = [(128, 130, 136), (112, 114, 120), (144, 146, 150)]
+HIDE = [(150, 104, 66), (138, 94, 58)]
+HIDE_EDGE = (198, 166, 124)
+ROPE = (196, 172, 120)
+HUSK = [(98, 66, 40), (84, 56, 34)]
+EYE = (40, 26, 18)
+GLASS = [(46, 84, 52), (56, 98, 62)]
+LABEL = (222, 204, 160)
+CORK = (188, 142, 92)
+
+
+def _blob(m, low, high, colors):
+    """A rounded lump: a box without its corners and edges."""
+    for x in range(low[0], high[0]):
+        for y in range(low[1], high[1]):
+            for z in range(low[2], high[2]):
+                ends = sum(v in (a, b - 1) for v, a, b in zip((x, y, z), low, high))
+                if ends < 2:
+                    m.box(x, y, z, 1, 1, 1, colors[(x * 5 + y * 3 + z * 7) % len(colors)])
+
+
+def _driftwood():
+    m = VoxelModel(1 / 16)
+    for x in range(-7, 7):
+        bend = 1 if x > 2 else 0
+        m.box(x, 0, bend - 1, 1, 2, 2, WOOD[x * 5 % 3])
+    m.box(-3, 2, -1, 1, 2, 1, WOOD[1])
+    m.box(-4, 3, -1, 1, 1, 1, WOOD[0])
+    m.box(1, 0, -3, 1, 1, 2, WOOD[1])
+    return m
+
+
+def _stone():
+    m = VoxelModel(1 / 16)
+    _blob(m, (-3, 0, -3), (3, 4, 2), STONE)
+    m.box(-2, 0, -2, 4, 1, 3, STONE[1])
+    return m
+
+
+def _hide():
+    m = VoxelModel(1 / 16)
+    for x in range(-5, 5):
+        for z in range(-4, 4):
+            m.box(x, 0, z, 1, 1, 1, HIDE_EDGE if x in (-5, 4) or z in (-4, 3) else HIDE[(x * 3 + z) % 5 == 0])
+    for x in (-6, 5):  # legs
+        for z in (-4, 2):
+            m.box(x, 0, z, 1, 1, 2, HIDE_EDGE)
+    m.box(-1, 0, -6, 2, 1, 2, HIDE[1])
+    return m
+
+
+def _stone_axe():
+    m = VoxelModel(1 / 16)
+    for x in range(-7, 6):
+        m.box(x, 0, 0, 1, 1, 1, HANDLE[x % 2])
+    m.box(2, 0, -4, 3, 1, 4, STONE[0])
+    m.box(1, 0, -5, 5, 1, 2, STONE[2])
+    m.box(2, 0, 1, 3, 1, 1, STONE[1])
+    m.box(3, 1, 0, 1, 1, 1, ROPE)
+    m.box(2, 1, -1, 3, 1, 1, ROPE)
+    return m
+
+
+def _club():
+    m = VoxelModel(1 / 16)
+    for x in range(-7, 7):
+        half = 1 if x < 0 else 2
+        color = ROPE if x in (-6, -5) else HANDLE[x // 2 % 2]
+        m.box(x, 0, -half, 1, half * 2, half * 2, color)
+    for x, z in ((2, -3), (5, 2), (4, -3)):  # studs
+        m.box(x, 1, z, 1, 1, 1, STONE[2])
+    m.box(3, 4, 0, 1, 1, 1, STONE[2])
+    return m
+
+
+def _coconut():
+    m = VoxelModel(1 / 16)
+    _blob(m, (-3, 0, -3), (3, 5, 3), HUSK)
+    for x, y in ((-1, 3), (1, 3), (0, 1)):
+        m.box(x, y, -3, 1, 1, 1, EYE)
+    return m
+
+
+def _rum():
+    m = VoxelModel(1 / 16)
+    for y in range(6):
+        for x in range(-2, 2):
+            for z in range(-2, 2):
+                if y < 5 or (x in (-1, 0) and z in (-1, 0)):
+                    m.box(x, y, z, 1, 1, 1, LABEL if y in (2, 3) else GLASS[(x + y) % 2])
+    m.box(-1, 6, -1, 2, 1, 2, GLASS[1])
+    m.box(-1, 7, -1, 2, 1, 2, CORK)
+    return m
+
+
+def build_all():
+    makers = {"driftwood": _driftwood, "stone": _stone, "hide": _hide, "stone_axe": _stone_axe,
+              "club": _club, "coconut": _coconut, "rum": _rum}
+    return {f"item_{name}": Part("Item", make()) for name, make in makers.items()}

@@ -1,0 +1,91 @@
+class_name ItemCatalog
+extends RefCounted
+## Every kind of item in the game, read from data/items.json and checked for mistakes.
+
+const PATH: String = "res://data/items.json"
+const CATEGORIES: Array[String] = ["material", "tool", "weapon", "food", "drink"]
+const TEXTS: Array[String] = ["name", "category", "model", "about"]
+const COUNTS: Array[String] = ["stack", "start_in_hold", "start_in_pack"]
+const REQUIRED: Array[String] = ["name", "category", "weight", "stack", "model", "about"]
+
+static var _kinds: Dictionary[StringName, ItemKind] = {}
+
+
+## In the order of the file, which is also the order for sorting.
+static func kinds() -> Dictionary[StringName, ItemKind]:
+	if _kinds.is_empty():
+		_load()
+	return _kinds
+
+
+## Null if there is no such item.
+static func kind(id: StringName) -> ItemKind:
+	return kinds().get(id)
+
+
+## Returns the first mistake, or "".
+static func check_text(text: String) -> String:
+	var json: JSON = JSON.new()
+	if json.parse(text) != OK:
+		return "items.json is not valid JSON (line %d: %s)" % [json.get_error_line() + 1, json.get_error_message()]
+	if not json.data is Dictionary:
+		return "items.json must hold a list of named items"
+	var items: Dictionary = json.data
+	for id: String in items:
+		var issue: String = _problem(items[id])
+		if issue != "":
+			return "items.json: \"%s\"%s" % [id, issue]
+	return ""
+
+
+## Continues a sentence that starts with the item's name.
+static func _problem(item: Variant) -> String:
+	if not item is Dictionary:
+		return " must be a list of settings"
+	var settings: Dictionary = item
+	for key: String in REQUIRED:
+		if not settings.has(key):
+			return " has no \"%s\"" % key
+	for key: String in settings:
+		var value: Variant = settings[key]
+		if key in TEXTS:
+			if not value is String:
+				return ": \"%s\" must be text" % key
+		elif key in COUNTS:
+			if not value is float or value < 1.0 or value != floorf(value):
+				return ": \"%s\" must be a whole number, at least 1" % key
+		elif key == "weight":
+			if not value is float:
+				return ": \"weight\" must be a number"
+			if value < 0.0:
+				return ": \"weight\" can't be negative"
+		else:
+			return " has an unknown setting called \"%s\"" % key
+	if not settings["category"] in CATEGORIES:
+		return ": there is no category called \"%s\"" % settings["category"]
+	if not ResourceLoader.exists("res://assets/models/%s.glb" % settings["model"]):
+		return ": there is no model called \"%s\"" % settings["model"]
+	return ""
+
+
+static func _load() -> void:
+	var text: String = FileAccess.get_file_as_string(PATH)
+	var issue: String = check_text(text)
+	if issue != "":
+		printerr("Items: ", issue)
+		(Engine.get_main_loop() as SceneTree).quit(1)
+		return
+	var items: Dictionary = JSON.parse_string(text)
+	for id: String in items:
+		var settings: Dictionary = items[id]
+		var found: ItemKind = ItemKind.new()
+		found.id = StringName(id)
+		found.title = settings["name"]
+		found.category = StringName(settings["category"])
+		found.weight = settings["weight"]
+		found.stack = int(settings["stack"])
+		found.model = StringName(settings["model"])
+		found.about = settings["about"]
+		found.start_in_hold = int(settings.get("start_in_hold", 0))
+		found.start_in_pack = int(settings.get("start_in_pack", 0))
+		_kinds[found.id] = found

@@ -1,0 +1,377 @@
+class_name ItemWorld
+extends Node3D
+## Who holds what, and what is lying around. Everyone may ask for a change, but only the host makes
+## one, then tells everyone who can see it. So however requests cross, nothing is copied or lost.
+
+## Something this PC can see has changed.
+signal changed()
+signal hold_opened(ship_id: int)
+
+## Stands for your own backpack. Any other place is the ID of the ship whose hold it is.
+const BACKPACK: int = 0
+## Where a sloop's hold opens, relative to the ship.
+const HATCH: Vector3 = Vector3(0.0, 1.5, 1.1)
+## The host is a little behind on where people are.
+const LEEWAY: float = 1.5
+## Dropped things land this far from the feet, each in another direction, so they don't overlap.
+const SCATTER: float = 0.45
+## Things don't land on a rail or crate beside the player, or off the edge of a dock.
+const STEP: float = 0.6
+const DEEPEST: float = 60.0
+## Water this shallow doesn't carry things.
+const SHALLOW: float = 0.3
+
+var game: Game
+var drops: Dictionary[int, DroppedItem] = {}
+
+## The host has everyone's; others have only their own.
+var _packs: Dictionary[int, Storage] = {}
+var _holds: Dictionary[int, Storage] = {}
+var _last_drop: int = 0
+var _names: Dictionary[int, String] = {}
+## Backpacks of people who left, by name, in case they come back.
+var _kept: Dictionary[String, Array] = {}
+var _pack_size: int = int(Tuning.number("inventory.backpack_slots"))
+var _hold_size: int = int(Tuning.number("inventory.hold_slots"))
+var _reach: float = Tuning.number("inventory.pick_up_reach")
+var _hatch_reach: float = Tuning.number("inventory.hatch_reach")
+
+
+func _init(owner_game: Game) -> void:
+	name = "Items"
+	game = owner_game
+	game.net.joined.connect(_on_joined)
+	game.net.left.connect(_on_left)
+	game.net.player_added.connect(_on_player_added)
+	game.net.player_removed.connect(_on_player_removed)
+	game.drawn.connect(_draw_drops)
+
+
+# --- What this PC can see ---
+
+func pack() -> Storage:
+	return place(BACKPACK)
+
+
+func hold(ship_id: int) -> Storage:
+	return _holds.get(ship_id)
+
+
+## Your backpack or a hold, or null.
+func place(where: int) -> Storage:
+	return _packs.get(game.net.my_id()) if where == BACKPACK else hold(where)
+
+
+## How fast this player can go with what they carry, from 0 to 1.
+func pace() -> float:
+	var weight: float = pack().weight() if pack() != null else 0.0
+	var limit: float = Tuning.number("inventory.comfortable_weight")
+	return 1.0 if weight <= limit else maxf(limit / weight, Tuning.number("inventory.slowest_pace"))
+
+
+## Whether this player stands at a ship's hatch.
+func at_hatch(ship_id: int) -> bool:
+	return game.player != null and _is_at_hatch(_state_of(game.net.my_id()), ship_id, _hatch_reach)
+
+
+## The use key does whatever is closest: the thing it would do anyway, or something here.
+func choose(otherwise: Interaction) -> Interaction:
+	var motor: PlayerMotor = game.player.motor
+	if game.player.is_steering() or motor.mode == PlayerMotor.Mode.LADDER:
+		return otherwise
+	var best: Interaction = otherwise
+	var closest: float = _distance_to(otherwise)
+	if motor.mode == PlayerMotor.Mode.ABOARD and hold(motor.ship.state.id) != null:
+		var away: float = motor.deck_position().distance_to(HATCH)
+		if away <= _hatch_reach and away < closest:
+			best = Interaction.new(&"hold", motor.ship, "Open the hold")
+			closest = away
+	for drop: DroppedItem in drops.values():
+		var away: float = _distance_between(motor.world_position(), drop)
+		if away <= _reach and away < closest:
+			closest = away
+			if pack() != null and pack().has_room(drop.stack):
+				best = Interaction.new(&"item", null, "Pick up " + drop.stack.words())
+				best.target = drop.id
+			else:
+				best = Interaction.new(&"", null, "No room for " + drop.stack.words())
+	return best
+
+
+# --- Asking. The kind is what the player saw there, so a late request can't move something else ---
+
+func move(from: int, slot: int, to: int, to_slot: int, count: int) -> void:
+	if _seen(from, slot) != &"":
+		_move.rpc_id(1, from, slot, to, to_slot, count, _seen(from, slot))
+
+
+func send(from: int, slot: int, to: int) -> void:
+	if _seen(from, slot) != &"":
+		_send.rpc_id(1, from, slot, to, _seen(from, slot))
+
+
+func sort(where: int) -> void:
+	_sort.rpc_id(1, where)
+
+
+func drop(from: int, slot: int, count: int) -> void:
+	if _seen(from, slot) != &"":
+		_drop.rpc_id(1, from, slot, count, _seen(from, slot))
+
+
+func pick_up(drop_id: int) -> void:
+	_pick_up.rpc_id(1, drop_id)
+
+
+func _seen(where: int, slot: int) -> StringName:
+	var stack: ItemStack = place(where).at(slot) if place(where) != null else null
+	return stack.kind if stack != null else &""
+
+
+# --- Deciding, on the host ---
+
+@rpc("any_peer", "call_local", "reliable")
+func _move(from: int, slot: int, to: int, to_slot: int, count: int, kind: StringName) -> void:
+	var asker: int = multiplayer.get_remote_sender_id()
+	if _may_take(asker, from, slot, kind) and _reachable(asker, to) != null:
+		if Storage.move(_reachable(asker, from), slot, _reachable(asker, to), to_slot, count):
+			_share(asker, [from, to])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _send(from: int, slot: int, to: int, kind: StringName) -> void:
+	var asker: int = multiplayer.get_remote_sender_id()
+	if _may_take(asker, from, slot, kind) and _reachable(asker, to) != null:
+		if Storage.send(_reachable(asker, from), slot, _reachable(asker, to)):
+			_share(asker, [from, to])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _sort(where: int) -> void:
+	var asker: int = multiplayer.get_remote_sender_id()
+	if _reachable(asker, where) != null:
+		_reachable(asker, where).sort()
+		_share(asker, [where])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _drop(from: int, slot: int, count: int, kind: StringName) -> void:
+	var asker: int = multiplayer.get_remote_sender_id()
+	var state: PlayerState = _state_of(asker)
+	if state == null or not _may_take(asker, from, slot, kind):
+		return
+	var stack: ItemStack = _reachable(asker, from).take(slot, count)
+	if stack != null:
+		_share(asker, [from])
+		_put_down(stack, state)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _pick_up(drop_id: int) -> void:
+	var asker: int = multiplayer.get_remote_sender_id()
+	var state: PlayerState = _state_of(asker)
+	var found: DroppedItem = drops.get(drop_id)
+	if not game.net.is_host() or state == null or found == null or not _packs.has(asker):
+		return
+	if _distance_between(_world_place(state), found) > _reach + LEEWAY:
+		return
+	var left: int = _packs[asker].add(found.stack)
+	if left == found.stack.count:
+		return
+	_share(asker, [BACKPACK])
+	if left == 0:
+		_remove_drop.rpc(drop_id)
+	else:
+		_add_drop.rpc(drop_id, found.stack.part(left).to_data(), found.spot, _ship_id(found), found.afloat)
+
+
+func _may_take(asker: int, from: int, slot: int, kind: StringName) -> bool:
+	var storage: Storage = _reachable(asker, from)
+	return storage != null and storage.at(slot) != null and storage.at(slot).kind == kind
+
+
+## Null if the asker can't get at it. Always null on PCs that aren't the host.
+func _reachable(asker: int, where: int) -> Storage:
+	if not game.net.is_host():
+		return null
+	if where == BACKPACK:
+		return _packs.get(asker)
+	return hold(where) if _is_at_hatch(_state_of(asker), where, _hatch_reach + LEEWAY) else null
+
+
+## Finds a spot by the player's feet: on the deck, on the ground, or on the water.
+func _put_down(stack: ItemStack, state: PlayerState) -> void:
+	_last_drop += 1
+	var aside: Vector3 = Vector3(SCATTER, 0, 0).rotated(Vector3.UP, _last_drop * 2.4)
+	var ship: Ship = game.ships.get(state.ship_id)
+	if ship != null:
+		for spot: Vector3 in [state.position + aside, state.position]:
+			var deck_y: float = _surface(ship.deck.to_copy(spot)) - ship.deck.position.y
+			if absf(deck_y - state.position.y) <= STEP or (spot == state.position and is_finite(deck_y)):
+				_add_drop.rpc(_last_drop, stack.to_data(), Vector3(spot.x, deck_y, spot.z), state.ship_id, false)
+				return
+	var feet: Vector3 = _world_place(state)
+	var spot: Vector3 = feet + aside
+	var y: float = _surface(spot)
+	if not absf(y - feet.y) <= STEP:
+		spot = feet
+		y = _surface(feet)
+	var floats: bool = not y > -SHALLOW
+	_add_drop.rpc(_last_drop, stack.to_data(), Vector3(spot.x, 0.0 if floats else y, spot.z), -1, floats)
+
+
+## The top of whatever is solid below, or -INF.
+func _surface(from: Vector3) -> float:
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			from + Vector3.UP * STEP, from + Vector3.DOWN * DEEPEST)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
+	return (hit["position"] as Vector3).y if hit.has("position") else -INF
+
+
+# --- Telling everyone ---
+
+## Sends the new contents of these places to whoever can see them.
+func _share(player: int, places: Array[int]) -> void:
+	for where: int in places:
+		if where != BACKPACK:
+			_receive_place.rpc(where, hold(where).to_data())
+		elif player != 1:
+			_receive_place.rpc_id(player, BACKPACK, _packs[player].to_data())
+	changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_place(where: int, data: Array) -> void:
+	var storage: Storage = place(where)
+	if storage == null:
+		storage = Storage.new(_pack_size if where == BACKPACK else _hold_size)
+		if where == BACKPACK:
+			_packs[game.net.my_id()] = storage
+		else:
+			_holds[where] = storage
+	storage.load_data(data)
+	changed.emit()
+
+
+## Also replaces one that is already there.
+@rpc("authority", "call_local", "reliable")
+func _add_drop(drop_id: int, data: Array, spot: Vector3, ship_id: int, afloat: bool) -> void:
+	_forget_drop(drop_id)
+	var stack: ItemStack = ItemStack.from_data(data)
+	if stack == null:
+		return
+	# Whoever is still joining may not have heard of the ship yet.
+	var ship: Ship = null
+	if ship_id >= 0:
+		ship = game.ships[ship_id] if game.ships.has(ship_id) else game._add_ship(ship_id)
+	drops[drop_id] = DroppedItem.new(drop_id, stack, spot, ship, afloat)
+	add_child(drops[drop_id])
+	drops[drop_id].draw(game.clock.render_time())
+	changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _remove_drop(drop_id: int) -> void:
+	_forget_drop(drop_id)
+	changed.emit()
+
+
+func _forget_drop(drop_id: int) -> void:
+	if drops.has(drop_id):
+		drops[drop_id].queue_free()
+		drops.erase(drop_id)
+
+
+# --- Arriving and leaving ---
+
+func _on_joined() -> void:
+	if game.net.is_host():
+		_holds[Game.SLOOP] = _starting(_hold_size, func(kind: ItemKind) -> int: return kind.start_in_hold)
+		changed.emit()
+
+
+func _on_player_added(id: int) -> void:
+	if not game.net.is_host():
+		return
+	_names[id] = game.net.players[id].name
+	var kept: Array = _kept.get(_names[id], [])
+	_packs[id] = kept.pop_back() if not kept.is_empty() else _starting(
+			_pack_size, func(kind: ItemKind) -> int: return kind.start_in_pack)
+	if id == 1:
+		return
+	_receive_place.rpc_id(id, BACKPACK, _packs[id].to_data())
+	for ship_id: int in _holds:
+		_receive_place.rpc_id(id, ship_id, _holds[ship_id].to_data())
+	for drop: DroppedItem in drops.values():
+		_add_drop.rpc_id(id, drop.id, drop.stack.to_data(), drop.spot, _ship_id(drop), drop.afloat)
+
+
+func _on_player_removed(id: int) -> void:
+	if game.net.is_host() and _packs.has(id):
+		_kept.get_or_add(_names[id], []).append(_packs[id])
+		_packs.erase(id)
+
+
+func _on_left(_reason: String) -> void:
+	for drop_id: int in drops.keys():
+		_forget_drop(drop_id)
+	_packs.clear()
+	_holds.clear()
+	_names.clear()
+	_kept.clear()
+	changed.emit()
+
+
+func _starting(size: int, how_many: Callable) -> Storage:
+	var storage: Storage = Storage.new(size)
+	for kind: ItemKind in ItemCatalog.kinds().values():
+		if how_many.call(kind) > 0:
+			storage.add(ItemStack.new(kind.id, how_many.call(kind)))
+	return storage
+
+
+# --- Helpers ---
+
+func _draw_drops() -> void:
+	var time: float = game.clock.render_time()
+	for drop: DroppedItem in drops.values():
+		drop.draw(time)
+
+
+## Null if they haven't arrived yet.
+func _state_of(id: int) -> PlayerState:
+	if id == game.net.my_id():
+		return game.player.current_state(0.0) if game.player != null else null
+	return game.remotes[id].latest if game.remotes.has(id) else null
+
+
+func _world_place(state: PlayerState) -> Vector3:
+	var ship: Ship = game.ships.get(state.ship_id)
+	return ship.pose() * state.position if ship != null else state.position
+
+
+func _is_at_hatch(state: PlayerState, ship_id: int, reach: float) -> bool:
+	return state != null and state.ship_id == ship_id and state.position.distance_to(HATCH) <= reach
+
+
+## Swimmers' feet hang far below what floats beside them, so height counts for less.
+func _distance_between(feet: Vector3, drop: DroppedItem) -> float:
+	var away: Vector3 = drop.position - feet
+	away.y = maxf(absf(away.y) - 1.0, 0.0)
+	return away.length()
+
+
+func _distance_to(interaction: Interaction) -> float:
+	var motor: PlayerMotor = game.player.motor
+	match interaction.kind:
+		&"wheel", &"sail", &"anchor":
+			return motor.deck_position().distance_to(interaction.ship.layout.points[interaction.kind])
+		&"bell":
+			return motor.world_position().distance_to(game.ground.bell_position())
+		&"ladder":
+			return 1.0
+	return INF
+
+
+func _ship_id(drop: DroppedItem) -> int:
+	return drop.ship.state.id if drop.ship != null else -1
