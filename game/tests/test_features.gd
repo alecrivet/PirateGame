@@ -2,7 +2,7 @@ extends NetTestCase
 ## Switching features on and off, alone and between PCs.
 
 const REAL_TIME := true
-const GOOD := {"about": "Rods.", "on": false, "issue": 41, "remove_when": "It's fun."}
+const GOOD := {"name": "Fishing", "on": false}
 
 
 func _init() -> void:
@@ -16,9 +16,8 @@ func test_shipped_features_are_valid() -> void:
 func test_mistakes_name_the_feature() -> void:
 	var wrong: Dictionary[String, Array] = {
 		": \"on\" must be true or false": ["on", "yes"],
-		": \"remove_when\" must say something": ["remove_when", ""],
-		": \"issue\" must be the number of its issue": ["issue", 0],
-		" has an unknown setting called \"onn\"": ["onn", true],
+		" must have a name": ["name", ""],
+		" may only have a name and on": ["onn", true],
 	}
 	equal(Features.check_text(JSON.stringify({"fishing": GOOD})), "", "a good one")
 	for message: String in wrong:

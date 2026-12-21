@@ -10,7 +10,7 @@ extends Node
 ##   --report=PATH            write what happened as JSON when closing
 ##   --linger=SECONDS         after reporting, wait this long before leaving
 ##   --menu=NAME              open a screen. Before a game: home, host, join, settings or waiting.
-##                            In one, with --host: backpack, hold, pause or pause_settings
+##                            In one, with --host: backpack, hold, pause, pause_settings or pause_rules
 
 var _world: World = World.new()
 var _game: Game = Game.new(_world)
@@ -32,7 +32,9 @@ func _ready() -> void:
 	add_child(_sea_sound)
 	var ocean: Ocean = Ocean.new()
 	ocean.clock = _game.clock
+	ocean.sea = _world.sea
 	add_child(ocean)
+	ocean.prepare(_world.dock_spawn().origin)
 	var sky: DayNight = DayNight.new()
 	sky.clock = _game.clock
 	sky.fixed_hour = Options.number("hour", -1.0)
@@ -108,6 +110,8 @@ func _open_screen(title: String, inventory: InventoryScreen) -> void:
 			_game.started.connect(_pause.open)
 		"pause_settings":
 			_game.started.connect(_pause.open_settings)
+		"pause_rules":
+			_game.started.connect(_pause.open_rules)
 		_:
 			if not _menu.has_page(title):
 				printerr("There is no screen called \"%s\"" % title)

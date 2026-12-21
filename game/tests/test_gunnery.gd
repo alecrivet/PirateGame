@@ -10,7 +10,7 @@ var friend: Game
 
 
 func _init() -> void:
-	port = 30800 + 50 * int(Options.number("shard"))
+	port = 31000 + 50 * int(Options.number("shard"))
 
 
 func after_each() -> void:
@@ -139,9 +139,12 @@ func test_nobody_fires_what_they_do_not_hold() -> void:
 		friend.guns._fire.rpc_id(1, &"blunderbuss", aim)
 	await wait(0.2)
 	equal(shots[0], 0, "not without a direction")
+	# The wheel is freed again unless its holder stands there.
+	friend.player.board(friend.ships[SHIP], friend.ships[SHIP].layout.points[&"wheel"])
+	await wait(0.4)
 	host.ships[SHIP].state.wheel_holder = friend.net.my_id()
 	friend.guns._fire.rpc_id(1, &"blunderbuss", Vector3.FORWARD)
-	await wait(0.05)
+	await wait(0.2)
 	equal(shots[0], 0, "not at the wheel")
 
 

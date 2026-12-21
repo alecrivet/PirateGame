@@ -1,42 +1,30 @@
 ---
 name: feature-flags
-description: Switch features on and off without reverting. Use when landing something big, risky or half done, when splitting a feature over several pull requests, when a feature on main causes trouble, when trying out or removing a flag, or when a pull request is too large to land in one go.
+description: Switches and dials the host changes while everyone plays. Use when landing something big, risky or half done, when trying a game mechanic with and without it, when a number such as speed, strength or penalty should be tuned during play, or when a feature on main causes trouble.
 ---
 
-# Feature flags
+# Switches and dials
 
-A flag lets work **land early while switched off**, and lets anyone **switch off what's broken** without a revert. Flags are entries in `game/data/features.json`. Everyone in a game uses the host's.
+The host opens the pause menu, **Rules for everyone**, and changes the game while everyone's in it. That's how we find out what's fun: play with it, without it, and with it turned up far too high.
 
-## Do you need one?
+| | Switch | Dial |
+|-|-|-|
+| For | A mechanic: on or off | A number: speed, strength, penalty |
+| Add one | `"fishing": {"name": "Fishing", "on": true}` in `game/data/features.json` | `"ship.max_speed": {"name": "Ship speed", "least": 1, "most": 40, "step": 1}` in `game/data/dials.json` |
+| Use it | `game.net.features.on(&"fishing")` | `Tuning.number("ship.max_speed")` |
 
-| | |
-|-|-|
-| Big or half-done feature | **Yes, off.** Land it in small pieces, switch it on when it's fun |
-| Finished, but it touches how everyone moves, sails or connects | **Yes, on.** It's the emergency switch |
-| New item, model, color or number | No. Leave the entry out until it's ready |
-| Bug fix, tidying up, tools, tests | No |
-| Choosing between two designs | No. Pick one; changing your mind is free |
-| Something players choose, such as volume | No, that's a setting |
+It shows up in the menu by itself, reaches everyone, and reaches late joiners.
 
-## Add one
+## Rules
 
-1. An entry in `features.json`: `about`, `on`, `issue`, and `remove_when`, which says what has to be true for the flag to go.
-2. Ask where the feature **starts**, in as few places as you can, ideally one:
-   `if not game.net.features.on(&"fishing"): return`
-3. **The host must check too**, not only the screen or key.
-4. Test it on and off: `game.net.features.override(&"fishing", true)`.
+1. **Ask every time. Never keep the answer,** in a variable or at the start. A test catches kept dials.
+2. **One switch for each mechanic** you'd want to feel by itself, not one for a whole pull request.
+3. **Off means gone:** no key, prompt, look or cost. The host checks too, not only the screen.
+4. **Dials go too far on purpose.** Leave room for silly.
+5. Half done? Land it with `"on": false`. It isn't done until it's on.
+6. Two designs? Give each a switch, play both, delete the loser.
+7. Changes last until the game ends. To keep one, change the file.
 
-**Off means gone:** no key, prompt, message or cost. Don't keep the answer in a variable, because joining a game can change it.
+Broken on `main`? Set `"on": false`, push, say so in the chat, then fix it. From the command line: `-- --host --features=fishing,-conditions`.
 
-## Use it
-
-- Try one: `-- --host --features=fishing`. A minus switches off: `--features=fishing,-conditions`. Only the host's count.
-- Broken on `main`? Set `"on": false`, push, say so in the chat, then fix it. If the game is still broken, revert.
-
-## Finish it
-
-- **A flag that's off isn't done.** Its issue stays open.
-- **To finish:** switch it on in its own small pull request, after playing it. When `remove_when` comes true, delete the entry and every check, and keep the code.
-- One flag never depends on another. Never reuse an old name.
-- The tests refuse flags that nothing uses, and more than 15 in all.
-- Once worlds are saved, a flag must not change what's in a save. Switching it off can't lose anyone's things.
+New items, models and bug fixes need neither.

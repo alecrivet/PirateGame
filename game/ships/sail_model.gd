@@ -8,14 +8,22 @@ const PIVOT_LIMIT: float = PI / 2.0
 const FURLED: float = 0.01
 
 var _outline: PackedVector2Array
-var _max_speed: float = Tuning.number("ship.max_speed")
-var _speed_up: float = Tuning.number("ship.seconds_to_speed_up")
-var _slow_down: float = Tuning.number("ship.seconds_to_slow_down")
-var _anchor: float = Tuning.number("ship.anchor_deceleration")
-var _turn: float = deg_to_rad(Tuning.number("ship.turn_degrees_per_second"))
-var _rudder: float = Tuning.number("ship.rudder_per_second")
-var _backing: float = Tuning.number("ship.backing_speed")
-var _clear: float = Tuning.number("ship.clear_distance")
+var _max_speed: float:
+	get: return Tuning.number("ship.max_speed")
+var _speed_up: float:
+	get: return Tuning.number("ship.seconds_to_speed_up")
+var _slow_down: float:
+	get: return Tuning.number("ship.seconds_to_slow_down")
+var _anchor: float:
+	get: return Tuning.number("ship.anchor_deceleration")
+var _turn: float:
+	get: return deg_to_rad(Tuning.number("ship.turn_degrees_per_second"))
+var _rudder: float:
+	get: return Tuning.number("ship.rudder_per_second")
+var _backing: float:
+	get: return Tuning.number("ship.backing_speed")
+var _clear: float:
+	get: return Tuning.number("ship.clear_distance")
 
 
 func _init(layout: ShipLayout) -> void:
@@ -23,7 +31,8 @@ func _init(layout: ShipLayout) -> void:
 
 
 ## is_blocked is func(point: Vector2) -> bool, true where the ship can't float.
-func step(state: ShipState, delta: float, is_blocked: Callable) -> void:
+## pace is how fast the water lets it go, as a share of its usual speed.
+func step(state: ShipState, delta: float, is_blocked: Callable, pace: float = 1.0) -> void:
 	state.rudder = move_toward(state.rudder, state.steer, _rudder * delta)
 	if state.aground:
 		_back_off(state, delta, is_blocked)
@@ -31,7 +40,7 @@ func step(state: ShipState, delta: float, is_blocked: Callable) -> void:
 	if state.anchored:
 		state.speed = move_toward(state.speed, 0.0, _anchor * delta)
 	else:
-		var target: float = state.sail * _max_speed
+		var target: float = state.sail * _max_speed * pace
 		var seconds: float = _speed_up if target > state.speed else _slow_down
 		state.speed = lerpf(state.speed, target, 1.0 - exp(-delta / seconds))
 	var heading: float = state.heading + turn_rate(state) * delta

@@ -20,6 +20,8 @@ var items: ItemWorld
 var hands: Hands
 var guns: Gunnery
 var conditions: ConditionWorld
+## What the host changes during play.
+var rules: LiveRules
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -55,6 +57,8 @@ func _init(land: Ground = null) -> void:
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
 	add_child(PlayerEffects.new(self))
+	rules = LiveRules.new(self)
+	add_child(rules)
 
 
 func use() -> void:
@@ -106,6 +110,8 @@ func _physics_process(delta: float) -> void:
 	player.motor.spring = conditions.stat(&"jump")
 	player.stagger = conditions.stat(&"stagger")
 	player.aiming = guns.own_gun() != null
+	var place: Vector3 = player.motor.world_position()
+	player.motor.swim_pace = ground.sea.swim_pace(Vector2(place.x, place.z))
 	var asked: MoveInput = player.step(delta)
 	interaction = items.choose(Interaction.find(player, ships, ground))
 	_since_send += delta
@@ -139,7 +145,7 @@ func _run_ships(delta: float, time: float) -> void:
 	for id: int in ships:
 		var ship: Ship = ships[id]
 		controls[id].tick(delta, _aboard(id))
-		ship.simulate(delta, time, ground.is_blocked.bind(ship.layout.draft))
+		ship.simulate(delta, time, ground.is_blocked.bind(ship.layout.draft), ground.sea.ship_pace(ship.state.position))
 
 
 func _place_ships() -> void:

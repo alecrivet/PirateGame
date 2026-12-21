@@ -69,6 +69,7 @@ Every model has one class, in [`art/sizes.json`](../../art/sizes.json). `python 
 | `item_two_hand`: musket, harpoon, blunderbuss | 0.95-1.8 m | up to 0.45 m | 1/16 m | 1,000 |
 | `prop`: barrel, crate, chest | 0.4-1.5 m | 0.4-1.2 m | 1/16 or 1/8 m | 1,200 |
 | `rock` | 1-3 m | 0.9-2.5 m | 1/8 m | 1,500 |
+| `iceberg` | 8-45 m | 0.9-30 m | 1 m | 2,500 |
 | `tree` | 2-7 m | 4-12 m | 1/8 m | 4,000 |
 | `person` | 0.5-1 m | 1.7-2 m | 1/16 m | 1,500 |
 | `creature_small`: crab, slime | 0.4-1.4 m | 0.3-1 m | 1/16 m | 1,000 |

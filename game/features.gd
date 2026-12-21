@@ -4,9 +4,9 @@ extends RefCounted
 ## Ask when it matters, and don't keep the answer: joining a game can change it.
 
 const PATH: String = "res://data/features.json"
-const KEYS: Array[String] = ["about", "on", "issue", "remove_when"]
 
 var _on: Dictionary[StringName, bool] = {}
+var _titles: Dictionary[StringName, String] = {}
 
 
 ## Choices switch some on, or off with a minus, such as "fishing,-conditions".
@@ -19,6 +19,7 @@ func _init(choices: String = Options.text("features")) -> void:
 	var all: Dictionary = JSON.parse_string(text)
 	for id: String in all:
 		_on[StringName(id)] = all[id]["on"]
+		_titles[StringName(id)] = all[id]["name"]
 	for choice: String in choices.split(",", false):
 		override(StringName(choice.trim_prefix("-")), not choice.begins_with("-"))
 
@@ -27,6 +28,20 @@ func on(id: StringName) -> bool:
 	if not _on.has(id):
 		_stop("there is no feature called \"%s\"" % id)
 		return false
+	return _on[id]
+
+
+## All of them, in the order of the file.
+func ids() -> Array[StringName]:
+	return _on.keys()
+
+
+func title(id: StringName) -> String:
+	return _titles[id]
+
+
+## The same as on(), for screens that go through ids(). Tests count on() as real use of a feature.
+func on_now(id: StringName) -> bool:
 	return _on[id]
 
 
@@ -77,19 +92,12 @@ static func _problem(feature: Variant) -> String:
 	if not feature is Dictionary:
 		return " must be a list of settings"
 	var settings: Dictionary = feature
-	for key: String in KEYS:
-		if not settings.has(key):
-			return " has no \"%s\"" % key
-	for key: String in settings:
-		if not key in KEYS:
-			return " has an unknown setting called \"%s\"" % key
-	if not settings["on"] is bool:
+	if not settings.get("name") is String or settings["name"] == "":
+		return " must have a name"
+	if not settings.get("on") is bool:
 		return ": \"on\" must be true or false"
-	for key: String in ["about", "remove_when"]:
-		if not settings[key] is String or settings[key] == "":
-			return ": \"%s\" must say something" % key
-	if not settings["issue"] is float or settings["issue"] < 1.0 or settings["issue"] != floorf(settings["issue"]):
-		return ": \"issue\" must be the number of its issue"
+	if settings.size() != 2:
+		return " may only have a name and on"
 	return ""
 
 
