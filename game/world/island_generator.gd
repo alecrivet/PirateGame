@@ -1,16 +1,21 @@
 class_name IslandGenerator
 extends RefCounted
-## Two islands in an endless sea, worked out column by column from a seed.
+## The land of a whole world, worked out column by column from a seed. IslandMap says where the islands are;
+## this says what each one looks like, using only the numbers of its kind.
 ## Nothing changes after it is made, so any thread may ask it anything at any time.
 ## Column (x, z) covers x to x + 1 and z to z + 1, and its height is where its top is.
 
-enum Surface {SAND, GRASS, ROCK}
+## Raise this whenever the same seed gives different land, because saves keep only what players changed.
+const VERSION: int = 2
 
-## Meters down per meter out from the beach.
-const SEABED_SLOPE: float = 0.35
-## How much bays and headlands move the coast: broad ones as a share of the radius, small ones in meters.
-const LOBES: float = 0.3
-const NOTCHES: float = 7.0
+## What a column is made of. Each kind of island gives these its own colors.
+## GRASS is low ground, ROCK is anything steep and TOP is high ground.
+enum Surface {SAND, GRASS, ROCK, TOP}
+
+## How high the beach reaches, in meters.
+const BEACH_TOP: float = 1.5
+## Hills start this many meters in from the coast, so none of them dips under water.
+const INLAND: float = 14.0
 
 ## Props stand at most one to a square this wide, so they never touch. Divides a chunk evenly.
 const PROP_CELL: int = 4
@@ -32,52 +37,35 @@ const HARBOR_DROP: float = 3.0
 ## Beyond the level part, it blends into the natural ground over this distance.
 const HARBOR_FADE: float = 8.0
 const BEACH_HEIGHT: float = 1.0
+## Clear water a ship needs to each side of its way out.
+const FAIRWAY: int = 24
+## How far to look for islands the dock could face.
+const HORIZON: float = 1500.0
 
-
-class Island:
-	var center: Vector2
-	var radius: float
-	var peak: float
-	## The hill is off to one side, so the island has a gentle and a steep coast.
-	var hilltop: Vector2
-	## No column further than this from the center is anything but flat seabed.
-	var reach: float
-
+## Every island there is.
+var map: IslandMap
+## The island straight out from the dock: a good first trip.
+var first_stop: Island
 
 var _seed: int
-var _islands: Array[Island] = []
+var _seabed: Array[Color] = []
 var _coast: FastNoiseLite
 var _ground: FastNoiseLite
 var _sea_depth: float = Tuning.number("world.sea_depth")
-var _palm_share: float = Tuning.number("world.palm_share")
-var _rock_share: float = Tuning.number("world.rock_share")
+var _harbor_reach: float = HARBOR_OUT + HARBOR_FADE * 2.0 + HARBOR_SIDE
 ## Where the dock meets the shore, and which way it points out to sea.
 var _shore: Vector2
 var _seaward: Vector2
 var _dock_height: float = Tuning.number("world.dock_height")
 
 
-func _init(world_seed: int) -> void:
+func _init(world_seed: int, catalog: IslandCatalog = IslandCatalog.main()) -> void:
 	_seed = world_seed
-	_coast = _noise(1, 1.0, 2)
-	_ground = _noise(2, 0.035, 3)
-	var chance: RandomNumberGenerator = RandomNumberGenerator.new()
-	chance.seed = hash([world_seed, "islands"])
-	var spread: float = Tuning.number("world.island_distance_spread")
-	var apart: float = Tuning.number("world.island_distance") + chance.randf_range(-spread, spread)
-	_seaward = Vector2.from_angle(chance.randf() * TAU)
-	for center: Vector2 in [Vector2.ZERO, _seaward * apart]:
-		var island: Island = Island.new()
-		island.center = center
-		island.radius = chance.randf_range(
-				Tuning.number("world.island_radius_min"), Tuning.number("world.island_radius_max"))
-		island.peak = chance.randf_range(
-				Tuning.number("world.island_peak_min"), Tuning.number("world.island_peak_max"))
-		island.hilltop = center + Vector2.from_angle(chance.randf() * TAU) * island.radius * chance.randf_range(0.05, 0.3)
-		island.reach = (island.radius * (1.0 + LOBES) + NOTCHES
-				+ maxf(_sea_depth / SEABED_SLOPE, HARBOR_OUT + HARBOR_FADE + HARBOR_SIDE))
-		_islands.append(island)
-	_shore = _find_shore()
+	_seabed = catalog.seabed
+	_coast = _noise(1, 2)
+	_ground = _noise(2, 3)
+	map = IslandMap.new(world_seed, catalog)
+	_build_harbor()
 
 
 ## Whole blocks above the sea; negative is under water.
@@ -89,28 +77,30 @@ func height(x: int, z: int) -> int:
 func surface(x: int, z: int) -> int:
 	var spot: Vector2 = Vector2(x + 0.5, z + 0.5)
 	var here: float = _elevation(spot)
-	if here < 1.5:
+	if here < BEACH_TOP:
 		return Surface.SAND
-	var patches: float = _ground.get_noise_2d(spot.y * 2.0, spot.x * 2.0)
-	if here < 2.4 + patches * 2.0:
-		return Surface.SAND
-	if here > _island_near(spot).peak * 0.66 + patches * 5.0:
-		return Surface.ROCK
 	var block: int = roundi(here)
 	for side: Vector2i in TerrainData.SIDES:
 		if block - height(x + side.x, z + side.y) >= 2:
 			return Surface.ROCK
-	return Surface.GRASS
+	var patches: float = _ground.get_noise_2dv(spot / 14.0)
+	var island: Island = map.at(spot)
+	if here < BEACH_TOP + 0.9 + patches * 2.0:
+		return Surface.SAND
+	return Surface.TOP if here > island.peak * (island.kind.high + patches * 0.15) else Surface.GRASS
 
 
-## In world x and z. The first island, with the dock, comes first.
-func island_centers() -> Array[Vector2]:
-	return [_islands[0].center, _islands[1].center]
+## The colors of a surface at a column: its top block, and what's under that.
+func colors(x: int, z: int, of_surface: int) -> Array[Color]:
+	var island: Island = map.at(Vector2(x + 0.5, z + 0.5))
+	if island == null:
+		return _seabed
+	return [island.kind.tops[of_surface], island.kind.below[of_surface]]
 
 
 ## Where to put the dock model, unchanged. The origin is in the middle of the shore end, on top of the
-## planks. From there the dock runs world.dock_length out to sea along its own -Z, straight toward
-## island two, and is world.dock_width wide. A sloop fits along either side, from 3 m out.
+## planks. From there the dock runs world.dock_length out to sea along its own -Z, roughly toward
+## first_stop, and is world.dock_width wide. A sloop fits along either side, from 3 m out.
 func dock_transform() -> Transform3D:
 	var turn: float = atan2(-_seaward.x, -_seaward.y)
 	return Transform3D(Basis(Vector3.UP, turn), Vector3(_shore.x, _dock_height, _shore.y))
@@ -120,9 +110,7 @@ func dock_transform() -> Transform3D:
 func props(chunk: Vector2i) -> Array[PropSpot]:
 	var spots: Array[PropSpot] = []
 	var corner: Vector2i = chunk * TerrainData.CHUNK
-	var middle: Vector2 = Vector2(corner) + Vector2.ONE * TerrainData.CHUNK / 2.0
-	var island: Island = _island_near(middle)
-	if middle.distance_to(island.center) > island.reach + TerrainData.CHUNK:
+	if map.near(Vector2(corner) + Vector2.ONE * TerrainData.CHUNK / 2.0, TerrainData.CHUNK).is_empty():
 		return spots
 	var chance: RandomNumberGenerator = RandomNumberGenerator.new()
 	chance.seed = hash([_seed, "props", chunk.x, chunk.y])
@@ -131,11 +119,10 @@ func props(chunk: Vector2i) -> Array[PropSpot]:
 			# Leaving the last column and a half free keeps neighbors apart.
 			var column: Vector2i = Vector2i(x + chance.randi_range(0, 1), z + chance.randi_range(0, 1))
 			var roll: float = chance.randf()
-			var variant: int = chance.randi_range(1, 3)
 			var turn: float = chance.randf() * TAU
-			var kind: StringName = _prop_kind(column, roll, variant)
-			if kind != &"":
-				spots.append(_stand(kind, Vector2(column) + Vector2(0.5, 0.5), turn))
+			var model: StringName = _prop_at(column, roll)
+			if model != &"":
+				spots.append(_stand(model, Vector2(column) + Vector2(0.5, 0.5), turn))
 	var dock: Transform3D = dock_transform()
 	for place: Vector2 in CARGO:
 		var spot: Vector3 = dock * Vector3(place.x, 0.0, place.y)
@@ -145,26 +132,30 @@ func props(chunk: Vector2i) -> Array[PropSpot]:
 
 
 ## What stands on a column, or "" for nothing. The roll, from 0 to 1, decides.
-func _prop_kind(column: Vector2i, roll: float, variant: int) -> StringName:
-	if roll > _palm_share + _rock_share:
+func _prop_at(column: Vector2i, roll: float) -> StringName:
+	var island: Island = map.at(Vector2(column) + Vector2(0.5, 0.5))
+	if island == null:
 		return &""
 	var ground: int = height(column.x, column.y)
 	if ground < 1 or _is_by_dock(Vector2(column)):
 		return &""
 	var material: int = surface(column.x, column.y)
-	if roll < _palm_share:
-		# Beaches get fewer palms than the grass behind them.
-		if material == Surface.GRASS or (material == Surface.SAND and ground >= 2 and roll < _palm_share * 0.5):
-			return StringName("palm_%d" % variant)
-		return &""
-	if material == Surface.SAND and roll < _palm_share + _rock_share * 0.15:
-		return &"barrel" if variant == 1 else &"crate"
-	# A boulder is wider than its column, so it needs level or rising ground on every side.
+	for prop: IslandProp in island.kind.props:
+		if prop.on != material:
+			continue
+		if roll < prop.chance:
+			return prop.model if ground >= prop.above and (not prop.level or _is_level(column, ground)) else &""
+		roll -= prop.chance
+	return &""
+
+
+## Whether no neighboring column is lower.
+func _is_level(column: Vector2i, ground: int) -> bool:
 	for x: int in range(-1, 2):
 		for z: int in range(-1, 2):
 			if height(column.x + x, column.y + z) < ground:
-				return &""
-	return StringName("rock_%d" % variant)
+				return false
+	return true
 
 
 func _is_by_dock(spot: Vector2) -> bool:
@@ -178,17 +169,13 @@ func _stand(kind: StringName, spot: Vector2, turn: float) -> PropSpot:
 	return PropSpot.new(kind, Transform3D(Basis(Vector3.UP, turn), Vector3(spot.x, ground, spot.y)))
 
 
-func _island_near(spot: Vector2) -> Island:
-	var first: bool = (spot.distance_squared_to(_islands[0].center)
-			<= spot.distance_squared_to(_islands[1].center))
-	return _islands[0] if first else _islands[1]
-
-
 ## Height before rounding to blocks, with the harbor.
 func _elevation(spot: Vector2) -> float:
-	var island: Island = _island_near(spot)
+	var island: Island = map.at(spot)
+	if island == null:
+		return -_sea_depth
 	var natural: float = _natural(spot, island)
-	if island != _islands[0]:
+	if island != map.home or spot.distance_squared_to(_shore) > _harbor_reach * _harbor_reach:
 		return natural
 	var from_shore: Vector2 = spot - _shore
 	var out: float = from_shore.dot(_seaward)
@@ -201,38 +188,109 @@ func _elevation(spot: Vector2) -> float:
 	return lerpf(level, natural, smoothstep(0.0, HARBOR_FADE, past.length()))
 
 
-## Height before rounding, as if there were no dock.
+## Height before rounding, as if there were no dock. Every outline comes from the numbers of the island's kind.
 func _natural(spot: Vector2, island: Island) -> float:
 	var offset: Vector2 = spot - island.center
 	var away: float = offset.length()
-	if away >= island.reach:
-		return -_sea_depth
-	# Sampling around a small circle makes a wavy coastline that meets itself again.
-	var toward: Vector2 = offset / maxf(away, 0.001) * 0.8 + island.center
-	var coast: float = (island.radius * (1.0 + LOBES * _coast.get_noise_2dv(toward))
-			+ NOTCHES * _ground.get_noise_2dv(spot))
-	var inland: float = coast - away
+	var kind: IslandKind = island.kind
+	var radius: float = island.radius
+	var inland: float = _inland(spot, offset, away, island)
 	if inland <= 0.0:
-		return maxf(inland * SEABED_SLOPE, -_sea_depth)
-	var hill: float = smoothstep(1.0, 0.0, spot.distance_to(island.hilltop) / (island.radius * 0.95))
-	var bumps: float = _ground.get_noise_2d(spot.x + 1000.0, spot.y)
-	var rise: float = smoothstep(4.0, 22.0, inland)
-	return minf(inland * 0.25, 1.8) + rise * ((island.peak - 2.0) * hill * (1.0 + 0.25 * bumps) + 2.0 * bumps)
+		return maxf(inland * IslandMap.SEABED_SLOPE, -_sea_depth)
+	var climbed: float = minf(inland / (radius * kind.climb), 1.0)
+	if kind.lopsided > 0.0:
+		# The far side reaches the top almost at once, which makes a cliff.
+		var end: float = 0.18 + 0.82 * smoothstep(-0.2, 0.5, offset.dot(island.facing) / radius)
+		climbed = minf(climbed / lerpf(1.0, end, kind.lopsided), 1.0)
+	var rise: float
+	if kind.terraces > 0.0:
+		rise = _terraced(climbed, offset, spot, kind)
+	else:
+		rise = smoothstep(0.0, 1.0, climbed)
+	if kind.ridges > 0.0:
+		var ridge: float = 1.0 - minf(absf(_coast.get_noise_2dv(spot / (radius * 0.6))) * 1.6, 1.0)
+		rise *= lerpf(1.0, 0.3 + 0.7 * ridge * ridge * ridge, kind.ridges)
+	var bumps: float = 0.0
+	if kind.bumps > 0.0:
+		bumps = kind.bumps * _ground.get_noise_2d(spot.x / 45.0 + 100.0, spot.y / 45.0) * smoothstep(0.0, INLAND, inland)
+	return BEACH_TOP * minf(inland / kind.beach, 1.0) + island.peak * rise + bumps
 
 
-## Walks in from the sea, on the straight line from island two, to the first dry column.
+## Meters in from the coast; below zero is out at sea. Noise only ever eats into the radius,
+## so the channel between islands stays open.
+func _inland(spot: Vector2, offset: Vector2, away: float, island: Island) -> float:
+	var kind: IslandKind = island.kind
+	var radius: float = island.radius
+	var bay: float = smoothstep(-0.45, 0.45, _coast.get_noise_2dv(spot / maxf(radius * 0.8, 30.0)))
+	var inland: float = radius * (1.0 - kind.bays * bay) - away
+	if kind.inlets > 0.0:
+		var cut: float = 1.0 - absf(_coast.get_noise_2d(spot.x / (radius * 1.1) + 50.0, spot.y / (radius * 1.1))) * 7.0
+		inland -= maxf(cut, 0.0) * radius * kind.inlets * smoothstep(0.15, 0.7, away / radius)
+	if kind.lagoon > 0.0:
+		inland = minf(inland, away - radius * kind.lagoon)
+	if kind.gate > 0.0 and offset.dot(island.facing) > 0.0:
+		inland = minf(inland, absf(offset.cross(island.facing)) - kind.gate / 2.0)
+	return inland
+
+
+## From 0 to 1, in flat steps with cliffs between. A spiral tilts every step just enough to meet the next one
+## after going around once.
+func _terraced(climbed: float, offset: Vector2, spot: Vector2, kind: IslandKind) -> float:
+	var steps: float = kind.terraces
+	if kind.spiral > 0.0:
+		var around: float = (offset.angle() + PI) / TAU
+		var turn: float = climbed * steps - around
+		return clampf((floorf(turn) + smoothstep(0.75, 1.0, turn - floorf(turn)) + around) / steps, 0.0, 1.0)
+	# Wavy edges, or it would look like a wedding cake.
+	var level: float = clampf(climbed + 0.12 * _ground.get_noise_2dv(spot / 70.0) * minf(climbed * 5.0, 1.0), 0.0, 1.0) * steps
+	return (floorf(level) + smoothstep(0.75, 1.0, level - floorf(level))) / steps
+
+
+## Points the dock at the nearest island that makes a good first trip, or close to it, wherever a ship can
+## lie at the dock and leave, and players can walk ashore.
+func _build_harbor() -> void:
+	var trips: Array[Island] = map.near(map.home.center, HORIZON).filter(func(island: Island) -> bool:
+		return island != map.home and island.away(map.home.center) - map.home.radius >= Tuning.number("world.first_trip"))
+	for turn: int in range(0, 181, 5):
+		for island: Island in trips.slice(0, 5):
+			for side: int in ([1, -1] if turn > 0 else [1]):
+				first_stop = island
+				_seaward = map.home.center.direction_to(island.center).rotated(deg_to_rad(turn * side))
+				_shore = _find_shore()
+				if _is_good_harbor():
+					return
+	push_error("Seed %d has no good place for the dock" % _seed)
+
+
+## Walks in from the sea to the first dry column.
 func _find_shore() -> Vector2:
-	var island: Island = _islands[0]
-	var away: float = island.reach
-	while away > 0.0 and _natural(island.center + _seaward * away, island) < BEACH_HEIGHT * 0.5:
+	var away: float = map.home.radius
+	while away > 0.0 and _natural(map.home.center + _seaward * away, map.home) < BEACH_HEIGHT * 0.5:
 		away -= 0.5
-	return island.center + _seaward * away
+	return map.home.center + _seaward * away
 
 
-func _noise(offset: int, frequency: float, octaves: int) -> FastNoiseLite:
+func _is_good_harbor() -> bool:
+	for across: int in range(-FAIRWAY, FAIRWAY + 1, 6):
+		for out: int in range(int(HARBOR_OUT), int(map.home.radius) + FAIRWAY, 6):
+			if _natural(_from_shore(across, out), map.home) > -HARBOR_DEPTH:
+				return false
+	for across: int in range(-6, 7, 6):
+		for inland: int in range(4, 40, 4):
+			if _natural(_from_shore(across, -inland), map.home) < BEACH_HEIGHT * 0.5:
+				return false
+	return true
+
+
+func _from_shore(across: float, out: float) -> Vector2:
+	return _shore + _seaward * out + _seaward.orthogonal() * across
+
+
+## Sizes are given by dividing the place, so the noise itself has a frequency of 1.
+func _noise(offset: int, octaves: int) -> FastNoiseLite:
 	var noise: FastNoiseLite = FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.seed = hash([_seed, offset])
-	noise.frequency = frequency
+	noise.frequency = 1.0
 	noise.fractal_octaves = octaves
 	return noise
