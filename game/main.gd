@@ -42,13 +42,13 @@ func _ready() -> void:
 	_game.started.connect(func() -> void:
 		_menu.hide()
 		if not Options.has("shot") and not Options.has("robot"):
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+			MouseGrab.hold())
 	match Options.text("menu"):
 		"backpack":
 			_game.started.connect(inventory.open)
 		"hold":
 			_game.started.connect(func() -> void:
-				_game.player.board(_game.ships[Game.SLOOP], ItemWorld.HATCH)
+				_game.player.board(_game.ships[Game.SLOOP], _game.ships[Game.SLOOP].layout.points[&"hatch"])
 				inventory.open(Game.SLOOP))
 	_menu = TrialMenu.new()
 	_menu.net = _game.net
@@ -83,14 +83,14 @@ func _ready() -> void:
 
 func _on_left(reason: String) -> void:
 	_left_reason = reason
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseGrab.release()
 	_menu.show()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _game.player == null:
 		return
-	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var captured: bool = MouseGrab.is_held()
 	if event is InputEventMouseMotion and captured:
 		_game.player.camera.turn((event as InputEventMouseMotion).relative)
 	elif event is InputEventMouseButton and event.is_pressed():
@@ -101,14 +101,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				_game.player.camera.zoom(0.5)
 			MOUSE_BUTTON_LEFT:
 				if not _menu.visible:
-					Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+					MouseGrab.hold()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		match (event as InputEventKey).physical_keycode:
 			KEY_E:
 				if captured:
 					_game.use()
 			KEY_ESCAPE:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else Input.MOUSE_MODE_CAPTURED
+				if captured:
+					MouseGrab.release()
+				else:
+					MouseGrab.hold()
 				_menu.visible = captured
 
 

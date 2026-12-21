@@ -1,7 +1,6 @@
 {
 	"backpack_slots": 24.0,
 	"hotbar_slots": 8.0,
-	"hold_slots": 32.0,
 	"comfortable_weight": 60.0,
 	"slowest_pace": 0.4,
 	"pick_up_reach": 1.6,

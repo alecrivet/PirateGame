@@ -15,6 +15,9 @@ CORK = (188, 142, 92)
 GRIP = [(58, 42, 34), (70, 52, 42)]
 STEEL = (158, 164, 172)
 STEEL_EDGE = (214, 220, 226)
+IRON = [(74, 76, 84), (92, 95, 104)]
+GOLD = [(236, 184, 64), (204, 150, 48)]
+BORE = (28, 26, 30)
 
 
 def _blob(m, low, high, colors):
@@ -92,6 +95,46 @@ def _kitchen_knife():
     return m
 
 
+def _blunderbuss():
+    """Lies on its side: the muzzle points to +X and the trigger to -Z."""
+    m = VoxelModel(1 / 16)
+    for x, low in ((-8, -3), (-7, -3), (-6, -2)):  # butt
+        m.box(x, 0, low, 1, 3, 1 - low, HANDLE[1] if x == -8 else HANDLE[0])
+    m.box(-5, 1, -1, 2, 2, 2, HANDLE[0])
+    m.box(-3, 1, -1, 6, 2, 2, HANDLE[0])
+    m.box(-3, 1, 1, 8, 2, 2, GOLD[0])  # barrel
+    m.box(0, 1, 1, 1, 2, 2, GOLD[1])
+    m.box(-2, 1, -2, 1, 2, 1, IRON[0])  # trigger
+    m.box(-3, 3, 0, 3, 1, 1, IRON[0])  # lock and hammer
+    m.box(-2, 3, 1, 1, 1, 2, IRON[1])
+    m.box(5, 0, 1, 1, 4, 2, GOLD[0])  # the bell opens in two steps
+    m.box(5, 1, 0, 1, 2, 4, GOLD[0])
+    m.box(6, 0, 0, 2, 4, 4, GOLD[0])
+    m.box(7, 0, 0, 1, 4, 4, GOLD[1])
+    m.clear(7, 1, 1, 1, 2, 2)
+    m.box(6, 1, 1, 1, 2, 2, BORE)
+    return m
+
+
+def _grenade_launcher():
+    """Lies on its side: the muzzle points to +X and the grip to -Z."""
+    m = VoxelModel(1 / 16)
+    m.box(-8, 1, -2, 1, 3, 4, GOLD[1])  # butt plate
+    m.box(-7, 1, -1, 3, 3, 3, HANDLE[0])
+    m.box(-4, 1, 0, 2, 3, 2, IRON[1])
+    m.box(-3, 2, -3, 1, 1, 3, HANDLE[1])  # grip
+    for x in range(-2, 2):  # drum
+        for y in range(5):
+            for z in range(-1, 4):
+                if (y in (0, 4)) + (z in (-1, 3)) < 2:
+                    m.box(x, y, z, 1, 1, 1, GOLD[0] if x == -1 else IRON[0])
+    m.box(2, 1, 0, 6, 3, 3, IRON[1])  # barrel
+    m.box(4, 2, -2, 1, 1, 2, HANDLE[1])  # front grip
+    m.box(7, 1, 0, 1, 3, 3, GOLD[1])
+    m.box(7, 2, 1, 1, 1, 1, BORE)
+    return m
+
+
 def _coconut():
     m = VoxelModel(1 / 16)
     _blob(m, (-3, 0, -3), (3, 5, 3), HUSK)
@@ -114,5 +157,7 @@ def _rum():
 
 def build_all():
     makers = {"driftwood": _driftwood, "stone": _stone, "hide": _hide, "stone_axe": _stone_axe,
-              "kitchen_knife": _kitchen_knife, "club": _club, "coconut": _coconut, "rum": _rum}
+              "kitchen_knife": _kitchen_knife, "club": _club,
+              "blunderbuss": _blunderbuss, "grenade_launcher": _grenade_launcher,
+              "coconut": _coconut, "rum": _rum}
     return {f"item_{name}": Part("Item", make()) for name, make in makers.items()}

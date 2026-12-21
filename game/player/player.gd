@@ -129,7 +129,7 @@ func _jump_cut() -> void:
 
 func _read_keyboard() -> MoveInput:
 	var input: MoveInput = MoveInput.new()
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not MouseGrab.is_held():
 		return input
 	input.direction = Vector2(
 			float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),

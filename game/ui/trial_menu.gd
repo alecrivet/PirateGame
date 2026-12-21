@@ -61,7 +61,7 @@ func _host_steam() -> void:
 
 
 func _host_direct() -> void:
-	net.host(Transport.direct_host(Session.DEFAULT_PORT), _name_box.text)
+	net.host(Transport.direct_host(int(Options.number("port", Session.DEFAULT_PORT))), _name_box.text)
 
 
 func _join() -> void:
