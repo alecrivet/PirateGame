@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": ["-c", "import sys; sys.path.insert(0, sys.argv[1]); import inbox; inbox.hook()", "${CLAUDE_PROJECT_DIR}/tools"],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": ["-c", "import sys; sys.path.insert(0, sys.argv[1]); import inbox; inbox.hook()", "${CLAUDE_PROJECT_DIR}/tools"],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
