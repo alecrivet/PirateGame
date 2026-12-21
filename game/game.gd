@@ -17,6 +17,8 @@ var ships: Dictionary[int, Ship] = {}
 var controls: Dictionary[int, ShipControl] = {}
 var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
+var hands: Hands
+var guns: Gunnery
 var conditions: ConditionWorld
 ## What the host changes during play.
 var rules: LiveRules
@@ -47,6 +49,11 @@ func _init(land: Ground = null) -> void:
 	net.player_removed.connect(_on_player_removed)
 	items = ItemWorld.new(self)
 	add_child(items)
+	hands = Hands.new(self)
+	add_child(hands)
+	guns = Gunnery.new(self)
+	add_child(guns)
+	add_child(GunShow.new(self))
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
 	add_child(PlayerEffects.new(self))
@@ -70,6 +77,18 @@ func use() -> void:
 			items.hold_opened.emit(interaction.ship.state.id)
 
 
+## A player's feet in the world.
+func world_place(state: PlayerState) -> Vector3:
+	var ship: Ship = ships.get(state.ship_id)
+	return ship.pose() * state.position if ship != null else state.position
+
+
+func visual_of(id: int) -> PirateVisual:
+	if id == net.my_id():
+		return player.visual if player != null else null
+	return remotes[id].visual if remotes.has(id) else null
+
+
 func return_to_dock() -> void:
 	if player != null:
 		player.place(ground.dock_spawn())
@@ -90,6 +109,7 @@ func _physics_process(delta: float) -> void:
 	player.motor.pace = items.pace() * conditions.stat(&"walk")
 	player.motor.spring = conditions.stat(&"jump")
 	player.stagger = conditions.stat(&"stagger")
+	player.aiming = guns.own_gun() != null
 	var place: Vector3 = player.motor.world_position()
 	player.motor.swim_pace = ground.sea.swim_pace(Vector2(place.x, place.z))
 	var asked: MoveInput = player.step(delta)

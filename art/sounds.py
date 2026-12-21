@@ -79,6 +79,36 @@ def sail():
     return leveled(out, 0.8)
 
 
+def bang(seconds, crack, boom, pitch, seed):
+    """Gunpowder: a sharp crack, a falling thump and a rumbling tail. Higher `boom` lasts longer."""
+    count = int(RATE * seconds)
+    sharp = leveled(band(noise(count, seed), 900, 6000), 1.0)
+    body = leveled(band(noise(count, seed + 1), 60, 700), 1.0)
+    tail = leveled(band(noise(count, seed + 2), 30, 240), 1.0)
+    out = []
+    for i in range(count):
+        t = i / RATE
+        thump = math.sin(math.tau * (pitch * t + pitch * 0.12 * (1 - math.exp(-t * 20))))
+        fade = min(1.0, (count - i) / (RATE * 0.1))
+        out.append(fade * min(1.0, t / 0.002) * math.tanh(
+            1.6 * (crack * sharp[i] * math.exp(-t * 28) + body[i] * math.exp(-t * 9 / boom)
+                   + thump * math.exp(-t * 7 / boom) + 0.5 * tail[i] * math.exp(-t * 2.5 / boom))))
+    return leveled(out, 0.85)
+
+
+def lob():
+    """A hollow "foomp", as if from a very large bottle."""
+    count = int(RATE * 0.6)
+    air = leveled(band(noise(count, 20), 120, 900), 1.0)
+    out = []
+    for i in range(count):
+        t = i / RATE
+        tone = math.sin(math.tau * (95 * t + 9 * (1 - math.exp(-t * 14))))
+        fade = min(1.0, (count - i) / (RATE * 0.1))
+        out.append(fade * min(1.0, t / 0.004) * (tone * math.exp(-t * 11) + 0.7 * air[i] * math.exp(-t * 18)))
+    return leveled(out, 0.8)
+
+
 def write_wav(path, samples, loop=False):
     values = array.array("h", (round(s * 32767) for s in samples))
     if sys.byteorder == "big":
@@ -97,6 +127,9 @@ def main():
     SOUNDS.mkdir(parents=True, exist_ok=True)
     write_wav(SOUNDS / "waves.wav", waves(), loop=True)
     write_wav(SOUNDS / "sail.wav", sail())
+    write_wav(SOUNDS / "blunderbuss.wav", bang(1.2, 1.0, 1.0, 70, 10))
+    write_wav(SOUNDS / "grenade_launcher.wav", lob())
+    write_wav(SOUNDS / "burst.wav", bang(2.2, 0.6, 2.0, 42, 14))
     for path in sorted(SOUNDS.glob("*.wav")):
         print(f"{path.name}: {path.stat().st_size // 1024} KB")
 
