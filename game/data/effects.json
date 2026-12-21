@@ -12,6 +12,32 @@
 		"rise": -9.0,
 		"glows": false
 	},
+	"crumbs": {
+		"about": "Someone had lunch and missed a bit.",
+		"kind": "loop",
+		"count": 3,
+		"seconds": 0.8,
+		"size": 0.0625,
+		"colors": ["#EEE4CA", "#8A5A34"],
+		"area": [0.15, 0.05, 0.15],
+		"height": 1.4,
+		"speed": 0.2,
+		"rise": -6.0,
+		"glows": false
+	},
+	"glee": {
+		"about": "Someone caught the good mood.",
+		"kind": "loop",
+		"count": 4,
+		"seconds": 1.2,
+		"size": 0.0625,
+		"colors": ["#C8463C", "#ECB840"],
+		"area": [0.35, 0.05, 0.35],
+		"height": 2.0,
+		"speed": 0.5,
+		"rise": 0.6,
+		"glows": false
+	},
 	"rum_bubbles": {
 		"about": "Someone has had a few.",
 		"kind": "loop",

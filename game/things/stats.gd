@@ -4,7 +4,8 @@ extends RefCounted
 ## the game: add one here only together with the code that reads it.
 
 ## Shares of the usual value. Several changes multiply, so their order never matters.
-const SHARES: Array[StringName] = [&"walk", &"jump"]
+## Digest is how fast a body uses up what is inside it.
+const SHARES: Array[StringName] = [&"walk", &"jump", &"digest"]
 ## Amounts that add up from zero. Stagger is how many degrees off course someone walks and steers.
 const AMOUNTS: Array[StringName] = [&"stagger"]
 

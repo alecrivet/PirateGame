@@ -33,7 +33,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | A number to adjust | `Tuning` and `game/data/*.json` |
 | What kinds of a thing exist | A catalog, as `ItemCatalog`: one JSON file, checked on loading, permanent names |
 | Who holds what, and what lies around | `ItemWorld`, `Storage`, `ItemStack` |
-| One thing affecting another | `ConditionWorld`, `Conditions`, `Stats` |
+| One thing affecting another | `ConditionWorld`, `Things`, `Matter`, `Conditions`, `Stats` |
 | Particles and flashes | `EffectCatalog` and `effects.json` |
 | Doing something with E | `Interaction` |
 | Positions sent many times a second | `StateCodec`, `SnapshotBuffer` |
