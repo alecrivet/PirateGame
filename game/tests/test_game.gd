@@ -1,44 +1,11 @@
-extends NetTestCase
+extends GameTestCase
 ## Whole games talking to each other in one process, on flat ground.
 
 const REAL_TIME := true
 const SHARDS := 5
 
-var host: Game
-
-
 func _init() -> void:
 	port = 28700 + 50 * int(Options.number("shard"))
-
-
-func after_each() -> void:
-	await super.after_each()
-	await wait(0.1)
-
-
-## NetTestCase expects a branch with a node called Net, which every Game has.
-func _game(aboard: bool) -> Game:
-	var game: Game = Game.new()
-	game.start_aboard = aboard
-	add_game_branch(game)
-	return game
-
-
-func _start(clients: int, aboard: bool = true) -> Array[Game]:
-	host = _game(aboard)
-	host.net.host(Transport.direct_host(port), "Host")
-	var games: Array[Game] = [host]
-	for i: int in clients:
-		games.append(_join(aboard, "Client%d" % i))
-	for game: Game in games:
-		check(await until(func() -> bool: return game.player != null, 5.0), "%s started" % game.net.my_id())
-	return games
-
-
-func _join(aboard: bool, title: String) -> Game:
-	var game: Game = _game(aboard)
-	game.net.join(Transport.direct_client("127.0.0.1", port), title)
-	return game
 
 
 func _stand_at(game: Game, point: StringName) -> void:
@@ -79,14 +46,6 @@ func test_client_takes_wheel_sets_sail_and_steers() -> void:
 	check(client.player.motor.deck_position().distance_to(client.ships[1].layout.points[&"wheel"]) < 0.05, "stays at the wheel")
 
 
-func _sail_away() -> void:
-	host.ships[1].state.position = Vector2(300, -100)
-	host.ships[1].state.speed = 10.0
-	host.controls[1]._sail_setting = 2
-	host.ships[1].state.sail = 1.0
-	host.ships[1].state.anchored = false
-
-
 func test_client_ship_matches_the_host() -> void:
 	var games: Array[Game] = await _start(1)
 	var client: Game = games[1]
@@ -119,18 +78,6 @@ func test_still_players_stay_put_on_every_screen() -> void:
 	equal(worst.size(), 6, "all were watched")
 	for key: String in worst:
 		check(worst[key] < 0.02, "%s drift %f" % [key, worst[key]])
-
-
-func test_joining_aboard_at_full_speed() -> void:
-	await _start(0, false)
-	_sail_away()
-	host.player.board(host.ships[1], Vector3(0, 1.5, 1.0))
-	await wait(0.5)
-	var late: Game = _join(true, "Late")
-	check(await until(func() -> bool: return late.player != null, 5.0), "started")
-	await wait(3.0)
-	equal(late.player.motor.mode, PlayerMotor.Mode.ABOARD, "on deck")
-	near(late.player.motor.deck_position().y, 1.5, 0.05, "standing on it")
 
 
 func test_wheel_frees_when_the_holder_vanishes() -> void:

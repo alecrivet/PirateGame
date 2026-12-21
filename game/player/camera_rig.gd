@@ -6,14 +6,13 @@ const NEAREST: float = 2.0
 const FARTHEST: float = 12.0
 const HEAD: float = 1.7
 const MAX_PITCH: float = 1.45
+## Radians turned for each dot the mouse moves, at mouse speed 1.
+const TURN: float = 0.0025
 
 ## Relative to the ship when aboard.
 var yaw: float = 0.0
 var pitch: float = -0.25
 var distance: float = 6.0
-## Share of the ship's rocking the camera copies, from 0 (steady) to 1.
-var rocking: float = 0.3
-var sensitivity: float = 0.0025
 
 
 func _init() -> void:
@@ -22,8 +21,9 @@ func _init() -> void:
 
 
 func turn(mouse: Vector2) -> void:
-	yaw = wrapf(yaw - mouse.x * sensitivity, -PI, PI)
-	pitch = clampf(pitch - mouse.y * sensitivity, -MAX_PITCH, 0.9)
+	var speed: float = TURN * Settings.number(&"mouse_speed")
+	yaw = wrapf(yaw - mouse.x * speed, -PI, PI)
+	pitch = clampf(pitch - mouse.y * speed, -MAX_PITCH, 0.9)
 
 
 func zoom(steps: float) -> void:
@@ -42,7 +42,7 @@ func change_ship(from: Ship, to: Ship) -> void:
 func follow(feet: Vector3, ship: Ship) -> void:
 	var base: Basis = Basis.IDENTITY
 	if ship != null:
-		base = Basis(ship.facing().get_rotation_quaternion().slerp(ship.pose().basis.get_rotation_quaternion(), rocking))
+		base = Basis(ship.facing().get_rotation_quaternion().slerp(ship.pose().basis.get_rotation_quaternion(), Settings.number(&"ship_rocking")))
 	basis = base * Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
 	var head: Vector3 = feet + base.y * HEAD
 	var wanted: Vector3 = head + basis.z * distance
