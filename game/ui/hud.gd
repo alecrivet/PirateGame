@@ -52,7 +52,7 @@ func _conditions_text() -> String:
 
 func _notice_text() -> String:
 	if game.player == null:
-		return "Joining..." if game.net.is_active() else ""
+		return ""
 	var ship: Ship = game.player.motor.ship
 	if ship == null:
 		return ""

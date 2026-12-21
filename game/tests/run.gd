@@ -3,6 +3,8 @@ extends Node
 
 
 func _ready() -> void:
+	# Never touch what the person using this PC has chosen.
+	Settings.use_file("")
 	var script: GDScript = load(Options.text("file")) as GDScript
 	if script == null or not script.can_instantiate():
 		_finish(0, 1)

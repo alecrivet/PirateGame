@@ -188,7 +188,7 @@ func _on_peer_disconnected(id: int) -> void:
 func _new_player(id: int, player_name: String) -> PlayerInfo:
 	var info: PlayerInfo = PlayerInfo.new()
 	info.id = id
-	info.name = player_name.left(MAX_NAME_LENGTH)
+	info.name = JoinForm.clean_name(player_name)
 	var used: Array = (players.values() + _expected.values()).map(
 			func(other: PlayerInfo) -> int: return other.color_index)
 	while info.color_index in used:
