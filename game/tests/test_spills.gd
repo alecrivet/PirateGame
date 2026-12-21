@@ -128,3 +128,17 @@ func test_a_coconut_does_not_break() -> void:
 	host_game.items._smash.rpc_id(1, _slot(host_game, &"coconut"), &"coconut")
 	await wait(0.3)
 	equal(host_game.items.pack().total(&"coconut"), 2, "still there")
+
+
+## A throw, a shot or a fall ends here too: in the air it hits a person, on the planks the deck.
+func test_anything_that_lands_hard_can_break_it() -> void:
+	var games: Array[Game] = await _ready_games(1)
+	_stand(games[0], Vector3(1.2, 1.5, 4.5))
+	_stand(games[1], Vector3(-1.2, 1.5, -4.0))
+	await wait(0.4)
+	games[0].items.break_open(&"rum", Vector3(-1.2, 2.7, -4.0), 1)
+	await wait(0.6)
+	check(_on_me(games[1], games[1]) > 0, "it hit them")
+	games[0].items.break_open(&"rum", Vector3(1.2, 1.5, -0.3), 1)
+	await wait(0.6)
+	check(games[1].conditions.on_thing(games[0].decks.at(1, Vector3(1.2, 1.5, -0.3))).level(&"slick") > 0, "it hit the deck")

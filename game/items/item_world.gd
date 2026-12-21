@@ -52,6 +52,11 @@ func pack() -> Storage:
 	return place(BACKPACK)
 
 
+## Anyone's backpack on the host. Elsewhere only your own is known.
+func pack_of(player: int) -> Storage:
+	return _packs.get(player)
+
+
 func hold(ship_id: int) -> Storage:
 	return _holds.get(ship_id)
 
@@ -196,6 +201,45 @@ func _use(slot: int, kind: StringName) -> void:
 	_share(asker, [BACKPACK])
 
 
+## Host only: something breakable landed hard, so it shows its burst and spills what it holds on
+## the deck or person there. A throw, a shot or a fall all end here. The spot is relative to the
+## ship, or in the world with ship_id -1. Taking the item from wherever it was is up to the caller.
+func break_open(kind: StringName, spot: Vector3, ship_id: int) -> void:
+	var item: ItemKind = ItemCatalog.kind(kind)
+	if not game.net.is_host() or item.breaks == &"" or (ship_id >= 0 and not game.ships.has(ship_id)):
+		return
+	_burst.rpc(item.breaks, spot, ship_id)
+	if not game.net.features.on(&"conditions"):
+		return
+	var ship: Ship = game.ships.get(ship_id)
+	var on_deck: StringName = game.decks.at(ship_id, spot) if ship != null else &""
+	var soaked: StringName = on_deck
+	# Above the planks, it hit somebody, if anybody is there.
+	if ship == null or spot.y - ship.layout.deck_height > Decks.FOOTING:
+		var person: StringName = _player_at(ship.pose() * spot if ship != null else spot)
+		if person != &"":
+			soaked = person
+	if soaked != &"":
+		game.conditions.pour(soaked, &"on", item.holds)
+
+
+## Whoever is close enough to a spot in the world to be splashed, from feet to head, or empty.
+func _player_at(spot: Vector3) -> StringName:
+	var found: StringName = &""
+	var closest: float = Tuning.number("matter.splash_reach")
+	for id: int in game.net.players:
+		var state: PlayerState = game.state_of(id)
+		if state == null:
+			continue
+		var feet: Vector3 = game.world_place(state)
+		var away: float = spot.distance_to(feet + Vector3.UP * clampf(spot.y - feet.y, 0.0, ShipLayout.SWIMMER_HEIGHT))
+		if away <= closest:
+			closest = away
+			found = ConditionWorld.player(id)
+	return found
+
+
+## Stands in for real throwing: it goes with the V key once bottles fly.
 @rpc("any_peer", "call_local", "reliable")
 func _smash(slot: int, kind: StringName) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
@@ -210,23 +254,8 @@ func _smash(slot: int, kind: StringName) -> void:
 	if landing.afloat:
 		_last_drop += 1
 		_add_drop.rpc(_last_drop, stack.to_data(), landing.spot, -1, true)
-		return
-	_burst.rpc(ItemCatalog.kind(kind).breaks, landing.spot, landing.ship_id)
-	var soaked: StringName = game.decks.at(landing.ship_id, landing.spot) if landing.ship_id >= 0 else _nearest_player(landing.spot)
-	if soaked != &"":
-		game.conditions.pour(soaked, &"on", ItemCatalog.kind(kind).holds)
-
-
-## Whoever is close enough to a spot on the ground to be splashed, or empty.
-func _nearest_player(spot: Vector3) -> StringName:
-	var found: StringName = &""
-	var closest: float = Tuning.number("matter.splash_reach")
-	for id: int in game.net.players:
-		var state: PlayerState = game.state_of(id)
-		if state != null and _world_place(state).distance_to(spot) <= closest:
-			closest = _world_place(state).distance_to(spot)
-			found = ConditionWorld.player(id)
-	return found
+	else:
+		break_open(kind, landing.spot, landing.ship_id)
 
 
 ## Everyone sees it break. The spot is relative to the ship if there is one.
@@ -247,7 +276,7 @@ func _pick_up(drop_id: int) -> void:
 	var found: DroppedItem = drops.get(drop_id)
 	if not game.net.is_host() or state == null or found == null or not _packs.has(asker):
 		return
-	if _distance_between(_world_place(state), found) > _reach + LEEWAY:
+	if _distance_between(game.world_place(state), found) > _reach + LEEWAY:
 		return
 	var left: int = _packs[asker].add(found.stack)
 	if left == found.stack.count:
@@ -300,7 +329,7 @@ func _landing(state: PlayerState, aside: Vector3) -> Landing:
 				found.spot = Vector3(spot.x, deck_y, spot.z)
 				found.ship_id = state.ship_id
 				return found
-	var feet: Vector3 = _world_place(state)
+	var feet: Vector3 = game.world_place(state)
 	var there: Vector3 = feet + aside
 	var y: float = _surface(there)
 	if not absf(y - feet.y) <= STEP:
@@ -317,6 +346,19 @@ func _surface(from: Vector3) -> float:
 			from + Vector3.UP * STEP, from + Vector3.DOWN * DEEPEST)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
 	return (hit["position"] as Vector3).y if hit.has("position") else -INF
+
+
+## Lays something down exactly there. Only for the host. Returns its ID.
+func lay(stack: ItemStack, spot: Vector3) -> int:
+	_last_drop += 1
+	_add_drop.rpc(_last_drop, stack.to_data(), spot, -1, false)
+	return _last_drop
+
+
+## Makes something lying around disappear. Only for the host.
+func take_away(drop_id: int) -> void:
+	if drops.has(drop_id):
+		_remove_drop.rpc(drop_id)
 
 
 # --- Telling everyone ---
@@ -429,11 +471,6 @@ func _draw_drops() -> void:
 	var time: float = game.clock.render_time()
 	for drop: DroppedItem in drops.values():
 		drop.draw(time)
-
-
-func _world_place(state: PlayerState) -> Vector3:
-	var ship: Ship = game.ships.get(state.ship_id)
-	return ship.pose() * state.position if ship != null else state.position
 
 
 func _is_at_hatch(state: PlayerState, ship_id: int, reach: float) -> bool:

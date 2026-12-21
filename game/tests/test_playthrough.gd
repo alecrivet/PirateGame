@@ -33,6 +33,7 @@ func after_each() -> void:
 		branch.queue_free()
 	_branches.clear()
 	Tuning.reload()
+	Options._values.erase("debug")
 	Settings.use_file("")
 	await wait(0.1)
 
@@ -338,9 +339,24 @@ func test_smashing_a_bottle_aboard() -> void:
 	await _jump_aboard()
 	check(await _walk_to(Vector3(-1.2, 1.5, 0.3)), "walks to a clear spot")
 	await _tap(KEY_2)
-	await _tap(KEY_Q)
-	equal([_carried(&"rum"), game.items.drops.size()], [0, 0], "Q smashes it")
+	await _tap(KEY_V)
+	equal([_carried(&"rum"), game.items.drops.size()], [0, 0], "V smashes it")
 	check(await until(func() -> bool: return not game.ships[SHIP].find_children("Stain*", "", false, false).is_empty(), 3.0), "the deck is soaked")
+
+
+func test_taking_a_gun_from_the_debug_table() -> void:
+	Options.text("port")
+	Options._values["port"] = str(port)
+	Options._values["debug"] = ""
+	await _open_game()
+	check(await until(func() -> bool: return game.player != null and not game.player.frozen, 10.0), "--debug starts the game by itself")
+	await wait(0.3)
+	var gun: Vector3 = DebugTable.place(ItemCatalog.kinds().keys().find(&"blunderbuss"))
+	check(await _walk_to(game.ground.dock_transform() * (gun + Vector3(-0.9, 0, 0))), "walks from the dock onto the raft")
+	equal(game.interaction.prompt, "Pick up Blunderbuss", "prompt")
+	await _tap(KEY_E)
+	equal(_carried(&"blunderbuss"), 1, "E takes it")
+	check(await until(func() -> bool: return game.items.drops.size() == ItemCatalog.kinds().size(), 3.0), "another takes its place")
 
 
 func test_drinking_then_falling_in() -> void:
@@ -356,6 +372,32 @@ func test_drinking_then_falling_in() -> void:
 			func() -> bool: return game.player.motor.mode == PlayerMotor.Mode.SWIM), "walks off the dock, however crookedly")
 	check(await until(func() -> bool: return &"wet" in _matters(), 2.0), "wet")
 	check(await until(func() -> bool: return _matters() == [&"wet"], 20.0), "and the cold sea sobers them up")
+
+
+func test_firing_the_blunderbuss() -> void:
+	await _open_game()
+	await _host()
+	await _jump_aboard()
+	await _open_hold()
+	await _click(_slot(SHIP, &"blunderbuss"), MOUSE_BUTTON_LEFT, true)
+	await _tap(KEY_E)
+	check(not screen.is_open, "the hold is closed")
+	var shots: Array = [0]
+	game.guns.fired.connect(func(_a: int, _b: GunKind, _c: Vector3, _d: Vector3) -> void: shots[0] += 1)
+	await _click(Vector2(640, 360))
+	equal(shots[0], 0, "a click does nothing with coconuts in hand")
+	await _tap(KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"blunderbuss") as Key)
+	equal(screen._hint.text, "Click: fire Blunderbuss", "hint")
+	var stood: Vector3 = _feet()
+	await _click(Vector2(640, 360))
+	await _click(Vector2(640, 360))
+	equal(shots[0], 1, "it fires, then has to reload")
+	await wait(0.5)
+	check(_feet().distance_to(stood) > 1.0 or _ship() == null, "and kicks")
+	check(await until(func() -> bool: return game.guns.loaded() >= 1.0, 4.0), "loaded again")
+	await _tap(KEY_TAB)
+	await _click(Vector2(60, 60))
+	equal(shots[0], 1, "clicks in the backpack don't fire")
 
 
 func _matters() -> Array:

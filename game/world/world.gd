@@ -4,6 +4,8 @@ extends Ground
 
 var terrain: TerrainData
 var streamer: ChunkStreamer
+## Islands too far away for blocks.
+var far: FarIslands
 var props: SeaProps
 var prop_streamer: SeaPropStreamer
 ## Also keep land loaded here, for a camera that is away from every player.
@@ -14,6 +16,8 @@ func _init(world_seed: int = int(Tuning.number("world.seed"))) -> void:
 	terrain = TerrainData.new(IslandGenerator.new(world_seed))
 	streamer = ChunkStreamer.new(terrain)
 	add_child(streamer)
+	far = FarIslands.new(terrain.generator, streamer)
+	add_child(far)
 	var dock: Vector3 = dock_transform().origin
 	sea = SeaBiomes.new(world_seed, Vector2(dock.x, dock.z), _was_land, SeaBiomeCatalog.biomes())
 	props = SeaProps.new(sea)

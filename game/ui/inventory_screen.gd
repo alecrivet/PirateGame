@@ -82,6 +82,7 @@ func _ready() -> void:
 	game.items.hold_opened.connect(open)
 	game.net.left.connect(func(_reason: String) -> void: _set_open(false))
 	game.started.connect(_refresh)
+	game.started.connect(func() -> void: game.hands.choose(chosen))
 	_set_open(false)
 	_choose(0)
 
@@ -143,7 +144,7 @@ func press(key: Key, shift: bool = false) -> bool:
 		KEY_F:
 			game.items.use(chosen)
 			return true
-		KEY_Q:
+		KEY_V:
 			if not is_open:
 				game.items.smash(chosen)
 			return true
@@ -162,6 +163,7 @@ func _choose(slot: int) -> void:
 	chosen = slot
 	for i: int in _hotbar.get_child_count():
 		(_hotbar.get_child(i) as SlotView).choose(i == slot)
+	game.hands.choose(slot)
 	_show_hint()
 
 
@@ -192,7 +194,10 @@ func _show_hint() -> void:
 		var kind: ItemKind = ItemCatalog.kind(_held(ItemWorld.BACKPACK, chosen).kind)
 		_hint.text = "F: %s %s" % [kind.verb(), kind.title]
 		if game.items.can_smash(chosen):
-			_hint.text += "   Q: Smash it"
+			_hint.text += "   V: Smash it"
+	var held: ItemStack = _held(ItemWorld.BACKPACK, chosen)
+	if held != null and not is_open and game.guns.gun(held.kind) != null:
+		_hint.text = "Click: fire %s" % ItemCatalog.kind(held.kind).title
 
 
 func _held(where: int, slot: int) -> ItemStack:

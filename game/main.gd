@@ -2,6 +2,7 @@ extends Node
 ## Entry point: opens the menu, starts games, and passes on the mouse and keys.
 ##   --host [--port=N]        start hosting straight away
 ##   --join=ADDRESS:PORT      join straight away
+##   --debug                  host straight away, beside a table with one of every item
 ##   --name=X                 player name
 ##   --spawn=sloop            start aboard instead of on the dock
 ##   --hour=H                 stop the sky at this hour, 0 to 24
@@ -24,6 +25,7 @@ var _sea_sound: SeaSound = SeaSound.new()
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	_allow_debugging()
 	# Pictures and robots must come out the same on every PC. The tests choose for themselves.
 	if get_tree().current_scene == self:
 		Settings.use_file("" if Options.has("shot") or Options.has("robot") else Settings.SAVED)
@@ -42,6 +44,12 @@ func _ready() -> void:
 	var hud: Hud = Hud.new()
 	hud.game = _game
 	add_child(hud)
+	var arrival: ArrivalTitle = ArrivalTitle.new()
+	arrival.game = _game
+	add_child(arrival)
+	var aim: AimView = AimView.new()
+	aim.game = _game
+	hud.add_child(aim)
 	var inventory: InventoryScreen = InventoryScreen.new()
 	inventory.game = _game
 	add_child(inventory)
@@ -84,11 +92,16 @@ func _ready() -> void:
 	if Options.has("quit-after"):
 		get_tree().create_timer(Options.number("quit-after")).timeout.connect(_quit)
 	var player_name: String = Options.text("name", "Pirate")
-	if Options.has("host"):
+	if Options.has("host") or (Options.has("debug") and not Options.has("join")):
 		_game.net.host(Transport.direct_host(int(Options.number("port", Session.DEFAULT_PORT))), player_name)
 	elif Options.has("join"):
 		var target: String = Options.text("join")
 		_game.net.join(Transport.direct_client(target.get_slice(":", 0), target.get_slice(":", 1).to_int()), player_name)
+
+
+func _allow_debugging() -> void:
+	if Options.has("debug"):
+		_game.net.features.override(&"debug_table", true)
 
 
 func _process(_delta: float) -> void:
@@ -118,6 +131,8 @@ func _open_screen(title: String, inventory: InventoryScreen) -> void:
 
 
 func _on_left(reason: String) -> void:
+	# Leaving someone else's game brings back this PC's own features.
+	_allow_debugging()
 	_left_reason = reason
 	MouseGrab.release()
 	_menu_view.open()
@@ -136,7 +151,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_game.player.camera.zoom(0.5)
 			MOUSE_BUTTON_LEFT:
-				if not _pause.visible:
+				if captured:
+					_game.guns.pull_trigger()
+				elif not _pause.visible:
 					MouseGrab.hold()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		match (event as InputEventKey).physical_keycode:

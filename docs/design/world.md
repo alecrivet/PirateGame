@@ -30,20 +30,20 @@ Minecraft and Valheim both work this way. Each layer is a function of `(seed, x,
 | 5. Places | Where do docks, villages and temples go? | Score flat spots, pick the best, then level the ground under them |
 | 6. Props | Where do trees and rocks go? | One roll per 4 m square, using the biome's list, skipping places |
 
-`python tools/world_sketch.py --seed 7` draws layers 1 to 4 in a few seconds. It's a sketch to try rules in, not the game's generator.
+`IslandMap` is layers 1 and 2, and `IslandGenerator` is 3, 4 and 6. `python tools/world_map.py --seeds 1-4` draws them from above, without opening a window.
 
 ![A whole world, 8 km across](img/world-map.png)
 
-![Home, Jungle, Empire and Frozen islands, each picture 560 m across](img/biome-islands.png)
+![The largest island of each kind, each picture 560 m across, with its outline from the sea](img/biome-islands.png)
 
 ### Rules a generator must keep
 
-`tools/test_world_sketch.py` checks the first four. Port the tests along with the method.
+`test_island_map.gd` and `test_terrain.gd` check these.
 
 1. The same seed gives the same land, whatever order it's asked in.
 2. At least 60 m of water separates any two islands.
 3. No land lies outside an island's radius, so a chunk only looks at nearby squares.
-4. Every world has the home island, and a large island in every direction.
+4. Every world has the home island, and what each kind promises: `promised` in its entry is the radius of its largest island, at least.
 5. An island is all one biome. Borders fall at sea, so there's no blending problem.
 6. `RandomNumberGenerator` is seeded from the place, such as `hash([seed, "props", chunk.x, chunk.y])`, never shared between chunks.
 
@@ -58,7 +58,15 @@ A biome is **data**: an entry in a file, not an `if` in the generator. It must d
 | Empire | Gentle on one side, cliff on the other | 0.20 | Forts sit on the cliff; the beach is the way in |
 | Frozen | Sharp ridges cut by inlets | 0.42 | Fjords hide longships |
 
-To add one: add its entry, draw it with the sketch, compare its outline with the others in black, then write its props, places and enemies.
+These are the entries `home`, `jungle`, `empire` and `frozen` in `game/data/islands.json`. Three more are there:
+
+| Kind | Where | What it's for |
+|-|-|-|
+| `cay` | South | Flat sand, nowhere to hide. The south's own story is still undecided |
+| `needle` | Anywhere, rare | 100 m tall with one path winding up it. A lookout sees it from two islands away, and everything from the top |
+| `ring` | Anywhere, rare | A lagoon with one gate. Sail in to hide, and hope nobody follows |
+
+To add one, add an entry. Every shape is the same few numbers, explained in `game/world/island_kind.gd`, so no code changes. Draw a few seeds, compare its outline with the others in black, then give it props, places and enemies. If the shape you want isn't possible, add a number that every kind can use, never an `if` for one kind.
 
 **The sea can have biomes too** (#35: gooey water, icebergs). Treat those as a separate layer of noise over the four seas, not as more seas, so that they can overlap each other and any region. Each is an entry with a color, what floats in it and how it changes sailing.
 
@@ -72,13 +80,21 @@ At the sloop's 10 m/s:
 | 1,400 m | 2 min 20 s | Edge of the Home Waters |
 | 4,000 m | 6 min 40 s | Edge of the world |
 
-- Islands are 25-45 m in radius (a stop), 60-100 m (a visit) or 150-250 m (an evening). Step 1's are 40-48 m, too small for a base, a forest and a cave together.
-- From any shore, at least one other island should be visible. That needs far islands drawn (finding 1 in the [review](review.md)).
+- Islands are 25-45 m in radius (a stop), 60-100 m (a visit) or 150-250 m (an evening). Home is always 170 m.
+- From any shore, at least one other island should be visible. `FarIslands` draws them in 4 m blocks out to 2,000 m.
 - Every large island gets one landmark readable from the sea, such as a wreck, temple or tower.
 
-## Moving from two islands to a world
+## Using the islands from other code
 
-1. Keep `IslandGenerator`'s public names: `height`, `surface`, `props` and `dock_transform`. The mesher, streamer and tests rely on them.
-2. Replace its two islands with a lookup of nearby squares.
-3. Move shapes, surfaces and prop lists into a biome data file. `Tuning` reads only plain numbers, so this needs its own loader that checks for mistakes in the same way.
-4. Save a generator version with every world. Players' changes are stored against the original height, so changing the rules under an old save would corrupt it.
+Ask `world.terrain.generator.map`, and never keep a second list.
+
+| You want | Ask |
+|-|-|
+| Islands around a place, nearest first | `map.near(point, meters)` |
+| The island a place belongs to, or null at sea | `map.at(point)` |
+| One you saved or were sent | `map.island(id)`. The `id` is permanent for a seed and version |
+| All of them | `map.islands`, home first |
+
+Each `Island` has an `id`, `title`, `kind`, `center`, `radius` and `peak`.
+
+**Changed what a seed makes?** Raise `IslandGenerator.VERSION` and `Session.VERSION`, and put the new answer in `test_known_answer`. Players' changes are saved against the original height, so new rules under an old save would corrupt it.

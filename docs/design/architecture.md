@@ -33,6 +33,8 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | A number to adjust | `Tuning` and `game/data/*.json` |
 | What kinds of a thing exist | A catalog, as `ItemCatalog`: one JSON file, checked on loading, permanent names |
 | Who holds what, and what lies around | `ItemWorld`, `Storage`, `ItemStack` |
+| What a player holds, on every PC | `Hands` |
+| Guns, and anything that flies, bounces, bursts or throws players | `Gunnery`, `GunCatalog` and `guns.json`, `PlayerMotor.shove` |
 | One thing affecting another | `ConditionWorld`, `Things`, `Matter`, `Conditions`, `Stats` |
 | Particles and flashes | `EffectCatalog` and `effects.json` |
 | Doing something with E | `Interaction` |
@@ -41,7 +43,9 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Who's in the game | `Session` |
 | Switching features on and off, and turning numbers, during play | `Features`, `Dials`, `LiveRules` |
 | Holding or freeing the mouse | `MouseGrab` |
-| What the seed puts where | `IslandGenerator`, and a biome catalog for the sea |
+| Which islands there are, where, and their names | `IslandMap`: the one list for maps, villages and saves |
+| Kinds of island | `IslandCatalog` and `islands.json` |
+| The shape of the land, and what stands on it | `IslandGenerator`, and a biome catalog for the sea |
 
 ## Prefabs (next)
 

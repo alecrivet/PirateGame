@@ -4,7 +4,7 @@ extends RefCounted
 
 ## How far ahead to look for land. A sloop at full speed needs about 32 m to turn.
 const LOOK_AHEAD: float = 90.0
-const LOOK_STEP: float = 5.0
+const LOOK_STEP: float = 3.0
 ## Half the width of clear water to keep, on top of the ship itself.
 const HALF_WIDTH: float = 7.0
 const TURN_STEP: float = PI / 24.0
@@ -45,7 +45,9 @@ static func _open_water(from: Vector2, course: float, reach: float, is_blocked: 
 	var distance: float = LOOK_STEP
 	while distance < reach:
 		var at: Vector2 = from + forward * distance
-		if is_blocked.call(at) or is_blocked.call(at + right) or is_blocked.call(at - right):
-			return distance
+		# Close enough together that no iceberg fits between.
+		for across: float in [0.0, -1.0, 1.0, -0.5, 0.5]:
+			if is_blocked.call(at + right * across):
+				return distance
 		distance += LOOK_STEP
 	return reach
