@@ -576,8 +576,8 @@ func test_digging_a_moat() -> void:
 		return input
 	check(await until(func() -> bool: return late.player.motor.is_on_floor() and late.player.motor.position.y < bottom + 0.1, 5.0),
 			"Mary falls into the moat, at %s" % late.player.motor.position)
-	await _tap(KEY_Q)
-	check(tool._showing == DigRules.Action.LEVEL, "Q levels")
+	await _tap(KEY_C)
+	check(tool._showing == DigRules.Action.LEVEL, "C levels")
 
 
 func test_leveling_and_the_harbor() -> void:
@@ -597,7 +597,7 @@ func test_leveling_and_the_harbor() -> void:
 	await wait(0.5)
 	var feet: int = roundi(_feet().y)
 	var before: Dictionary[Vector2i, int] = {}
-	_key(KEY_Q, true)
+	_key(KEY_C, true)
 	for turn: int in 12:
 		await _look(dock.basis.get_euler().y + PI + turn * TAU / 12.0, -0.6)
 		var column: Vector2i = _outlined(tool)
@@ -606,7 +606,7 @@ func test_leveling_and_the_harbor() -> void:
 		await wait(1.2)
 		check(tool._words.text in ["Level with your feet", "Nothing to pile up. Dig some first"] or tool._words.text.begins_with("You need") or land.height(column.x, column.y) != before[column],
 				"turn %d says \"%s\"" % [turn, tool._words.text])
-	_key(KEY_Q, false)
+	_key(KEY_C, false)
 	var behind: float = dock.basis.get_euler().y
 	await _look(behind, -1.0)
 	var middle: Vector2 = get_viewport().get_visible_rect().get_center()

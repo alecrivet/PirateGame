@@ -1,6 +1,6 @@
 class_name Shovel
 extends Node3D
-## Digs with whatever is in hand, if its data says it can: left click digs, right click piles up and Q
+## Digs with whatever is in hand, if its data says it can: left click digs, right click piles up and C
 ## levels to where you stand. Hold to keep going. Outlines the block that would change, in red with the
 ## reason if it can't.
 
@@ -62,7 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				action = DigRules.Action.DIG
 			MOUSE_BUTTON_RIGHT:
 				action = DigRules.Action.RAISE
-	elif event is InputEventKey and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_Q:
+	elif event is InputEventKey and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_C:
 		action = DigRules.Action.LEVEL
 	if action == NONE:
 		return
@@ -144,7 +144,7 @@ func _draw(plan: DigRules.Plan, refusal: String) -> void:
 	var pile: String = "pile up"
 	if plan != null and plan.adds() and plan.item != &"":
 		pile = "pile up %s (%d left)" % [ItemCatalog.kind(plan.item).title.to_lower(), game.items.pack().total(plan.item)]
-	_words.text = refusal if refusal != "" else "Left click: dig    Right click: %s    Q: level" % pile
+	_words.text = refusal if refusal != "" else "Left click: dig    Right click: %s    C: level" % pile
 	_words.modulate = Color(1.0, 0.6, 0.5) if refusal != "" else Color.WHITE
 
 
