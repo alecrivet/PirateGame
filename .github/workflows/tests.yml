@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main, step-1-sail]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download tools
+        shell: powershell
+        run: ./tools/setup.ps1 -SkipTemplates -SkipSteam
+      - name: Run tests
+        run: python tools/test.py
+      - name: Run art tests
+        run: python -m unittest art/test_art.py
+      - name: Run inbox tests
+        run: python -m unittest tools/test_inbox.py

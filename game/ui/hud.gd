@@ -1,0 +1,39 @@
+class_name Hud
+extends CanvasLayer
+## Prompts and short messages during play.
+
+var game: Game
+
+var _prompt: Label = Label.new()
+var _notice: Label = Label.new()
+
+
+func _ready() -> void:
+	for label: Label in [_prompt, _notice]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 22)
+		label.add_theme_constant_override("outline_size", 8)
+		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		add_child(label)
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 90)
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
+	_notice.grow_horizontal = Control.GROW_DIRECTION_BOTH
+
+
+func _process(_delta: float) -> void:
+	_prompt.text = "E: " + game.interaction.prompt if game.interaction.prompt != "" else ""
+	_notice.text = _notice_text()
+
+
+func _notice_text() -> String:
+	if game.player == null:
+		return "Joining..." if game.net.is_active() else ""
+	var ship: Ship = game.player.motor.ship
+	if ship == null:
+		return ""
+	if ship.state.aground:
+		return "Aground! Furl the sail to drift free." if ship.state.sail > 0.01 else "Drifting free..."
+	if game.player.is_steering():
+		return "A and D to steer"
+	return ""

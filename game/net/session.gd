@@ -1,0 +1,242 @@
+class_name Session
+extends Node
+## Who is in the game. Handles joining, refusing, leaving and lost connections.
+## Works the same over any MultiplayerPeer. The host is always player 1.
+
+signal joined()
+signal left(reason: String)
+signal player_added(id: int)
+signal player_removed(id: int)
+
+const VERSION: String = "0.1.0"
+const DEFAULT_PORT: int = 27777
+const MAX_PLAYERS: int = 10
+const MAX_NAME_LENGTH: int = 20
+const BEAT_SECONDS: float = 0.5
+const SILENCE_LIMIT: float = 5.0
+const JOIN_LIMIT: float = 5.0
+
+var players: Dictionary[int, PlayerInfo] = {}
+## Replaced only by tests.
+var version: String = VERSION
+## Stops all sending, as if this PC had crashed. Used only by tests.
+var muted: bool = false
+
+var _active: bool = false
+var _hosting: bool = false
+var _joining: bool = false
+var _refusal: String = ""
+var _name: String = ""
+## Accepted players whose connection is still finishing.
+var _expected: Dictionary[int, PlayerInfo] = {}
+var _heard: Dictionary[int, float] = {}
+var _time: float = 0.0
+var _next_beat: float = 0.0
+
+
+func _ready() -> void:
+	var api: SceneMultiplayer = _api()
+	api.auth_timeout = JOIN_LIMIT
+	api.peer_authenticating.connect(_on_authenticating)
+	api.peer_connected.connect(_on_peer_connected)
+	api.peer_disconnected.connect(_on_peer_disconnected)
+	api.connection_failed.connect(func() -> void: _end("Couldn't reach the host."))
+	api.server_disconnected.connect(func() -> void: _end("The host closed the game."))
+
+
+func host(peer: MultiplayerPeer, player_name: String) -> void:
+	if peer == null:
+		_active = true
+		_end("Couldn't start hosting. Another copy of the game may already be hosting on this PC.")
+		return
+	_start(peer, player_name, true)
+	_add(_new_player(1, player_name))
+	joined.emit()
+
+
+func join(peer: MultiplayerPeer, player_name: String) -> void:
+	if peer == null:
+		_active = true
+		_end("Couldn't reach the host.")
+		return
+	_start(peer, player_name, false)
+	_joining = true
+
+
+func leave(reason: String = "") -> void:
+	_end(reason)
+
+
+func is_active() -> bool:
+	return _active
+
+
+func is_host() -> bool:
+	return _active and _hosting
+
+
+func my_id() -> int:
+	return multiplayer.get_unique_id() if _active else 0
+
+
+func _process(delta: float) -> void:
+	if not _active:
+		return
+	_time += delta
+	if _joining:
+		if _time > JOIN_LIMIT:
+			_end("Couldn't reach the host.")
+		return
+	if _time >= _next_beat and not muted:
+		_next_beat = _time + BEAT_SECONDS
+		_beat.rpc()
+	for id: int in _heard.keys():
+		if _time - _heard[id] > SILENCE_LIMIT:
+			_heard.erase(id)
+			if not _hosting:
+				_end("Lost the connection to the host.")
+				return
+			multiplayer.multiplayer_peer.disconnect_peer(id, true)
+			_remove(id)
+
+
+func _start(peer: MultiplayerPeer, player_name: String, hosting: bool) -> void:
+	_end("")
+	_name = player_name
+	_hosting = hosting
+	_refusal = ""
+	_time = 0.0
+	_next_beat = 0.0
+	_active = true
+	_api().auth_callback = _on_greeting if hosting else _on_answer
+	multiplayer.multiplayer_peer = peer
+
+
+func _end(reason: String) -> void:
+	if not _active:
+		return
+	_active = false
+	_joining = false
+	_hosting = false
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	_expected.clear()
+	_heard.clear()
+	for id: int in players.keys():
+		_remove(id)
+	left.emit(reason)
+
+
+# --- Joining: the client greets, the host answers with a welcome or a reason ---
+
+func _on_authenticating(id: int) -> void:
+	if not _hosting:
+		_send(id, {"version": version, "name": _name})
+
+
+func _on_greeting(id: int, bytes: PackedByteArray) -> void:
+	var greeting: Dictionary = _read(bytes)
+	if not greeting.get("version") is String or not greeting.get("name") is String:
+		multiplayer.multiplayer_peer.disconnect_peer(id)
+		return
+	if greeting["version"] != version:
+		_send(id, {"refused": "This game is version %s. The host has %s." % [greeting["version"], version]})
+	elif players.size() + _expected.size() >= MAX_PLAYERS:
+		_send(id, {"refused": "This game is full (%d players)." % MAX_PLAYERS})
+	else:
+		_expected[id] = _new_player(id, greeting["name"])
+		_send(id, {"welcome": true})
+		_api().complete_auth(id)
+
+
+func _on_answer(id: int, bytes: PackedByteArray) -> void:
+	var answer: Dictionary = _read(bytes)
+	if answer.get("refused") is String:
+		# Ending here would close the connection while it is still being read.
+		_end.call_deferred(answer["refused"])
+	else:
+		_api().complete_auth(id)
+
+
+func _on_peer_connected(id: int) -> void:
+	_heard[id] = _time
+	if _hosting and _expected.has(id):
+		var info: PlayerInfo = _expected[id]
+		_expected.erase(id)
+		_add(info)
+		_share_roster()
+
+
+func _on_peer_disconnected(id: int) -> void:
+	_heard.erase(id)
+	_expected.erase(id)
+	if _hosting:
+		_remove(id)
+
+
+# --- Roster ---
+
+func _new_player(id: int, player_name: String) -> PlayerInfo:
+	var info: PlayerInfo = PlayerInfo.new()
+	info.id = id
+	info.name = player_name.left(MAX_NAME_LENGTH)
+	var used: Array = (players.values() + _expected.values()).map(
+			func(other: PlayerInfo) -> int: return other.color_index)
+	while info.color_index in used:
+		info.color_index += 1
+	return info
+
+
+func _add(info: PlayerInfo) -> void:
+	players[info.id] = info
+	player_added.emit(info.id)
+
+
+func _remove(id: int) -> void:
+	if players.erase(id):
+		player_removed.emit(id)
+		if _hosting:
+			_share_roster()
+
+
+func _share_roster() -> void:
+	_receive_roster.rpc(players.values().map(func(p: PlayerInfo) -> Dictionary: return p.to_data()))
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_roster(entries: Array) -> void:
+	var present: Dictionary[int, bool] = {}
+	for entry: Dictionary in entries:
+		var info: PlayerInfo = PlayerInfo.from_data(entry)
+		present[info.id] = true
+		if not players.has(info.id):
+			_add(info)
+	for id: int in players.keys():
+		if not present.has(id):
+			_remove(id)
+	if _joining:
+		_joining = false
+		joined.emit()
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _beat() -> void:
+	_heard[multiplayer.get_remote_sender_id()] = _time
+
+
+# --- Helpers ---
+
+func _api() -> SceneMultiplayer:
+	return multiplayer as SceneMultiplayer
+
+
+func _send(id: int, message: Dictionary) -> void:
+	_api().send_auth(id, JSON.stringify(message).to_utf8_buffer())
+
+
+func _read(bytes: PackedByteArray) -> Dictionary:
+	var json: JSON = JSON.new()
+	if json.parse(bytes.get_string_from_utf8()) == OK and json.data is Dictionary:
+		return json.data
+	return {}

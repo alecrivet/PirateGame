@@ -1,0 +1,121 @@
+extends Node
+## Entry point: opens the menu, starts games, and passes on the mouse and keys.
+##   --host [--port=N]        start hosting straight away
+##   --join=ADDRESS:PORT      join straight away
+##   --name=X                 player name
+##   --spawn=sloop            start aboard instead of on the dock
+##   --hour=H                 stop the sky at this hour, 0 to 24
+##   --robot=ROLE             let a robot play: still, walk, steer, island_a or island_b
+##   --quit-after=SECONDS     close by itself
+##   --report=PATH            write what happened as JSON when closing
+##   --linger=SECONDS         after reporting, wait this long before leaving
+
+var _world: World = World.new()
+var _game: Game = Game.new(_world)
+var _menu: TrialMenu
+var _left_reason: String = ""
+var _recorder: Recorder = null
+var _sea_sound: SeaSound = SeaSound.new()
+
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	_game.start_aboard = Options.text("spawn") == "sloop"
+	add_child(_game)
+	add_child(_sea_sound)
+	var ocean: Ocean = Ocean.new()
+	ocean.clock = _game.clock
+	add_child(ocean)
+	var sky: DayNight = DayNight.new()
+	sky.clock = _game.clock
+	sky.fixed_hour = Options.number("hour", -1.0)
+	add_child(sky)
+	var hud: Hud = Hud.new()
+	hud.game = _game
+	add_child(hud)
+	_game.net.left.connect(_on_left)
+	_game.started.connect(func() -> void:
+		_menu.hide()
+		if not Options.has("shot") and not Options.has("robot"):
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	_menu = TrialMenu.new()
+	_menu.net = _game.net
+	_menu.clock = _game.clock
+	add_child(_menu)
+	if Options.has("robot"):
+		var robot: Robot = Robot.new()
+		robot.game = _game
+		robot.role = Options.text("robot")
+		add_child(robot)
+	if Options.has("report"):
+		_recorder = Recorder.new()
+		_recorder.game = _game
+		add_child(_recorder)
+	if Options.has("shot") or Options.has("robot"):
+		# Nobody is listening, and it would disturb whoever is using the PC.
+		AudioServer.set_bus_mute(0, true)
+	if Options.has("shot"):
+		add_child(ScreenshotTaker.new())
+		if Options.has("at"):
+			_world.watched = [Options.vector("at", Vector3.ZERO), Options.vector("look", Vector3.ZERO)]
+			_world.set_anchors([])
+	if Options.has("quit-after"):
+		get_tree().create_timer(Options.number("quit-after")).timeout.connect(_quit)
+	var player_name: String = Options.text("name", "Pirate")
+	if Options.has("host"):
+		_game.net.host(Transport.direct_host(int(Options.number("port", Session.DEFAULT_PORT))), player_name)
+	elif Options.has("join"):
+		var target: String = Options.text("join")
+		_game.net.join(Transport.direct_client(target.get_slice(":", 0), target.get_slice(":", 1).to_int()), player_name)
+
+
+func _on_left(reason: String) -> void:
+	_left_reason = reason
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_menu.show()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _game.player == null:
+		return
+	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if event is InputEventMouseMotion and captured:
+		_game.player.camera.turn((event as InputEventMouseMotion).relative)
+	elif event is InputEventMouseButton and event.is_pressed():
+		match (event as InputEventMouseButton).button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				_game.player.camera.zoom(-0.5)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				_game.player.camera.zoom(0.5)
+			MOUSE_BUTTON_LEFT:
+				if not _menu.visible:
+					Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
+		match (event as InputEventKey).physical_keycode:
+			KEY_E:
+				if captured:
+					_game.use()
+			KEY_ESCAPE:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else Input.MOUSE_MODE_CAPTURED
+				_menu.visible = captured
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_quit()
+
+
+func _quit() -> void:
+	if Options.has("report"):
+		var report: Dictionary = _recorder.report()
+		report["names"] = _game.net.players.values().map(func(p: PlayerInfo) -> String: return p.name)
+		report["left"] = _left_reason
+		var file: FileAccess = FileAccess.open(Options.text("report"), FileAccess.WRITE)
+		file.store_string(JSON.stringify(report, "\t"))
+		file.close()
+		await get_tree().create_timer(Options.number("linger")).timeout
+	_game.net.leave()
+	# Godot reports a leak if a sound is still being mixed when it closes.
+	_sea_sound.stop()
+	await get_tree().create_timer(0.1).timeout
+	get_tree().quit()
