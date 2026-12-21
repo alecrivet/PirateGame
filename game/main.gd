@@ -22,8 +22,10 @@ func _ready() -> void:
 	_game.start_aboard = Options.text("spawn") == "sloop"
 	add_child(_game)
 	add_child(PlainSky.new())
-	add_child(PlainSea.new())
 	add_child(_sea_sound)
+	var ocean: Ocean = Ocean.new()
+	ocean.clock = _game.clock
+	add_child(ocean)
 	var hud: Hud = Hud.new()
 	hud.game = _game
 	add_child(hud)
