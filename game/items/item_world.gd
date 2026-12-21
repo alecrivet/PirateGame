@@ -52,6 +52,11 @@ func pack() -> Storage:
 	return place(BACKPACK)
 
 
+## Anyone's backpack on the host. Elsewhere only your own is known.
+func pack_of(player: int) -> Storage:
+	return _packs.get(player)
+
+
 func hold(ship_id: int) -> Storage:
 	return _holds.get(ship_id)
 
@@ -193,7 +198,7 @@ func _pick_up(drop_id: int) -> void:
 	var found: DroppedItem = drops.get(drop_id)
 	if not game.net.is_host() or state == null or found == null or not _packs.has(asker):
 		return
-	if _distance_between(_world_place(state), found) > _reach + LEEWAY:
+	if _distance_between(game.world_place(state), found) > _reach + LEEWAY:
 		return
 	var left: int = _packs[asker].add(found.stack)
 	if left == found.stack.count:
@@ -230,7 +235,7 @@ func _put_down(stack: ItemStack, state: PlayerState) -> void:
 			if absf(deck_y - state.position.y) <= STEP or (spot == state.position and is_finite(deck_y)):
 				_add_drop.rpc(_last_drop, stack.to_data(), Vector3(spot.x, deck_y, spot.z), state.ship_id, false)
 				return
-	var feet: Vector3 = _world_place(state)
+	var feet: Vector3 = game.world_place(state)
 	var spot: Vector3 = feet + aside
 	var y: float = _surface(spot)
 	if not absf(y - feet.y) <= STEP:
@@ -358,11 +363,6 @@ func _draw_drops() -> void:
 	var time: float = game.clock.render_time()
 	for drop: DroppedItem in drops.values():
 		drop.draw(time)
-
-
-func _world_place(state: PlayerState) -> Vector3:
-	var ship: Ship = game.ships.get(state.ship_id)
-	return ship.pose() * state.position if ship != null else state.position
 
 
 func _is_at_hatch(state: PlayerState, ship_id: int, reach: float) -> bool:

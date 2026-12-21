@@ -20,7 +20,8 @@ func test_a_late_joiner_gets_the_time_the_ship_and_the_roster() -> void:
 	var names: Array = late.net.players.values().map(func(p: PlayerInfo) -> String: return p.name)
 	names.sort()
 	equal(names, ["Client0", "Host", "Late Larry"], "everyone, with tidy names")
-	var behind: float = host.clock.now() - late.clock.render_time()
+	await late.drawn
+	var behind: float = host.ships[1].state.time - late.clock.render_time()
 	var truth: Vector2 = host.ships[1].state.position - host.ships[1].state.forward() * host.ships[1].state.speed * behind
 	near(truth.distance_to(late.ships[1].state.position), 0.0, 0.5, "the ship is where the host has it")
 
@@ -56,7 +57,7 @@ func test_twenty_quick_joins_and_leaves_leave_nobody_behind() -> void:
 		await wait(0.03 * (i % 10))
 		visitor.net.leave()
 	check(await until(func() -> bool: return host.net.players.size() == 1 and host.net._expected.is_empty(), 8.0),
-			"only the host is left, not %d players" % host.net.players.size())
+			"only the host is left, not %d players and %d on their way" % [host.net.players.size(), host.net._expected.size()])
 	equal(host.remotes.size(), 0, "no extra pirates")
 	var last: Game = _join(true, "Last")
 	check(await until(func() -> bool: return last.player != null, 5.0), "there's still room")

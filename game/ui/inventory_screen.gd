@@ -82,6 +82,7 @@ func _ready() -> void:
 	game.items.hold_opened.connect(open)
 	game.net.left.connect(func(_reason: String) -> void: _set_open(false))
 	game.started.connect(_refresh)
+	game.started.connect(func() -> void: game.hands.choose(chosen))
 	_set_open(false)
 	_choose(0)
 
@@ -158,6 +159,7 @@ func _choose(slot: int) -> void:
 	chosen = slot
 	for i: int in _hotbar.get_child_count():
 		(_hotbar.get_child(i) as SlotView).choose(i == slot)
+	game.hands.choose(slot)
 	_show_hint()
 
 
@@ -187,6 +189,9 @@ func _show_hint() -> void:
 	if game.player != null and not is_open and game.items.can_use(chosen):
 		var kind: ItemKind = ItemCatalog.kind(_held(ItemWorld.BACKPACK, chosen).kind)
 		_hint.text = "F: %s %s" % [kind.verb(), kind.title]
+	var held: ItemStack = _held(ItemWorld.BACKPACK, chosen)
+	if held != null and not is_open and game.guns.gun(held.kind) != null:
+		_hint.text = "Click: fire %s" % ItemCatalog.kind(held.kind).title
 
 
 func _held(where: int, slot: int) -> ItemStack:

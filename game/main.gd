@@ -45,6 +45,9 @@ func _ready() -> void:
 	var arrival: ArrivalTitle = ArrivalTitle.new()
 	arrival.game = _game
 	add_child(arrival)
+	var aim: AimView = AimView.new()
+	aim.game = _game
+	hud.add_child(aim)
 	var inventory: InventoryScreen = InventoryScreen.new()
 	inventory.game = _game
 	add_child(inventory)
@@ -139,7 +142,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_game.player.camera.zoom(0.5)
 			MOUSE_BUTTON_LEFT:
-				if not _pause.visible:
+				if captured:
+					_game.guns.pull_trigger()
+				elif not _pause.visible:
 					MouseGrab.hold()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		match (event as InputEventKey).physical_keycode:
