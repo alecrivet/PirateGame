@@ -1,0 +1,53 @@
+class_name CameraRig
+extends Camera3D
+## Follows the player from behind. On a ship it turns with the ship but only partly rocks with it.
+
+const NEAREST: float = 2.0
+const FARTHEST: float = 12.0
+const HEAD: float = 1.7
+const MAX_PITCH: float = 1.45
+
+## Relative to the ship when aboard.
+var yaw: float = 0.0
+var pitch: float = -0.25
+var distance: float = 6.0
+## Share of the ship's rocking the camera copies, from 0 (steady) to 1.
+var rocking: float = 0.3
+var sensitivity: float = 0.0025
+
+
+func _init() -> void:
+	far = 3000.0
+	top_level = true
+
+
+func turn(mouse: Vector2) -> void:
+	yaw = wrapf(yaw - mouse.x * sensitivity, -PI, PI)
+	pitch = clampf(pitch - mouse.y * sensitivity, -MAX_PITCH, 0.9)
+
+
+func zoom(steps: float) -> void:
+	distance = clampf(distance + steps, NEAREST, FARTHEST)
+
+
+## Boarding or leaving a ship must not swing the view, so the angle is converted.
+func change_ship(from: Ship, to: Ship) -> void:
+	if from != null:
+		yaw -= from.state.heading
+	if to != null:
+		yaw += to.state.heading
+	yaw = wrapf(yaw, -PI, PI)
+
+
+func follow(feet: Vector3, ship: Ship) -> void:
+	var base: Basis = Basis.IDENTITY
+	if ship != null:
+		base = Basis(ship.facing().get_rotation_quaternion().slerp(ship.pose().basis.get_rotation_quaternion(), rocking))
+	basis = base * Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+	var head: Vector3 = feet + base.y * HEAD
+	var wanted: Vector3 = head + basis.z * distance
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(head, wanted)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		wanted = head + basis.z * maxf(head.distance_to(hit["position"]) - 0.3, 0.3)
+	position = wanted

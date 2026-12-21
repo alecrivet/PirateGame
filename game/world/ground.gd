@@ -1,0 +1,76 @@
+class_name Ground
+extends Node3D
+## The land, as the rest of the game sees it. FlatGround is a stand-in for testing;
+## the real World extends this too, by overriding the four methods marked "Override".
+
+const DOCK_WIDTH: float = 4.0
+const DOCK_LENGTH: float = 16.0
+## Gap between the dock and a ship at its berth: an easy hop.
+const BERTH_GAP: float = 0.6
+
+
+## Override. Middle of the dock's shore end, on its top surface, with -Z pointing out to sea.
+func dock_transform() -> Transform3D:
+	return Transform3D.IDENTITY
+
+
+## Override. True where the seabed or land rises above -draft.
+func is_land(_point: Vector2, _draft: float) -> bool:
+	return false
+
+
+## Override. Keep land loaded around all of these places at once.
+func set_anchors(_positions: Array[Vector3]) -> void:
+	pass
+
+
+## Override. True once a player can stand here without falling through.
+func is_ready_at(_position: Vector3) -> bool:
+	return true
+
+
+## True where a ship can't float, counting the dock.
+func is_blocked(point: Vector2, draft: float) -> bool:
+	var dock: Vector3 = dock_transform().affine_inverse() * Vector3(point.x, dock_transform().origin.y, point.y)
+	if absf(dock.x) <= DOCK_WIDTH / 2.0 and dock.z <= 0.0 and dock.z >= -DOCK_LENGTH:
+		return true
+	return is_land(point, draft)
+
+
+## Where new players stand, facing the sea.
+func dock_spawn() -> Transform3D:
+	return dock_transform() * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.05, -6.0))
+
+
+func bell_position() -> Vector3:
+	return dock_transform() * Vector3(1.6, 0.0, -14.0)
+
+
+## Middle of a ship tied up on the left of the dock, pointing out to sea.
+func berth_position(ship_width: float) -> Vector2:
+	var at: Vector3 = dock_transform() * Vector3(-(DOCK_WIDTH + ship_width) / 2.0 - BERTH_GAP, 0.0, -10.0)
+	return Vector2(at.x, at.z)
+
+
+func berth_heading() -> float:
+	var out: Vector3 = -dock_transform().basis.z
+	return atan2(out.x, -out.z)
+
+
+## Adds the dock's model and solid parts. Call once dock_transform() is known.
+func add_dock() -> void:
+	var dock: StaticBody3D = StaticBody3D.new()
+	dock.transform = dock_transform()
+	dock.add_child(VoxelModels.create(&"dock"))
+	_add_box(dock, Vector3(DOCK_WIDTH, 0.5, DOCK_LENGTH), Vector3(0.0, -0.25, -DOCK_LENGTH / 2.0))
+	_add_box(dock, Vector3(0.3, 2.0, 0.3), Vector3(1.6, 1.0, -14.0))
+	add_child(dock)
+
+
+func _add_box(body: StaticBody3D, size: Vector3, center: Vector3) -> void:
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = size
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = box
+	shape.position = center
+	body.add_child(shape)
