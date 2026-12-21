@@ -34,7 +34,7 @@ func step(state: ShipState, delta: float, is_blocked: Callable) -> void:
 		var target: float = state.sail * _max_speed
 		var seconds: float = _speed_up if target > state.speed else _slow_down
 		state.speed = lerpf(state.speed, target, 1.0 - exp(-delta / seconds))
-	var heading: float = state.heading + state.rudder * _turn * state.speed / _max_speed * delta
+	var heading: float = state.heading + turn_rate(state) * delta
 	var position: Vector2 = state.position + Vector2(sin(heading), -cos(heading)) * state.speed * delta
 	if touching(position, heading, is_blocked) == 0:
 		state.position = position
@@ -46,6 +46,11 @@ func step(state: ShipState, delta: float, is_blocked: Callable) -> void:
 		state.aground = true
 		state.backed = 0.0
 		state.pivoted = 0.0
+
+
+## Radians per second, clockwise. A ship needs speed to turn.
+func turn_rate(state: ShipState) -> float:
+	return state.rudder * _turn * state.speed / _max_speed
 
 
 ## How many points around the hull are over something solid.
