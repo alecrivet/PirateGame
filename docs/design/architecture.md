@@ -18,7 +18,9 @@ Every thing has three parts, as `Ship` shows:
 | **Rules**: change the state | `SailModel`, `ShipControl` | No nodes, clock or global chance. Tests and simulations use these |
 | **Node**: draws the state | `Ship` | Decides nothing |
 
-Prefer parts over inheritance: a burning crate is a crate with a `Burning` part, not a `BurningCrate`.
+How things affect each other (conditions, stats, fire that spreads) is in [systems.md](systems.md).
+
+Prefer parts over inheritance: a burning crate is a crate with the condition burning, not a `BurningCrate`.
 
 **When there are many of something**, such as arrows or debris, don't give each a script with `_process`. Keep their states in one array, update them in one loop, and draw them with a `MultiMesh`. Do this above roughly 200, or when a measurement says so.
 

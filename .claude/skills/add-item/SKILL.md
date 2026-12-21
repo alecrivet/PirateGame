@@ -15,4 +15,4 @@ An item is **a model and a data entry**. If you're writing code for one particul
 6. **Build and look.** `python art/build.py`, `python tools/preview.py item_NAME`, then `python tools/check_models.py --chart` and open `out/size-chart.png`. Does it look right beside the pirate and the other items?
 7. **Prove it.** `python tools/test.py items check_models` and `python -m unittest art/test_art.py`. Then start the game, take it from the hold, carry it and drop it.
 
-Items can't be *used* yet. If yours needs that, build "use" as a system for every item of its category, as its own pull request.
+**Food and drink** can do something: add `"use": {"drunk": 1}`, as the `game-systems` skill explains. Players use what's in hand with F. Other categories can't be used yet: build that for the whole category, not for your item.
