@@ -1,5 +1,5 @@
 extends Scenario
-## Two crew members sail the sloop from the dock to island two, using the game's own rules.
+## Two crew members sail the sloop from the dock to the first island it faces, using the game's own rules.
 
 const PILOT: int = 1
 const HAND: int = 2
@@ -109,14 +109,17 @@ func _go_and_use(point: StringName) -> void:
 	_control.use(HAND, point)
 
 
-## The clear water nearest to island two, on the side facing the dock.
+## As close to that island as clear water goes, on the side facing the dock.
 func _place_to_anchor() -> Vector2:
-	var centers: Array[Vector2] = _world.terrain.generator.island_centers()
-	var out: Vector2 = centers[1].direction_to(centers[0])
-	var place: Vector2 = centers[1]
-	while not _has_room(place) and place.distance_to(centers[1]) < centers[0].distance_to(centers[1]):
-		place += out * 2.0
-	return place
+	var stop: Island = _world.terrain.generator.first_stop
+	var out: Vector2 = stop.center.direction_to(ship.position)
+	var away: float = stop.radius + 40.0
+	# There may be ice off the beach.
+	while not _has_room(stop.center + out * away):
+		away += 2.0
+	while _has_room(stop.center + out * (away - 2.0)):
+		away -= 2.0
+	return stop.center + out * away
 
 
 func _has_room(place: Vector2) -> bool:

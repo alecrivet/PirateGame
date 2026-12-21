@@ -20,6 +20,7 @@ All data is in `game/data/`.
 | **To affect whoever is near:** stench, song, warmth, fear | `gives_off` on the condition, a list |
 | **Something in the sea that takes part:** a berg, a wreck | An entry in `prop_things.json`, naming its kind in `things.json` |
 | **A condition you can hear** | `sound` on its look in `effects.json`, made in `art/sounds.py` |
+| **It to come from the world by itself** | `"from": {"swimming": "on"}` on the substance. Swimming is the only source so far, and only players soak it up |
 | **Food or drink** | `"holds": {"rum": 0.33}` in `items.json`, in liters. F uses what's in hand |
 | **To put it on or in a thing** | On the host: `game.conditions.pour(ConditionWorld.player(id), &"on", {&"goo": 0.5})` |
 | **To read a stat** | `game.conditions.stat(&"walk")` for this PC's player |
@@ -40,7 +41,7 @@ and on the condition `slimed`: `"gives_off": [{"substance": "stench", "to": "hea
 - `gives` is the levels when full. Half full is half of it, rounded up.
 - `gives_off` is liters a second for each level, to everything within `reach` meters, but not to itself.
 - **Echoes are quieter.** A thing passing on what gave it the condition can only fill others to `echo` (in `matter.json`) of its own fullness, so a choir always ends.
-- **You get for free:** a swim washes the goo off, friends back away, everyone sees it, late joiners too.
+- **You get for free:** a swim washes the goo off a player, friends back away, everyone sees it, late joiners too.
 
 ## Rules
 
@@ -55,6 +56,6 @@ and on the condition `slimed`: `"gives_off": [{"substance": "stench", "to": "hea
 
 Contact, spills and fire come next, so don't build your own.
 
-Test rules in `test_conditions.gd`, and several PCs in `test_condition_world.gd`.
+Test rules in `test_conditions.gd`, and several PCs in `test_condition_world.gd`. `tools/test_one_system.py` fails if code names a substance, condition or kind of thing, or if a substance or effect goes unused.
 
 Read more only if you need it: [the layers, what's next, how an iceberg sings, and what other games learned](../../../docs/design/systems.md).

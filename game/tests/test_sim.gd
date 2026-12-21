@@ -71,9 +71,9 @@ func test_parses_options() -> void:
 	var options: Dictionary[String, float] = {}
 	equal(SimMain.parse_options("", options), "", "nothing set")
 	equal(options.size(), 0, "nothing set")
-	equal(SimMain.parse_options("ship.max_speed=5,world.island_distance=-2.5", options), "", "two set")
+	equal(SimMain.parse_options("ship.max_speed=5,world.square=-2.5", options), "", "two set")
 	equal(options["ship.max_speed"], 5.0, "first")
-	equal(options["world.island_distance"], -2.5, "second")
+	equal(options["world.square"], -2.5, "second")
 
 
 func test_bad_options_are_explained() -> void:
