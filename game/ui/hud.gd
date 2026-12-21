@@ -73,4 +73,6 @@ func _sea_title_text(delta: float) -> String:
 	if game.player == null:
 		return ""
 	var place: Vector3 = game.player.motor.world_position()
-	return _sea_titles.step(Vector2(place.x, place.z), delta)
+	var at: Vector2 = Vector2(place.x, place.z)
+	# The sea's biomes carry on under the islands, where nobody should read about them.
+	return "" if game.ground.is_land(at, 0.0) else _sea_titles.step(at, delta)
