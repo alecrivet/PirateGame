@@ -5,5 +5,8 @@
 	"sail_loudness": 0.8,
 	"sail_full_distance": 10.0,
 	"sail_heard_within": 80.0,
-	"sail_rest_seconds": 0.3
+	"sail_rest_seconds": 0.3,
+	"gun_loudness": 0.9,
+	"gun_full_distance": 14.0,
+	"gun_heard_within": 200.0
 }
