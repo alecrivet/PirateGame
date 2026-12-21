@@ -1,48 +1,29 @@
-extends TestCase
+extends NetTestCase
 ## Real sessions talking over localhost, all inside one process.
 
 const REAL_TIME := true
 const SHARDS := 4
 
-var _port: int = 28100 + 100 * int(Options.number("shard"))
-var _branches: Array[Node] = []
+
+func _init() -> void:
+	port = 28100 + 100 * int(Options.number("shard"))
 
 
-func before_each() -> void:
-	_port += 1
-
-
-func after_each() -> void:
-	for branch: Node in _branches:
-		branch.get_node("Net").leave()
-		get_tree().set_multiplayer(null, branch.get_path())
-		branch.queue_free()
-	_branches.clear()
-	await get_tree().process_frame
-
-
-## Each session gets its own branch of the tree with its own network connection.
 func _session() -> Session:
-	var branch: Node = Node.new()
-	add_child(branch)
-	_branches.append(branch)
-	var api: SceneMultiplayer = SceneMultiplayer.new()
-	get_tree().set_multiplayer(api, branch.get_path())
 	var session: Session = Session.new()
-	session.name = "Net"
-	branch.add_child(session)
+	add_branch(session)
 	return session
 
 
 func _hosted(player_name: String = "Host") -> Session:
 	var session: Session = _session()
-	session.host(Transport.direct_host(_port), player_name)
+	session.host(Transport.direct_host(port), player_name)
 	return session
 
 
 func _joining(player_name: String) -> Session:
 	var session: Session = _session()
-	session.join(Transport.direct_client("127.0.0.1", _port), player_name)
+	session.join(Transport.direct_client("127.0.0.1", port), player_name)
 	return session
 
 
@@ -75,7 +56,7 @@ func test_wrong_version_is_refused() -> void:
 	_hosted()
 	var client: Session = _session()
 	client.version = "0.0.9"
-	client.join(Transport.direct_client("127.0.0.1", _port), "Old")
+	client.join(Transport.direct_client("127.0.0.1", port), "Old")
 	equal(await _reason_after(client, 5.0),
 			"This game is version 0.0.9. The host has %s." % Session.VERSION, "reason")
 
@@ -137,7 +118,7 @@ func test_garbage_greeting_does_not_break_the_host() -> void:
 		get_tree().set_multiplayer(api, branch.get_path())
 		api.auth_callback = func(_id: int, _data: PackedByteArray) -> void: pass
 		api.peer_authenticating.connect(func(id: int) -> void: api.send_auth(id, junk))
-		api.multiplayer_peer = Transport.direct_client("127.0.0.1", _port)
+		api.multiplayer_peer = Transport.direct_client("127.0.0.1", port)
 		await wait(0.5)
 		api.multiplayer_peer.close()
 		get_tree().set_multiplayer(null, branch.get_path())

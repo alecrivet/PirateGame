@@ -33,4 +33,4 @@ def import_project():
     problems = [line for line in output.splitlines() if "ERROR" in line or "Parse Error" in line]
     if code != 0 or problems:
         print(output)
-        sys.exit("The project did not import cleanly.")
+        sys.exit(f"The project did not import cleanly (exit code {code}).")
