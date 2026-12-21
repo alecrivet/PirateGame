@@ -31,6 +31,21 @@ Work that isn't connected yet can still land, but it isn't done. Keep its issue 
 - **Experiments answer one question, then get deleted.** Keep them out of `game/`, and never copy one in. Build the real version from what you learned.
 - **Make a game, not an engine.** Add a setting or system when real content needs it, not before.
 
+## How we run it
+
+Building is nearly free now. Deciding what's worth building, fitting it together and checking it are the slow parts, so that's where the care goes.
+
+- **Every feature earns its place.** Its issue says which goal of the overall design it serves and what players will do differently. If nobody can say, it stays an idea.
+- **Brandon owns the vision.** Changing the overall design takes Brandon's yes. Decisions about saves, networking or anything other people's code relies on go in the design docs, with the reason. For everything else, decide and keep moving.
+- **One planner, many workers.** When several agents build a feature, one splits it up, settles the shared interfaces first and gives each worker its own files. Two tasks that need the same file are one task.
+- **Every task has a finish line.** That's a test that fails before and passes after. People judge how it looks and feels. Never weaken a test or a check to get your work past it.
+- **Don't start what you can't check.** Keep at most one feature per person waiting to be played, however many agents you run.
+- **Green together, not just alone.** Two pull requests that each pass can break the game between them. Check the tests on `main` after you merge. If they're red, fixing that comes before anything else.
+- **New features go in new files.** If everyone keeps editing the same one, such as `game/main.gd`, change how it works so they don't have to.
+- **Same mistake twice? Make it a test,** with an error that says how to fix it. This page is for what a test can't catch.
+- **Agents copy what they see,** so bad code spreads. Clear duplicates and dead code out of your files as you go.
+- **Playing decides.** Play the current build together often. What isn't fun gets changed or cut, however much work went into it.
+
 ## Design
 
 - Whole-game design: `docs/superpowers/specs/2026-12-21-overall-game-design.md`
