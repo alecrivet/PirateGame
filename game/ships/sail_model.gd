@@ -8,14 +8,22 @@ const PIVOT_LIMIT: float = PI / 2.0
 const FURLED: float = 0.01
 
 var _outline: PackedVector2Array
-var _max_speed: float = Tuning.number("ship.max_speed")
-var _speed_up: float = Tuning.number("ship.seconds_to_speed_up")
-var _slow_down: float = Tuning.number("ship.seconds_to_slow_down")
-var _anchor: float = Tuning.number("ship.anchor_deceleration")
-var _turn: float = deg_to_rad(Tuning.number("ship.turn_degrees_per_second"))
-var _rudder: float = Tuning.number("ship.rudder_per_second")
-var _backing: float = Tuning.number("ship.backing_speed")
-var _clear: float = Tuning.number("ship.clear_distance")
+var _max_speed: float:
+	get: return Tuning.number("ship.max_speed")
+var _speed_up: float:
+	get: return Tuning.number("ship.seconds_to_speed_up")
+var _slow_down: float:
+	get: return Tuning.number("ship.seconds_to_slow_down")
+var _anchor: float:
+	get: return Tuning.number("ship.anchor_deceleration")
+var _turn: float:
+	get: return deg_to_rad(Tuning.number("ship.turn_degrees_per_second"))
+var _rudder: float:
+	get: return Tuning.number("ship.rudder_per_second")
+var _backing: float:
+	get: return Tuning.number("ship.backing_speed")
+var _clear: float:
+	get: return Tuning.number("ship.clear_distance")
 
 
 func _init(layout: ShipLayout) -> void:

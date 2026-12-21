@@ -81,7 +81,7 @@ This page is enough to start. Then open **one** guide below. Each is about a pag
 | Props, buildings, creatures, ships, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
 | One thing affecting another: conditions, stats, food, curses, damage over time | `.claude/skills/game-systems/SKILL.md` |
 | Particles, splashes, smoke, flashes | `.claude/skills/vfx/SKILL.md` |
-| Something big, risky or half done: switch it off with a flag | `.claude/skills/feature-flags/SKILL.md` |
+| Switching a mechanic on or off, or tuning a number, while playing. Also for half-done work | `.claude/skills/feature-flags/SKILL.md` |
 | Anything other players must see | `.claude/skills/replication/SKILL.md` |
 | Enemies, crew, robots, finding a way | `.claude/skills/ai-navigation/SKILL.md` |
 | Running or writing tests | `.claude/skills/headless-testing/SKILL.md` |

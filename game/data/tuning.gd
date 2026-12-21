@@ -4,10 +4,15 @@ extends RefCounted
 ## A mistake in a key or file stops the game with a clear message instead of using a wrong number.
 
 static var _numbers: Dictionary[String, float] = {}
+## As the files have them, whatever was changed since.
+static var _usual: Dictionary[String, float] = {}
 static var _files: Dictionary[String, bool] = {}
 
 
+## Ask each time you need it and don't keep the answer: the host can change numbers during play.
 static func number(key: String) -> float:
+	if _numbers.has(key):
+		return _numbers[key]
 	var issue: String = problem(key)
 	if issue != "":
 		_stop(issue)
@@ -24,6 +29,12 @@ static func override(key: String, value: float) -> void:
 	_numbers[key] = value
 
 
+## What the file says, even if it was changed for this run.
+static func usual(key: String) -> float:
+	number(key)
+	return _usual[key]
+
+
 ## Returns what is wrong with a key, or "" if it can be used.
 static func problem(key: String) -> String:
 	var file: String = key.get_slice(".", 0)
@@ -38,6 +49,7 @@ static func problem(key: String) -> String:
 		var values: Dictionary = JSON.parse_string(text)
 		for title: String in values:
 			_numbers["%s.%s" % [file, title]] = values[title]
+			_usual["%s.%s" % [file, title]] = values[title]
 		_files[file] = true
 	if not _numbers.has(key):
 		return "%s.json has no number called \"%s\"" % [file, key.get_slice(".", 1)]
@@ -61,6 +73,7 @@ static func check_text(file_name: String, text: String) -> String:
 
 static func reload() -> void:
 	_numbers.clear()
+	_usual.clear()
 	_files.clear()
 
 
