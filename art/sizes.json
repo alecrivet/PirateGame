@@ -32,6 +32,8 @@
 		"item_stone_axe": "item_one_hand",
 		"item_kitchen_knife": "item_one_hand",
 		"item_club": "item_one_hand",
+		"item_blunderbuss": "item_two_hand",
+		"item_grenade_launcher": "item_two_hand",
 		"item_coconut": "item_small",
 		"item_rum": "item_small"
 	}
