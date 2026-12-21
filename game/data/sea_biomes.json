@@ -19,11 +19,11 @@
 		"swim_pace": 0.8,
 		"colors": ["#1d3f57", "#2c5a76", "#437a94", "#6fa3b8", "#b4d6e0"],
 		"props": {
-			"iceberg_peak": {"spacing": 112.0, "chance": 0.9, "depth": 10.0, "room": 28.0},
-			"iceberg_table": {"spacing": 92.0, "chance": 0.9, "depth": 10.0, "room": 23.0},
-			"iceberg_horns": {"spacing": 92.0, "chance": 0.9, "depth": 10.0, "room": 22.5},
-			"iceberg_block": {"spacing": 68.0, "chance": 0.9, "depth": 7.0, "room": 17.0},
-			"iceberg_floe": {"spacing": 48.0, "chance": 0.9, "depth": 4.0, "room": 12.0}
+			"iceberg_peak": {"spacing": 112.0, "chance": 0.55, "depth": 10.0, "room": 28.0},
+			"iceberg_table": {"spacing": 92.0, "chance": 0.5, "depth": 10.0, "room": 23.0},
+			"iceberg_horns": {"spacing": 92.0, "chance": 0.35, "depth": 10.0, "room": 22.5},
+			"iceberg_block": {"spacing": 68.0, "chance": 0.5, "depth": 7.0, "room": 17.0},
+			"iceberg_floe": {"spacing": 48.0, "chance": 0.45, "depth": 4.0, "room": 12.0}
 		},
 		"creatures": {}
 	}

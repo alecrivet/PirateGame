@@ -306,7 +306,7 @@ func test_a_sloop_can_cross_the_ice() -> void:
 					seen[next] = true
 					queue.append(next)
 		check(crossed, "seed %d: no way across the ice at %s" % [world_seed, middle])
-		check(world.props.near(middle, 100.0).size() >= 6, "seed %d: there is hardly any ice at %s" % [world_seed, middle])
+		check(world.props.near(middle, 100.0).size() >= 3, "seed %d: there is hardly any ice at %s" % [world_seed, middle])
 		world.free()
 
 
