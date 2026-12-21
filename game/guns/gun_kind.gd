@@ -5,6 +5,8 @@ extends RefCounted
 var id: StringName
 ## How many fly out at once.
 var pellets: int
+## Meters across, as drawn.
+var size: float
 ## Degrees each may stray from where you aim.
 var spread: float
 ## Meters per second.

@@ -7,6 +7,6 @@
 	"club": {"name": "Club", "category": "weapon", "weight": 4.0, "stack": 1, "model": "item_club", "about": "The heavy end goes toward the crab.", "start_in_hold": 1},
 	"blunderbuss": {"name": "Blunderbuss", "category": "weapon", "weight": 5.0, "stack": 1, "model": "item_blunderbuss", "about": "Loud at the front, sore at the shoulder.", "start_in_hold": 1},
 	"grenade_launcher": {"name": "Grenade launcher", "category": "weapon", "weight": 8.0, "stack": 1, "model": "item_grenade_launcher", "about": "Point it at somebody else's ship.", "start_in_hold": 1},
-	"coconut": {"name": "Coconut", "category": "food", "weight": 0.5, "stack": 10, "model": "item_coconut", "about": "Lunch, if you can open it.", "start_in_pack": 2},
-	"rum": {"name": "Rum", "category": "drink", "weight": 1.0, "stack": 6, "model": "item_rum", "about": "Made from molasses. Best shared.", "start_in_hold": 6, "start_in_pack": 1}
+	"coconut": {"name": "Coconut", "category": "food", "weight": 0.5, "stack": 10, "model": "item_coconut", "about": "Lunch, if you can open it. Settles the stomach.", "use": {"drunk": -1}, "start_in_pack": 2},
+	"rum": {"name": "Rum", "category": "drink", "weight": 1.0, "stack": 6, "model": "item_rum", "about": "Made from molasses. Best shared.", "use": {"drunk": 1}, "start_in_hold": 6, "start_in_pack": 1}
 }

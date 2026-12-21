@@ -4,7 +4,7 @@ extends RefCounted
 
 const PATH: String = "res://data/guns.json"
 ## All are required. The first group must be above zero.
-const ABOVE_ZERO: Array[String] = ["pellets", "speed", "range", "reload"]
+const ABOVE_ZERO: Array[String] = ["pellets", "size", "speed", "range", "reload"]
 const NUMBERS: Array[String] = ["spread", "drop", "fuse", "bounce", "blast", "push", "kick"]
 
 static var _kinds: Dictionary[StringName, GunKind] = {}

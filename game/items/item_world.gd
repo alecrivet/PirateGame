@@ -123,6 +123,12 @@ func drop(from: int, slot: int, count: int) -> void:
 		_drop.rpc_id(1, from, slot, count, _seen(from, slot))
 
 
+## Eats or drinks one from the backpack.
+func use(slot: int) -> void:
+	if _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).use.is_empty():
+		_use.rpc_id(1, slot, _seen(BACKPACK, slot))
+
+
 func pick_up(drop_id: int) -> void:
 	_pick_up.rpc_id(1, drop_id)
 
@@ -168,6 +174,16 @@ func _drop(from: int, slot: int, count: int, kind: StringName) -> void:
 	if stack != null:
 		_share(asker, [from])
 		_put_down(stack, state)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _use(slot: int, kind: StringName) -> void:
+	var asker: int = multiplayer.get_remote_sender_id()
+	if not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).use.is_empty():
+		return
+	_packs[asker].take(slot, 1)
+	game.conditions.change(asker, ItemCatalog.kind(kind).use)
+	_share(asker, [BACKPACK])
 
 
 @rpc("any_peer", "call_local", "reliable")

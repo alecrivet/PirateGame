@@ -34,6 +34,9 @@ func _ready() -> void:
 	var hud: Hud = Hud.new()
 	hud.game = _game
 	add_child(hud)
+	var aim: AimView = AimView.new()
+	aim.game = _game
+	hud.add_child(aim)
 	var inventory: InventoryScreen = InventoryScreen.new()
 	inventory.game = _game
 	add_child(inventory)
@@ -100,7 +103,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_game.player.camera.zoom(0.5)
 			MOUSE_BUTTON_LEFT:
-				if not _menu.visible:
+				if captured:
+					_game.guns.pull_trigger()
+				elif not _menu.visible:
 					MouseGrab.hold()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		match (event as InputEventKey).physical_keycode:

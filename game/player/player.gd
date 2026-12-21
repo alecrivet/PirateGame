@@ -17,8 +17,11 @@ var read_input: Callable = _read_keyboard
 var ground: Ground
 var frozen: bool = true
 var aiming: bool = false
+## How many degrees they wander off course, walking or steering.
+var stagger: float = 0.0
 
 var _facing: float = 0.0
+var _wander: float = 0.0
 var _speed: float = 0.0
 var _face_shot: float = 0.0
 var _last_ship: Ship = null
@@ -43,7 +46,7 @@ func step(delta: float) -> MoveInput:
 		if not ground.is_ready_at(motor.world_position()):
 			return MoveInput.new()
 		frozen = false
-	var input: MoveInput = read_input.call()
+	var input: MoveInput = _sway(read_input.call(), delta)
 	var asked: MoveInput = input
 	if is_steering():
 		input = MoveInput.new()
@@ -59,6 +62,21 @@ func step(delta: float) -> MoveInput:
 	_before = _after
 	_after = _own_position()
 	return asked
+
+
+## Bends what someone asks for, first one way and then the other, so they can fight it.
+func _sway(input: MoveInput, delta: float) -> MoveInput:
+	if stagger == 0.0:
+		return input
+	_wander += delta
+	var angle: float = deg_to_rad(stagger) * (sin(_wander * 1.3) + sin(_wander * 2.1)) / 2.0
+	var bent: MoveInput = MoveInput.new()
+	bent.direction = input.direction.rotated(angle)
+	if is_steering():
+		bent.direction = Vector2(clampf(input.direction.x + sin(angle), -1.0, 1.0), input.direction.y)
+	bent.run = input.run
+	bent.jump = input.jump
+	return bent
 
 
 ## Draws between the last two steps, so motion is smooth at any frame rate.

@@ -267,7 +267,7 @@ func test_full_backpack_leaves_the_rest() -> void:
 	await _start(0, false)
 	host.items.pack().add(ItemStack.new(&"club", 40))
 	host.items.pack().add(ItemStack.new(&"rum", 4))
-	host.items._put_down(ItemStack.new(&"rum", 5), host.items._state_of(1))
+	host.items._put_down(ItemStack.new(&"rum", 5), host.state_of(1))
 	await wait(0.2)
 	var drop_id: int = host.items.drops.keys()[0]
 	host.items.pick_up(drop_id)

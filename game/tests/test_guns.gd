@@ -6,7 +6,7 @@ const STEP := Pellet.STEP
 
 func _gun(changes: Dictionary = {}) -> GunKind:
 	var kind: GunKind = GunKind.new()
-	var settings: Dictionary = {"pellets": 1, "spread": 0.0, "speed": 20.0, "drop": 0.0, "range": 10.0,
+	var settings: Dictionary = {"pellets": 1, "size": 0.1, "spread": 0.0, "speed": 20.0, "drop": 0.0, "range": 10.0,
 			"fuse": 0.0, "bounce": 0.0, "blast": 0.0, "push": 1.0, "kick": 1.0, "reload": 1.0}
 	settings.merge(changes, true)
 	for key: String in settings:

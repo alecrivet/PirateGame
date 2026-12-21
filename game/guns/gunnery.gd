@@ -14,7 +14,7 @@ const GIRTH: float = 0.45
 ## Whoever is thrown also goes up by this share, or their feet would just drag.
 const LIFT: float = 0.45
 ## Nobody is thrown faster than this, however many pellets hit.
-const FASTEST: float = 24.0
+const FASTEST: float = 18.0
 ## The network may bring two shots a little closer together than they were fired.
 const LEEWAY: float = 0.1
 const FARTHEST_AIM: float = 150.0

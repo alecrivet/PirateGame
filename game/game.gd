@@ -19,6 +19,7 @@ var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
 var hands: Hands
 var guns: Gunnery
+var conditions: ConditionWorld
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -50,6 +51,10 @@ func _init(land: Ground = null) -> void:
 	add_child(hands)
 	guns = Gunnery.new(self)
 	add_child(guns)
+	add_child(GunShow.new(self))
+	conditions = ConditionWorld.new(self)
+	add_child(conditions)
+	add_child(PlayerEffects.new(self))
 
 
 func use() -> void:
@@ -66,13 +71,6 @@ func use() -> void:
 			items.pick_up(interaction.target)
 		&"hold":
 			items.hold_opened.emit(interaction.ship.state.id)
-
-
-## Where a player is, or null if they haven't arrived yet. On the host, others are a moment behind.
-func state_of(id: int) -> PlayerState:
-	if id == net.my_id():
-		return player.current_state(0.0) if player != null else null
-	return remotes[id].latest if remotes.has(id) else null
 
 
 ## A player's feet in the world.
@@ -104,7 +102,10 @@ func _physics_process(delta: float) -> void:
 		_try_to_start()
 		return
 	ground.set_anchors(_places())
-	player.motor.pace = items.pace()
+	player.motor.pace = items.pace() * conditions.stat(&"walk")
+	player.motor.spring = conditions.stat(&"jump")
+	player.stagger = conditions.stat(&"stagger")
+	player.aiming = guns.own_gun() != null
 	var asked: MoveInput = player.step(delta)
 	interaction = items.choose(Interaction.find(player, ships, ground))
 	_since_send += delta
@@ -123,6 +124,13 @@ func _process(delta: float) -> void:
 	for remote: RemotePlayer in remotes.values():
 		remote.draw(time, delta)
 	drawn.emit()
+
+
+## What a player last said about themselves, or null if they haven't arrived yet.
+func state_of(id: int) -> PlayerState:
+	if id == net.my_id():
+		return player.current_state(0.0) if player != null else null
+	return remotes[id].latest if remotes.has(id) else null
 
 
 # --- Ships ---

@@ -297,3 +297,47 @@ func test_sailing_and_swimming_with_cargo() -> void:
 	check(game.items.drops.values().any(func(d: DroppedItem) -> bool: return d.afloat), "it floats")
 	await _tap(KEY_E)
 	equal(_carried(&"coconut"), 2, "and can be fished out")
+
+
+func test_drinking_then_falling_in() -> void:
+	await _open_game()
+	await _host()
+	var rum: int = game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"rum")
+	await _tap(KEY_1 + rum as Key)
+	await _tap(KEY_F)
+	equal(game.items.pack().total(&"rum"), 0, "drank it")
+	equal(_matters(), [&"drunk"], "and feels it")
+	var dock: Transform3D = game.ground.dock_transform()
+	check(await _walk(func() -> Vector3: return dock * Vector3(12, 0, -10),
+			func() -> bool: return game.player.motor.mode == PlayerMotor.Mode.SWIM), "walks off the dock, however crookedly")
+	check(await until(func() -> bool: return _matters() == [&"wet"], 2.0), "wet, and sober again")
+
+
+func test_firing_the_blunderbuss() -> void:
+	await _open_game()
+	await _host()
+	await _jump_aboard()
+	await _open_hold()
+	await _click(_slot(SHIP, &"blunderbuss"), MOUSE_BUTTON_LEFT, true)
+	await _tap(KEY_E)
+	check(not screen.is_open, "the hold is closed")
+	var shots: Array = [0]
+	game.guns.fired.connect(func(_a: int, _b: GunKind, _c: Vector3, _d: Vector3) -> void: shots[0] += 1)
+	await _click(Vector2(640, 360))
+	equal(shots[0], 0, "a click does nothing with coconuts in hand")
+	await _tap(KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"blunderbuss") as Key)
+	equal(screen._hint.text, "Click: fire Blunderbuss", "hint")
+	var stood: Vector3 = _feet()
+	await _click(Vector2(640, 360))
+	await _click(Vector2(640, 360))
+	equal(shots[0], 1, "it fires, then has to reload")
+	await wait(0.5)
+	check(_feet().distance_to(stood) > 1.0 or _ship() == null, "and kicks")
+	check(await until(func() -> bool: return game.guns.loaded() >= 1.0, 4.0), "loaded again")
+	await _tap(KEY_TAB)
+	await _click(Vector2(60, 60))
+	equal(shots[0], 1, "clicks in the backpack don't fire")
+
+
+func _matters() -> Array:
+	return game.conditions.of(game.player.id).current(game.conditions.now())
