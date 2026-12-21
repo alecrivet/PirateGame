@@ -3,8 +3,9 @@ extends TestCase
 
 
 func test_shows_on_arriving_and_not_again_until_well_away() -> void:
-	var map: IslandMap = IslandMap.new(2)
-	var island: Island = map.near(Vector2.ZERO, 1000.0)[1]
+	var land: IslandGenerator = IslandGenerator.new(2)
+	var map: IslandMap = land.map
+	var island: Island = land.first_stop
 	var title: ArrivalTitle = ArrivalTitle.new()
 	var out: Vector2 = map.home.center.direction_to(island.center)
 	var at: Callable = func(meters: float) -> Vector2: return island.center - out * (island.radius + meters)

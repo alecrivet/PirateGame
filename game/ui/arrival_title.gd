@@ -10,7 +10,7 @@ var _near: Island = null
 var _left: float = 0.0
 
 
-func _ready() -> void:
+func _init() -> void:
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.add_theme_font_size_override("font_size", 40)
 	_label.add_theme_color_override("font_color", Look.PARCHMENT)

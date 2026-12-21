@@ -40,6 +40,9 @@ func _ready() -> void:
 	var hud: Hud = Hud.new()
 	hud.game = _game
 	add_child(hud)
+	var arrival: ArrivalTitle = ArrivalTitle.new()
+	arrival.game = _game
+	add_child(arrival)
 	var inventory: InventoryScreen = InventoryScreen.new()
 	inventory.game = _game
 	add_child(inventory)

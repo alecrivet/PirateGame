@@ -41,7 +41,9 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Who's in the game | `Session` |
 | Switching features on and off, and turning numbers, during play | `Features`, `Dials`, `LiveRules` |
 | Holding or freeing the mouse | `MouseGrab` |
-| What the seed puts where | `IslandGenerator`, and a biome catalog for the sea |
+| Which islands there are, where, and their names | `IslandMap`: the one list for maps, villages and saves |
+| Kinds of island | `IslandCatalog` and `islands.json` |
+| The shape of the land, and what stands on it | `IslandGenerator`, and a biome catalog for the sea |
 
 ## Prefabs (next)
 
