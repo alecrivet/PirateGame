@@ -18,7 +18,7 @@ An effect is **an entry in `game/data/effects.json`**, not a scene or a script. 
 ## Do it
 
 1. Copy the closest entry in `effects.json`. `loop` lasts as long as a state, `burst` plays once.
-2. A condition shows it through its `"look"`. For anything else, use `EffectCatalog.create(&"splash")`.
+2. A condition shows it through its `"look"`, which may also have a `"sound"` (see `humming`). For anything else, use `EffectCatalog.create(&"splash")`.
 3. Add it to what it belongs to: the ship if it's aboard, the world if it should stay behind.
 4. Draw it from state this PC already has. An effect never decides anything.
 5. `python tools/test.py effects`, then look at it in the game: day, night, close, far, and with your back to a wall.
