@@ -63,6 +63,7 @@ Read `CONTRIBUTING.md` first. In short, for agents:
 | Render model previews | `python tools/preview.py`, into `art/previews/` |
 | Build a zip for friends | `powershell -ExecutionPolicy Bypass -File tools/export.ps1` |
 | Take a screenshot | `python tools/shot.py out/x.png --at 10,5,10 --look 0,0,0` |
+| Simulate many runs | `python tools/simulate.py SCENARIO --runs 1000 --set ship.max_speed=5 --compare out/old.json --out out/new.json` |
 
 Play it: `tools/bin/godot/Godot_v4.8-stable_win64.exe --path game`
 
@@ -92,3 +93,10 @@ Play it: `tools/bin/godot/Godot_v4.8-stable_win64.exe --path game`
 - Tests run faster than real time. Files with `const REAL_TIME := true` use the wall clock, for networking.
 - A script error fails the file, unless the test prints `EXPECTING ERRORS`.
 - `const SHARDS := 4` splits a slow file across processes. Pick ports with `Options.number("shard")` so they don't clash.
+- `tools/test_*.py` tests the Python tools with `unittest`. `tools/test.py` runs those too.
+
+## Adding a scenario to the simulator
+
+1. Create `game/sim/NAME_scenario.gd`, extending `Scenario`. The name is all `simulate.py` needs; edit nothing else.
+2. Fill in `begin`, `step`, `report` and `limits`, as `game/sim/scenario.gd` explains and `toy_scenario.gd` shows.
+3. Set `"arrived": false` in `report` for a run that ended badly. The summary lists those seeds; replay one with `--runs 1 --first-seed SEED`.

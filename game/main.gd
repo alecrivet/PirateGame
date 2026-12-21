@@ -4,12 +4,14 @@ extends Node
 ##   --join=ADDRESS:PORT      join straight away
 ##   --name=X                 player name
 ##   --spawn=sloop            start aboard instead of on the dock
+##   --hour=H                 stop the sky at this hour, 0 to 24
 ##   --robot=ROLE             let a robot play: still, walk, steer, island_a or island_b
 ##   --quit-after=SECONDS     close by itself
 ##   --report=PATH            write what happened as JSON when closing
 ##   --linger=SECONDS         after reporting, wait this long before leaving
 
-var _game: Game = Game.new()
+var _world: World = World.new()
+var _game: Game = Game.new(_world)
 var _menu: TrialMenu
 var _left_reason: String = ""
 var _recorder: Recorder = null
@@ -20,9 +22,14 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	_game.start_aboard = Options.text("spawn") == "sloop"
 	add_child(_game)
-	add_child(PlainSky.new())
-	add_child(PlainSea.new())
 	add_child(_sea_sound)
+	var ocean: Ocean = Ocean.new()
+	ocean.clock = _game.clock
+	add_child(ocean)
+	var sky: DayNight = DayNight.new()
+	sky.clock = _game.clock
+	sky.fixed_hour = Options.number("hour", -1.0)
+	add_child(sky)
 	var hud: Hud = Hud.new()
 	hud.game = _game
 	add_child(hud)
@@ -49,6 +56,9 @@ func _ready() -> void:
 		AudioServer.set_bus_mute(0, true)
 	if Options.has("shot"):
 		add_child(ScreenshotTaker.new())
+		if Options.has("at"):
+			_world.watched = [Options.vector("at", Vector3.ZERO), Options.vector("look", Vector3.ZERO)]
+			_world.set_anchors([])
 	if Options.has("quit-after"):
 		get_tree().create_timer(Options.number("quit-after")).timeout.connect(_quit)
 	var player_name: String = Options.text("name", "Pirate")
