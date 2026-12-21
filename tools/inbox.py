@@ -11,6 +11,7 @@ The repo is public, so only words written by the people listed in tools/inbox.js
 import argparse
 import datetime
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -58,7 +59,7 @@ query($owner: String!, $name: String!, $since: DateTime!) {
       number title author { login } assignees(first: 5) { nodes { login } }
     } }
     refs(refPrefix: "refs/heads/", first: 100) { nodes {
-      name target { oid ... on Commit { messageHeadline } }
+      name target { oid }
     } }
   }
 }
@@ -69,15 +70,22 @@ class Unavailable(Exception):
     """GitHub could not be read. The message says why."""
 
 
+def find_gh():
+    """Windows would try the current folder first, where a downloaded file could pose as gh."""
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        path = os.path.join(folder, "gh.exe" if os.name == "nt" else "gh")
+        if os.path.isabs(folder) and os.path.isfile(path):
+            return path
+    raise Unavailable("the GitHub CLI, gh, is not installed")
+
+
 def ask_github(config, since):
     owner, name = config["repo"].split("/")
-    command = ["gh", "api", "graphql", "-f", f"query={QUERY}", "-f", f"owner={owner}", "-f", f"name={name}",
+    command = [find_gh(), "api", "graphql", "-f", f"query={QUERY}", "-f", f"owner={owner}", "-f", f"name={name}",
                "-f", f"since={since}"]
     try:
         done = subprocess.run(command, capture_output=True, timeout=10, stdin=subprocess.DEVNULL,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except FileNotFoundError:
-        raise Unavailable("the GitHub CLI, gh, is not installed") from None
     except subprocess.TimeoutExpired:
         raise Unavailable("GitHub took too long to answer") from None
     if done.returncode != 0:
@@ -140,11 +148,10 @@ def read_threads(repository, since):
 
 def read_commits(repository, trusted):
     """The newest commit of each branch, and of each trusted pull request that comes from a fork."""
-    commits = {branch["name"]: (branch["target"]["oid"], branch["target"].get("messageHeadline", ""))
-               for branch in repository["refs"]["nodes"]}
+    commits = {branch["name"]: branch["target"]["oid"] for branch in repository["refs"]["nodes"]}
     for pull in repository["pullRequests"]["nodes"]:
         if pull["isCrossRepository"] and login_of(pull["author"]).lower() in trusted:
-            commits[f"#{pull['number']}"] = (pull["headRefOid"], "")
+            commits[f"#{pull['number']}"] = pull["headRefOid"]
     return commits
 
 
@@ -245,20 +252,20 @@ def check(session, starting, now, config, folder, fetch=ask_github):
 
     commits, known = read_commits(data["repository"], trusted), memory.get("commits")
     moved = []
-    for name, (commit, headline) in commits.items():
+    for name, commit in commits.items():
         if known is None or known.get(name) == commit:
             continue
         if name.startswith("#"):
             if name in known:
                 moved.append(f"{name} has new commits, now at {commit[:7]}")
         else:
-            moved.append(f'{name} is now at {commit[:7]} "{shorten(headline, 100)}"')
+            moved.append(f"{name} is now at {commit[:7]}")
 
     text = write_digest(data, fresh, moved, trusted, starting)
     if updates:
         memory["newest"] = max(updates[-1]["at"], memory.get("newest", ""))
     memory["seen"] = [update["id"] for update in updates]
-    memory["commits"] = {**(known or {}), **{name: commit for name, (commit, _) in commits.items()}}
+    memory["commits"] = {**(known or {}), **commits}
     path.write_text(json.dumps(memory), encoding="utf-8")
     return text
 

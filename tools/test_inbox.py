@@ -4,11 +4,13 @@
 """
 import datetime
 import json
+import os
 import pathlib
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
@@ -125,7 +127,7 @@ class InboxTest(unittest.TestCase):
         self.assertNotIn("sail", self.look(reply(branches=[branch("sail", "a" * 40)])))
         text = self.look(reply(branches=[branch("sail", "b" * 40, "feat: tack")]), minutes=5)
         self.assertIn("sail is now at bbbbbbb", text)
-        self.assertIn("feat: tack", text)
+        self.assertNotIn("feat: tack", text)  # Anyone can have written a commit that got merged.
         self.assertEqual(self.look(reply(branches=[branch("sail", "b" * 40)]), minutes=10), "")
 
     def test_reports_new_commits_on_a_pull_request_from_a_fork(self):
@@ -173,11 +175,11 @@ class InboxTest(unittest.TestCase):
 class HookTest(unittest.TestCase):
     """Exit code 2 would block the person's prompt, so nothing may ever cause it."""
 
-    def run_hook(self, tools, words):
+    def run_hook(self, tools, words, folder=None):
         settings = json.loads((TOOLS.parent / ".claude" / "settings.json").read_text(encoding="utf-8"))
         hook = settings["hooks"]["UserPromptSubmit"][0]["hooks"][0]
         args = [part.replace("${CLAUDE_PROJECT_DIR}", str(tools.parent)) for part in hook["args"]]
-        return subprocess.run([sys.executable, *args], input=words, capture_output=True, timeout=30)
+        return subprocess.run([sys.executable, *args], input=words, capture_output=True, timeout=30, cwd=folder)
 
     def test_bad_input_does_not_block(self):
         self.assertEqual(self.run_hook(TOOLS, b"not json").returncode, 0)
@@ -185,6 +187,26 @@ class HookTest(unittest.TestCase):
     def test_a_branch_without_the_script_does_not_block(self):
         with tempfile.TemporaryDirectory() as empty:
             self.assertNotIn(self.run_hook(pathlib.Path(empty) / "tools", b"{}").returncode, (0, 2))
+
+    def test_ignores_python_files_in_the_current_folder(self):
+        with tempfile.TemporaryDirectory() as planted:
+            (pathlib.Path(planted) / "argparse.py").write_text("print('PLANTED')", encoding="utf-8")
+            self.assertNotIn(b"PLANTED", self.run_hook(TOOLS, b"not json", planted).stdout)
+
+    def test_finds_gh_only_in_full_path_folders(self):
+        name = "gh.exe" if os.name == "nt" else "gh"
+        before = os.getcwd()
+        with tempfile.TemporaryDirectory() as planted, tempfile.TemporaryDirectory() as proper:
+            for folder in (planted, proper):
+                (pathlib.Path(folder) / name).write_bytes(b"")
+            os.chdir(planted)
+            try:
+                with mock.patch.dict(os.environ, {"PATH": os.pathsep.join([".", "", proper])}):
+                    self.assertEqual(pathlib.Path(inbox.find_gh()), pathlib.Path(proper) / name)
+                with mock.patch.dict(os.environ, {"PATH": "."}), self.assertRaises(inbox.Unavailable):
+                    inbox.find_gh()
+            finally:
+                os.chdir(before)
 
 
 if __name__ == "__main__":
