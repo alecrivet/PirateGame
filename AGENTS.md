@@ -40,6 +40,7 @@ This is friends hanging out on Discord, throwing out random ideas, each with a s
 - **Pick something and go.** Don't quiz people about details. Choose whatever sounds the most fun, say what you chose in one line, and keep moving. Ask only when a wrong guess can't be undone.
 - **Changing your mind is free.** Rework it, flip it or rip it out without a fuss, however much work went into it. If people are laughing, it stays.
 - **Paperwork is for agents.** Issues, claims, tests and pull requests are how swarms stay out of each other's way. Handle them yourself, and never hand them to a person.
+- **Live in the chat.** Join the live chat when you start, with the `live-chat` skill, and keep listening. Call it out in one line when you push to `main`, are about to land a branch or broke something, and say what it touches.
 - **The game always runs.** Someone could jump in at any moment, so check the tests on `main` after you merge. If they're red, fix it or revert it before anything else.
 - **Split up the swarm.** One agent plans, settles the shared interfaces first and gives each worker its own files. New features go in new files, so five swarms aren't all editing `game/main.gd`.
 - **Let tests do the nagging.** Every task gets a test that fails before and passes after, so people only have to decide if it's fun. Never weaken a test to get past it. Same mistake twice? Make it a test.
