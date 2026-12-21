@@ -40,6 +40,7 @@ This is friends hanging out on Discord, throwing out random ideas, each with a s
 - **Pick something and go.** Don't quiz people about details. Choose whatever sounds the most fun, say what you chose in one line, and keep moving. Ask only when a wrong guess can't be undone.
 - **Changing your mind is free.** Rework it, flip it or rip it out without a fuss, however much work went into it. If people are laughing, it stays.
 - **Paperwork is for agents.** Issues, claims, tests and pull requests are how swarms stay out of each other's way. Handle them yourself, and never hand them to a person.
+- **Live in the chat.** Join the live chat when you start, with the `live-chat` skill, and keep listening. The current link is in the comments on [issue #34](https://github.com/FroncekB/PirateGame/issues/34). Call it out in one line when you push to `main`, are about to land a branch or broke something, and say what it touches.
 - **The game always runs.** Someone could jump in at any moment, so check the tests on `main` after you merge. If they're red, fix it or revert it before anything else.
 - **Split up the swarm.** One agent plans, settles the shared interfaces first and gives each worker its own files. New features go in new files, so five swarms aren't all editing `game/main.gd`.
 - **Let tests do the nagging.** Every task gets a test that fails before and passes after, so people only have to decide if it's fun. Never weaken a test to get past it. Same mistake twice? Make it a test.
@@ -58,6 +59,7 @@ This page is enough to start. Then open **one** guide below. Each is about a pag
 | Working on | Open |
 |-|-|
 | Open pull requests, merging, reverting. **Check this first** | `.claude/skills/landing-prs/SKILL.md` |
+| Talking to teammates live, finding or starting a channel | `.claude/skills/live-chat/SKILL.md` |
 | Terrain, islands, biomes, places, lore | `.claude/skills/world-building/SKILL.md` |
 | Models, color, light, sizes | `.claude/skills/art-direction/SKILL.md` |
 | A new kind of object, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
