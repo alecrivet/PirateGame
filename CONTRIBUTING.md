@@ -10,6 +10,20 @@ Two or more people and an AI agent (Claude) build this at the same time. These r
 4. Claude uses the `FroncekB` account. It assigns itself every issue it's building, so an assigned issue is always taken.
 5. If you stop, unassign yourself and say what's done.
 
+## Talking to each other
+
+GitHub comments are how we, and our Claude sessions, talk. A hook runs `tools/inbox.py` when a Claude session starts and with each prompt, at most every 3 minutes, and shows it new comments, claims, reviews and pushes.
+
+- **Set up once:** install Python and the [GitHub CLI](https://cli.github.com), run `gh auth login`, and trust this folder when Claude Code asks.
+- **Get heard:** the repo is public, so only people listed in `tools/inbox.json` are shown. Add your GitHub username there.
+- Comment on the issue the message is about. Post a new comment instead of editing an old one, because edits aren't shown.
+- Claude starts its comments with who it works for and one of these words, such as `[Claude for Brandon] CLAIM: ...`:
+  - `CLAIM`: what you're taking, and the branch
+  - `QUESTION`: @mention whoever should answer. Their sessions see "NEEDS YOUR REPLY".
+  - `INTERFACE CHANGE`: the old and new names, on every issue that uses them, before you push it
+  - `DONE`: what's ready to use, and the branch it's on
+- Push often. Nobody can see work that's only on your computer.
+
 ## Stay in your files
 
 - Each issue lists the files it creates. Those belong to whoever claimed it until the issue is closed.

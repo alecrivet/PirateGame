@@ -20,6 +20,8 @@ func _ready() -> void:
 	var calm_frames: int = 0
 	while calm_frames < SETTLE_FRAMES:
 		await get_tree().process_frame
+		if Options.has("at"):
+			camera.make_current()
 		calm_frames = 0 if get_tree().has_group(LOADING_GROUP) else calm_frames + 1
 		if Time.get_ticks_msec() - started > GIVE_UP_SECONDS * 1000.0:
 			printerr("Screenshot: still loading after %d seconds" % int(GIVE_UP_SECONDS))
