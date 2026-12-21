@@ -40,3 +40,4 @@ Play it: `tools/bin/godot/Godot_v4.8-stable_win64.exe --path game`
 
 - Tests run faster than real time. Files with `const REAL_TIME := true` use the wall clock, for networking.
 - A script error fails the file, unless the test prints `EXPECTING ERRORS`.
+- `const SHARDS := 4` splits a slow file across processes. Pick ports with `Options.number("shard")` so they don't clash.
