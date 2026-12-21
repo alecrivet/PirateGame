@@ -10,3 +10,5 @@ out/
 __pycache__/
 # Agent scratch
 .superpowers/
+# Other agents' working copies
+.claude/worktrees/
