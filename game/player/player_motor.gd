@@ -28,6 +28,8 @@ var ship: Ship = null
 var ships: Dictionary[int, Ship] = {}
 ## Slows walking and running, from 0 to 1. A heavy load does this.
 var pace: float = 1.0
+## The same for swimming. Thick water does this.
+var swim_pace: float = 1.0
 ## func(world: Vector3) -> float
 var water_height: Callable = func(_at: Vector3) -> float: return 0.0
 
@@ -138,7 +140,7 @@ func _walk_step(wish: Vector2, jump: bool, delta: float) -> void:
 
 
 func _swim_step(wish: Vector2, jump: bool, delta: float) -> void:
-	var flat: Vector2 = Vector2(velocity.x, velocity.z).move_toward(wish * _swim, WATER_GRIP * delta)
+	var flat: Vector2 = Vector2(velocity.x, velocity.z).move_toward(wish * _swim * swim_pace, WATER_GRIP * delta)
 	var depth: float = float(water_height.call(position)) - position.y
 	var lift: float = clampf((depth - FLOAT_DEPTH) * 4.0, -_swim, _swim)
 	velocity.y = move_toward(velocity.y, lift, _gravity * delta)

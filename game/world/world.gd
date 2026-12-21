@@ -12,6 +12,8 @@ func _init(world_seed: int = int(Tuning.number("world.seed"))) -> void:
 	terrain = TerrainData.new(IslandGenerator.new(world_seed))
 	streamer = ChunkStreamer.new(terrain)
 	add_child(streamer)
+	var dock: Vector3 = dock_transform().origin
+	sea = SeaBiomes.new(world_seed, Vector2(dock.x, dock.z), _was_land, SeaBiomeCatalog.biomes())
 
 
 func _ready() -> void:
@@ -26,6 +28,11 @@ func dock_transform() -> Transform3D:
 
 func is_land(point: Vector2, draft: float) -> bool:
 	return terrain.height(floori(point.x), floori(point.y)) > -draft
+
+
+## The same, but as the seed made it, whatever players have dug or built since.
+func _was_land(point: Vector2, draft: float) -> bool:
+	return terrain.generator.height(floori(point.x), floori(point.y)) > -draft
 
 
 func set_anchors(positions: Array[Vector3]) -> void:

@@ -23,7 +23,8 @@ func _init(layout: ShipLayout) -> void:
 
 
 ## is_blocked is func(point: Vector2) -> bool, true where the ship can't float.
-func step(state: ShipState, delta: float, is_blocked: Callable) -> void:
+## pace is how fast the water lets it go, as a share of its usual speed.
+func step(state: ShipState, delta: float, is_blocked: Callable, pace: float = 1.0) -> void:
 	state.rudder = move_toward(state.rudder, state.steer, _rudder * delta)
 	if state.aground:
 		_back_off(state, delta, is_blocked)
@@ -31,7 +32,7 @@ func step(state: ShipState, delta: float, is_blocked: Callable) -> void:
 	if state.anchored:
 		state.speed = move_toward(state.speed, 0.0, _anchor * delta)
 	else:
-		var target: float = state.sail * _max_speed
+		var target: float = state.sail * _max_speed * pace
 		var seconds: float = _speed_up if target > state.speed else _slow_down
 		state.speed = lerpf(state.speed, target, 1.0 - exp(-delta / seconds))
 	var heading: float = state.heading + turn_rate(state) * delta

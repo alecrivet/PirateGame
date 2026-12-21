@@ -8,6 +8,9 @@ const DOCK_LENGTH: float = 16.0
 ## Gap between the dock and a ship at its berth: an easy hop.
 const BERTH_GAP: float = 0.6
 
+## The biomes of the sea around it.
+var sea: SeaBiomes = SeaBiomes.plain()
+
 
 ## Override. Middle of the dock's shore end, on its top surface, with -Z pointing out to sea.
 func dock_transform() -> Transform3D:

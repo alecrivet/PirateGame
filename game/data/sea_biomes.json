@@ -1,0 +1,24 @@
+{
+	"goo": {
+		"name": "Gooey water",
+		"patch_size": 220.0,
+		"share": 0.35,
+		"clear_of_dock": 90.0,
+		"ship_pace": 0.55,
+		"swim_pace": 0.5,
+		"colors": ["#1f5c2e", "#2f7a35", "#46993b", "#6bb845", "#a3dc5a"],
+		"props": {},
+		"creatures": {}
+	},
+	"ice": {
+		"name": "Icebergs",
+		"patch_size": 300.0,
+		"share": 0.35,
+		"clear_of_dock": 140.0,
+		"ship_pace": 1.0,
+		"swim_pace": 0.8,
+		"colors": ["#1d3f57", "#2c5a76", "#437a94", "#6fa3b8", "#b4d6e0"],
+		"props": {},
+		"creatures": {}
+	}
+}
