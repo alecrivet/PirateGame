@@ -13,7 +13,7 @@ description: Run, write and debug tests and simulations without a window. Use wh
 | One test | `python tools/test.py deck --only=still` | No |
 | The real game, played with keys and mouse | `python tools/test.py playthrough`. Add your feature to it | No |
 | A full crew on a bad connection | `python tools/robots.py --players 4 --seconds 20` | No |
-| Many seeded runs | `python tools/simulate.py SCENARIO` (arrives with #22) | No |
+| Many seeded runs | `python tools/simulate.py SCENARIO` | No |
 | How it looks | `python tools/shot.py out/x.png --at 10,5,10 --look 0,0,0` | **Yes**, off-screen |
 | Real frame rate | `python tools/robots.py --window` | **Yes** |
 
