@@ -14,4 +14,4 @@ Then start it:
 tools/bin/godot/Godot_v4.8-stable_win64.exe --path game
 ```
 
-`CLAUDE.md` lists every other command and explains how the project is organized.
+`AGENTS.md` lists every other command and explains how the project is organized.

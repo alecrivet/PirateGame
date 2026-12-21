@@ -5,6 +5,23 @@ AI agents do all the development, so everything must be buildable and checkable 
 
 - Whole-game design: `docs/superpowers/specs/2026-12-21-overall-game-design.md`
 - Current step: `docs/superpowers/specs/2026-12-21-step-1-sail-design.md`, with its plan in `docs/superpowers/plans/`
+- What's missing and what to do first: `docs/design/review.md`
+
+## Read only what your task needs
+
+This page is enough to start. Then open **one** guide below. Each is about a page and links to the full reference, which you need only for details. Don't read the code from scratch to learn how things work; if a guide didn't answer your question, fix the guide.
+
+| Working on | Open |
+|-|-|
+| Open pull requests, merging, reverting. **Check this first** | `.claude/skills/landing-prs/SKILL.md` |
+| Terrain, islands, biomes, places, lore | `.claude/skills/world-building/SKILL.md` |
+| Models, color, light, sizes | `.claude/skills/art-direction/SKILL.md` |
+| A new kind of object, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
+| Anything other players must see | `.claude/skills/replication/SKILL.md` |
+| Enemies, crew, robots, finding a way | `.claude/skills/ai-navigation/SKILL.md` |
+| Running or writing tests | `.claude/skills/headless-testing/SKILL.md` |
+
+Claude Code loads these by itself. With another tool, open the file.
 
 ## Other people are working on this too
 
@@ -29,6 +46,7 @@ Read `CONTRIBUTING.md` first. In short, for agents:
 | Run the art tests | `python -m unittest art/test_art.py` |
 | Read team news | `python tools/inbox.py` |
 | Run the inbox tests | `python -m unittest tools/test_inbox.py` |
+| Draw a world map to try biome rules | `python tools/world_sketch.py --seed 7`, into `out/` |
 | Rebuild models, sounds | `python art/build.py`, `python art/sounds.py` |
 | Render model previews | `python tools/preview.py`, into `art/previews/` |
 | Build a zip for friends | `powershell -ExecutionPolicy Bypass -File tools/export.ps1` |
@@ -43,6 +61,7 @@ Play it: `tools/bin/godot/Godot_v4.8-stable_win64.exe --path game`
 - `game/net/`: connecting, roster, shared clock, smoothing
 - `art/`: Python scripts that generate every model and sound in `game/assets/`. Change the script, never the output.
 - `tools/`: command-line tools, Python standard library only
+- `docs/design/`: reference for the guides above
 - `out/`, `builds/`, `tools/bin/`: generated or downloaded, never committed
 
 ## Rules
