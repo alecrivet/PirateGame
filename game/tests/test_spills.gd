@@ -5,7 +5,7 @@ const REAL_TIME := true
 
 
 func _init() -> void:
-	port = 31000
+	port = 31300
 
 
 func after_each() -> void:
