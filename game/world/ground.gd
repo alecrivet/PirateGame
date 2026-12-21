@@ -8,6 +8,9 @@ const DOCK_LENGTH: float = 16.0
 ## Gap between the dock and a ship at its berth: an easy hop.
 const BERTH_GAP: float = 0.6
 
+## Anything else ships must stay out of, seen from above in the dock's own space.
+var obstacles: Array[Rect2] = []
+
 ## The biomes of the sea around it.
 var sea: SeaBiomes = SeaBiomes.plain()
 
@@ -42,6 +45,9 @@ func is_blocked(point: Vector2, draft: float) -> bool:
 	var dock: Vector3 = dock_transform().affine_inverse() * Vector3(point.x, dock_transform().origin.y, point.y)
 	if absf(dock.x) <= DOCK_WIDTH / 2.0 and dock.z <= 0.0 and dock.z >= -DOCK_LENGTH:
 		return true
+	for area: Rect2 in obstacles:
+		if area.has_point(Vector2(dock.x, dock.z)):
+			return true
 	return is_land(point, draft)
 
 

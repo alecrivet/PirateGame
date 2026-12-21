@@ -1,5 +1,6 @@
 {
 	"conditions": {"name": "Drunk, wet, eating and drinking", "on": true},
 	"props": {"name": "Palms, rocks and barrels", "on": true},
-	"guns": {"name": "Guns that fire", "on": true}
+	"guns": {"name": "Guns that fire", "on": true},
+	"debug_table": {"name": "Table with one of everything", "on": false}
 }
