@@ -13,6 +13,7 @@ var _game: Game = Game.new()
 var _menu: TrialMenu
 var _left_reason: String = ""
 var _recorder: Recorder = null
+var _sea_sound: SeaSound = SeaSound.new()
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 	add_child(_game)
 	add_child(PlainSky.new())
 	add_child(PlainSea.new())
+	add_child(_sea_sound)
 	var hud: Hud = Hud.new()
 	hud.game = _game
 	add_child(hud)
@@ -42,6 +44,9 @@ func _ready() -> void:
 		_recorder = Recorder.new()
 		_recorder.game = _game
 		add_child(_recorder)
+	if Options.has("shot") or Options.has("robot"):
+		# Nobody is listening, and it would disturb whoever is using the PC.
+		AudioServer.set_bus_mute(0, true)
 	if Options.has("shot"):
 		add_child(ScreenshotTaker.new())
 	if Options.has("quit-after"):
@@ -100,4 +105,7 @@ func _quit() -> void:
 		file.close()
 		await get_tree().create_timer(Options.number("linger")).timeout
 	_game.net.leave()
+	# Godot reports a leak if a sound is still being mixed when it closes.
+	_sea_sound.stop()
+	await get_tree().create_timer(0.1).timeout
 	get_tree().quit()
