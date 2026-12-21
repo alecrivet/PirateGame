@@ -68,6 +68,7 @@ static func parse(text: String) -> Dictionary[StringName, PropKind]:
 static func _part(piece: Dictionary) -> PropKind.Part:
 	var size: Vector3 = _vector(piece["size"])
 	var part: PropKind.Part = PropKind.Part.new()
+	part.size = size
 	part.middle = _vector(piece["at"]) + Vector3.UP * size.y / 2.0
 	if piece["shape"] == "box":
 		var box: BoxShape3D = BoxShape3D.new()

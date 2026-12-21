@@ -42,8 +42,8 @@ func setup(id: int, ship_layout: ShipLayout) -> void:
 
 
 ## Host only: moves the ship by its rules.
-func simulate(delta: float, time: float, is_blocked: Callable) -> void:
-	_model.step(state, delta, is_blocked)
+func simulate(delta: float, time: float, is_blocked: Callable, pace: float) -> void:
+	_model.step(state, delta, is_blocked, pace)
 	state.time = time
 
 

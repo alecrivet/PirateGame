@@ -19,7 +19,7 @@ sys.path.insert(0, str(ART))
 import build  # noqa: E402
 import sounds  # noqa: E402
 from glb import srgb_to_linear, write_glb  # noqa: E402
-from models import sloop  # noqa: E402
+from models import iceberg, sloop  # noqa: E402
 from voxel import Part, VoxelModel  # noqa: E402
 
 RED = (200, 30, 30)
@@ -193,6 +193,9 @@ class ModelTests(unittest.TestCase):
                 self.assertEqual(path.read_bytes(), (build.MODELS / f"{name}.glb").read_bytes(),
                                  f"{name} changed: run python art/build.py")
         self.assertEqual(json.loads(build.LAYOUT.read_text("utf-8")), json.loads(json.dumps(sloop.layout())))
+        for name in build.sea_props():
+            self.assertEqual(json.loads((build.MODELS / f"{name}.json").read_text("utf-8")),
+                             json.loads(json.dumps(build.solid(self.models[name]))), f"{name} changed: run python art/build.py")
 
     def test_models_stay_light(self):
         for name, root in self.models.items():
@@ -252,6 +255,66 @@ class ModelTests(unittest.TestCase):
                     self.assertIn((x, -1, z), voxels)
                     self.assertNotIn((x, 0, z), voxels)
         self.assertTrue(any(22 <= x <= 29 and y > 12 and -230 <= z <= -218 for x, y, z in voxels))
+
+
+class SolidTests(unittest.TestCase):
+    """Whatever stands in the sea is as solid as it looks."""
+
+    def test_boxes_fill_exactly_the_model(self):
+        models = build.models()
+        for name in build.sea_props():
+            shape = build.solid(models[name])
+            size = shape["voxel"]
+            filled = set()
+            for box in shape["boxes"]:
+                x, y, z, w, h, d = (round(n / size) for n in box)
+                filled.update((i, j, k) for i in range(x, x + w) for j in range(y, y + h) for k in range(z, z + d))
+            self.assertEqual(filled, set(models[name].model.voxels), name)
+            self.assertLess(len(shape["boxes"]), 200, name)
+
+
+class IcebergTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.bergs = {name: part.model.voxels for name, part in iceberg.build_all().items()}
+
+    @staticmethod
+    def tops(voxels):
+        found = {}
+        for x, y, z in voxels:
+            found[x, z] = max(found.get((x, z), y + 1), y + 1)
+        return found
+
+    def test_most_of_the_ice_is_under_water(self):
+        for name, voxels in self.bergs.items():
+            below = sum(y < 0 for _, y, _ in voxels)
+            self.assertGreater(below, len(voxels) / 2, name)
+
+    def test_from_a_hop_to_taller_than_a_sloop(self):
+        heights = sorted(max(self.tops(voxels).values()) for voxels in self.bergs.values())
+        mast = world_bounds(sloop.build())[1][1]
+        self.assertEqual(heights[0], 1)
+        self.assertGreater(heights[-1], mast + 5)
+        self.assertEqual(len(set(heights)), len(heights), "each has its own outline")
+
+    def climb(self, tops):
+        """The highest block reached from the water by steps of 1 m."""
+        found = {spot for spot, top in tops.items() if top == 0}
+        queue = list(found)
+        while queue:
+            x, z = queue.pop()
+            for spot in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if spot in tops and spot not in found and tops[spot] - tops[x, z] <= 1:
+                    found.add(spot)
+                    queue.append(spot)
+        return max(tops[spot] for spot in found)
+
+    def test_a_player_can_climb_most_of_them(self):
+        for name in ("iceberg_floe", "iceberg_block", "iceberg_table", "iceberg_peak"):
+            tops = self.tops(self.bergs[name])
+            self.assertEqual(self.climb(tops), max(tops.values()), name)
+        tops = self.tops(self.bergs["iceberg_horns"])
+        self.assertGreaterEqual(self.climb(tops), 2, "the saddle between the horns")
 
 
 class SloopTests(unittest.TestCase):

@@ -59,7 +59,7 @@ func _solid_chunks() -> Array[Vector2i]:
 
 
 func _group(chunk: Vector2i) -> PropGroup:
-	return world.props._groups.get(chunk)
+	return world.island_props._groups.get(chunk)
 
 
 ## Where every prop in a chunk is drawn. Without a window Godot forgets the places it was given, but not how many.
@@ -207,8 +207,8 @@ func test_props_leave_and_return_with_their_land() -> void:
 	check(_group(chunk) != null and not _group(chunk).is_solid(), "in sight, not solid")
 	world.set_anchors([Vector3(6400, 0, 0)])
 	check(await _settled(), "far away")
-	equal(world.props._groups.size(), 0, "groups left behind")
-	equal(world.props.get_child_count(), 0, "nodes left behind")
+	equal(world.island_props._groups.size(), 0, "groups left behind")
+	equal(world.island_props.get_child_count(), 0, "nodes left behind")
 	world.set_anchors([_center(0)])
 	check(await _settled(), "back")
 	check(_is_drawn_at(chunk, (found[2] as PropSpot).transform.origin), "drawn again")
@@ -221,7 +221,7 @@ func test_a_hidden_prop_stays_away() -> void:
 	var chunk: Vector2i = found[0]
 	var at: Vector3 = (found[2] as PropSpot).transform.origin
 	var before: int = _drawn(chunk).size()
-	world.props.set_prop_hidden(chunk, found[1], true)
+	world.island_props.set_prop_hidden(chunk, found[1], true)
 	check(not _is_drawn_at(chunk, at) and not await _is_solid_at(found[2]), "gone")
 	equal(_drawn(chunk).size(), before - 1, "only that one")
 	world.set_anchors([Vector3(6400, 0, 0)])
@@ -230,13 +230,13 @@ func test_a_hidden_prop_stays_away() -> void:
 	check(await _settled(), "back")
 	check(not _is_drawn_at(chunk, at), "still gone after coming back")
 	equal(world.streamer.props_in(chunk)[found[1]].transform.origin, at, "the others keep their names")
-	world.props.set_prop_hidden(chunk, found[1], false)
+	world.island_props.set_prop_hidden(chunk, found[1], false)
 	check(_is_drawn_at(chunk, at) and await _is_solid_at(found[2]), "back again")
 
 
 ## Stands in for opening a world with another seed: swaps the generator, drops all land and loads it again.
 func _change_seed(world_seed: int) -> void:
-	world.props.forget_hidden()
+	world.island_props.forget_hidden()
 	world.terrain.generator = IslandGenerator.new(world_seed)
 	world.streamer._copy = null
 	for chunk: Vector2i in world.streamer.loaded_chunks():
@@ -255,14 +255,14 @@ func _check_props_match(world_seed: int) -> void:
 		equal(Array(_drawn(chunk)), expected, "seed %d, %s" % [world_seed, chunk])
 		count += expected.size()
 	check(count > 15, "seed %d has %d props" % [world_seed, count])
-	equal(world.props.get_child_count(), world.props._groups.size(), "no leftovers")
+	equal(world.island_props.get_child_count(), world.island_props._groups.size(), "no leftovers")
 
 
 func test_another_seed_brings_its_own_props() -> void:
 	await _open_world([_center(0)])
-	world.props.set_prop_hidden(Vector2i.ZERO, 0, true)
+	world.island_props.set_prop_hidden(Vector2i.ZERO, 0, true)
 	_change_seed(7)
-	equal(world.props._groups.size(), 0, "all gone at once")
+	equal(world.island_props._groups.size(), 0, "all gone at once")
 	check(await _settled(), "loaded again")
 	_check_props_match(7)
 	# Again, while threads are still busy with the last one.
@@ -278,13 +278,13 @@ func test_another_seed_brings_its_own_props() -> void:
 func test_switched_off_there_are_none() -> void:
 	await _open_world([_center(0)])
 	var chunk: Vector2i = _find("palm", _solid_chunks())[0]
-	world.show_props(false)
+	world.show_island_props(false)
 	await get_tree().process_frame
-	equal(world.props.get_child_count(), 0, "all gone")
+	equal(world.island_props.get_child_count(), 0, "all gone")
 	world.terrain.set_column(chunk.x * CHUNK + 9, chunk.y * CHUNK + 9, 5, IslandGenerator.Surface.ROCK)
 	check(await _settled(), "rebuilt")
-	equal(world.props.get_child_count(), 0, "still none after digging")
-	world.show_props(true)
+	equal(world.island_props.get_child_count(), 0, "still none after digging")
+	world.show_island_props(true)
 	check(_group(chunk) != null and _group(chunk).is_solid(), "back, and solid")
 
 
@@ -341,22 +341,26 @@ func test_nobody_gets_stuck_when_props_return() -> void:
 				continue
 			tried[spot.kind] = 1
 			for aside: Vector3 in [Vector3(0.1, 0, 0.05)]:
-				world.show_props(false)
+				world.show_island_props(false)
+				await get_tree().physics_frame
+				await get_tree().physics_frame
 				var at: Vector3 = spot.transform.origin + aside
 				at.y = world.terrain.height(floori(at.x), floori(at.z))
 				motor.place(at + Vector3.UP * 0.05)
 				for step: int in 10:
+					world.set_anchors([motor.position])
 					motor.step(MoveInput.new(), 0.0, 1.0 / 60.0)
 					await get_tree().physics_frame
-				world.show_props(true)
+				world.show_island_props(true)
 				var title: String = "%s, %s from its middle" % [spot.kind, aside]
 				for step: int in 30:
+					world.set_anchors([motor.position])
 					motor.step(MoveInput.new(), 0.0, 1.0 / 60.0)
 					await get_tree().physics_frame
 				var ended: Vector3 = motor.position
 				var ground: int = world.terrain.height(floori(ended.x), floori(ended.z))
 				check(ended.y > ground - 0.1, title + ": under the ground")
-				check(ended.distance_to(at) < 4.0, title + ": thrown %s" % (ended - at))
+				check(ended.distance_to(at) < 0.1, title + ": pushed %s" % (ended - at))
 				# Free to go somewhere.
 				var best: float = 0.0
 				for side: Vector2i in TerrainData.SIDES:
@@ -364,10 +368,13 @@ func test_nobody_gets_stuck_when_props_return() -> void:
 					var input: MoveInput = MoveInput.new()
 					input.direction = Vector2(side)
 					for step: int in 20:
+						world.set_anchors([motor.position])
 						motor.step(input, 0.0, 1.0 / 60.0)
 						await get_tree().physics_frame
 					best = maxf(best, Vector2(motor.position.x - ended.x, motor.position.z - ended.z).length())
 				check(best > 0.8, title + ": can't leave, only %.2f m" % best)
+				world.set_anchors([_center(0)])
+				check(await _is_solid_at(spot), title + ": solid once they've left")
 	check(tried.size() >= 7, "tried %s" % tried)
 
 

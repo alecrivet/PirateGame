@@ -380,7 +380,11 @@ func test_a_palm_is_in_the_way_unless_switched_off() -> void:
 	check(await _walk(func() -> Vector3: return palm, is_there, true), "with palms switched off, nothing is there")
 	game.rules.switch(&"props", true)
 	await wait(0.5)
-	check(not is_there.call(), "when it comes back, it pushes you aside")
+	check(is_there.call(), "when it comes back, it leaves whoever stands there alone")
+	var shore: Vector3 = game.ground.dock_transform() * Vector3(0, 0, 3)
+	check(await _walk(func() -> Vector3: return shore, func() -> bool:
+		return Vector2(palm.x - _feet().x, palm.z - _feet().z).length() > 1.5, true), "until they step out")
+	check(not await _walk(func() -> Vector3: return palm, is_there, true), "then it's in the way again")
 
 
 func test_pausing_settings_and_going_home() -> void:

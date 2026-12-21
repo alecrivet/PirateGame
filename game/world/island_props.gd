@@ -4,6 +4,8 @@ extends Node3D
 ## Which props there are and where follows from the seed and the dug ground, so nothing about them is sent.
 
 var _streamer: ChunkStreamer
+## Everyone's feet, in the world.
+var _people: Array[Vector3] = []
 var _wanted: bool = true
 var _groups: Dictionary[Vector2i, PropGroup] = {}
 ## (chunk x, chunk z, place in the chunk's list) of props that aren't there anymore.
@@ -26,6 +28,13 @@ func set_wanted(wanted: bool) -> void:
 	_wanted = wanted
 	for chunk: Vector2i in _streamer.loaded_chunks():
 		_show(chunk)
+
+
+## Where everyone is, so that nothing turns solid around them. Cheap to call every frame.
+func set_people(people: Array[Vector3]) -> void:
+	_people = people
+	for group: PropGroup in _groups.values():
+		group.let_out(people)
 
 
 ## Takes one prop away, or puts it back, also in land that isn't loaded. This only changes what this PC shows:
@@ -76,4 +85,4 @@ func _drop(chunk: Vector2i) -> void:
 
 func _match_ground(chunk: Vector2i) -> void:
 	if _groups.has(chunk):
-		_groups[chunk].set_solid(_streamer.is_solid(chunk))
+		_groups[chunk].set_solid(_streamer.is_solid(chunk), _people)
