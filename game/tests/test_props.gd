@@ -234,6 +234,47 @@ func test_a_hidden_prop_stays_away() -> void:
 	check(_is_drawn_at(chunk, at) and await _is_solid_at(found[2]), "back again")
 
 
+## Stands in for opening a world with another seed: swaps the generator, drops all land and loads it again.
+func _change_seed(world_seed: int) -> void:
+	world.props.forget_hidden()
+	world.terrain.generator = IslandGenerator.new(world_seed)
+	world.streamer._copy = null
+	for chunk: Vector2i in world.streamer.loaded_chunks():
+		world.streamer._drop(chunk)
+	# What is being built now is for the old seed, so it has to be built again.
+	for chunk: Vector2i in world.streamer._jobs:
+		world.streamer._changed[chunk] = true
+	world.streamer._plan()
+
+
+func _check_props_match(world_seed: int) -> void:
+	var land: IslandGenerator = IslandGenerator.new(world_seed)
+	var count: int = 0
+	for chunk: Vector2i in world.streamer.loaded_chunks():
+		var expected: Array = land.props(chunk).map(func(s: PropSpot) -> Vector3: return s.transform.origin)
+		equal(Array(_drawn(chunk)), expected, "seed %d, %s" % [world_seed, chunk])
+		count += expected.size()
+	check(count > 15, "seed %d has %d props" % [world_seed, count])
+	equal(world.props.get_child_count(), world.props._groups.size(), "no leftovers")
+
+
+func test_another_seed_brings_its_own_props() -> void:
+	await _open_world([_center(0)])
+	world.props.set_prop_hidden(Vector2i.ZERO, 0, true)
+	_change_seed(7)
+	equal(world.props._groups.size(), 0, "all gone at once")
+	check(await _settled(), "loaded again")
+	_check_props_match(7)
+	# Again, while threads are still busy with the last one.
+	_change_seed(9)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not world.streamer._jobs.is_empty(), "still building")
+	_change_seed(SEED)
+	check(await _settled(), "loaded once more")
+	_check_props_match(SEED)
+
+
 func test_switched_off_there_are_none() -> void:
 	await _open_world([_center(0)])
 	var chunk: Vector2i = _find("palm", _solid_chunks())[0]

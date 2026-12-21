@@ -42,6 +42,11 @@ func set_prop_hidden(chunk: Vector2i, index: int, hidden: bool) -> void:
 		_show(chunk)
 
 
+## For when the land is about to be made from another seed: hidden props are named by their place in the old one.
+func forget_hidden() -> void:
+	_hidden.clear()
+
+
 func is_prop_hidden(chunk: Vector2i, index: int) -> bool:
 	return _hidden.has(Vector3i(chunk.x, chunk.y, index))
 

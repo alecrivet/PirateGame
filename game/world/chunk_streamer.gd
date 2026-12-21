@@ -5,7 +5,7 @@ extends Node3D
 
 ## A chunk was added, or replaced after a change.
 signal chunk_shown(chunk: Vector2i)
-## A chunk was taken away for good, not replaced.
+## A chunk was taken away, for good or to be replaced right after.
 signal chunk_dropped(chunk: Vector2i)
 ## The ground of a loaded chunk became solid, or stopped being solid.
 signal chunk_solid_changed(chunk: Vector2i)
@@ -147,7 +147,6 @@ func _plan() -> void:
 	for chunk: Vector2i in _loaded.keys():
 		if not _reach.has(chunk):
 			_drop(chunk)
-			chunk_dropped.emit(chunk)
 		elif _reach[chunk] > (_solid + SLACK) * (_solid + SLACK):
 			_remove_body(_loaded[chunk])
 	_mark_loading()
@@ -247,6 +246,7 @@ func _drop(chunk: Vector2i) -> void:
 	if _loaded.has(chunk):
 		_loaded[chunk].drawn.queue_free()
 		_loaded.erase(chunk)
+		chunk_dropped.emit(chunk)
 
 
 func _mark_loading() -> void:
