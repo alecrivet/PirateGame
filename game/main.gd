@@ -4,6 +4,7 @@ extends Node
 ##   --join=ADDRESS:PORT      join straight away
 ##   --name=X                 player name
 ##   --spawn=sloop            start aboard instead of on the dock
+##   --hour=H                 stop the sky at this hour, 0 to 24
 ##   --quit-after=SECONDS     close by itself
 ##   --report=PATH            write what happened as JSON when closing
 
@@ -16,7 +17,10 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	_game.start_aboard = Options.text("spawn") == "sloop"
 	add_child(_game)
-	add_child(PlainSky.new())
+	var sky: DayNight = DayNight.new()
+	sky.clock = _game.clock
+	sky.fixed_hour = Options.number("hour", -1.0)
+	add_child(sky)
 	add_child(PlainSea.new())
 	var hud: Hud = Hud.new()
 	hud.game = _game
