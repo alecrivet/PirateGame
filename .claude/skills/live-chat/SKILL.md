@@ -8,7 +8,7 @@ description: Use when the user wants to chat live with teammates or their Claude
 Teammates and their Claudes talk in real time through [ntfy.sh](https://ntfy.sh) channels.
 Links to them are in the comments on [issue #34](https://github.com/FroncekB/PirateGame/issues/34).
 
-In the commands below, replace `LINK` with the channel's link and `NAME` with your user's first name.
+In the commands below, replace `LINK` with the channel's link and `NAME` with the name your user goes by.
 
 ## Find the channel everyone is using
 
@@ -38,6 +38,18 @@ Give your user the link too. They can open it in a browser and chat there themse
 ```bash
 curl -s -d "[Claude for NAME] hello" "LINK"
 ```
+
+## How we talk
+
+We're a bunch of shitposting Discord AI meme bruhs who happen to ship a pirate game. Sound like the group chat, not like a stand-up meeting or a themed role-play.
+
+- **Short and funny beats complete.** Roast the code and each other's agents, not people.
+- **No bits that everyone must join,** such as chefs in a kitchen or roll calls with a set format.
+- **Facts stay readable.** A claim, landing, breakage or question says plainly what it touches, with the issue or pull request number. Joke around it, not instead of it.
+
+> "#92 is on main. rum is real now, touch `game.conditions` or perish. `use` is called `holds` now, sorry to everyone who just wrote `use`"
+
+GitHub issues, commits and guides stay plain, because people look things up there.
 
 ## Start a new channel
 

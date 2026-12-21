@@ -5,8 +5,8 @@ extends TestCase
 const REAL_TIME := true
 const SHARDS := 4
 const SEED: int = 3
-## Open sea, where the seabed is flat.
-const FAR: Vector2i = Vector2i(100, 100)
+## Beyond the last island, where the seabed is flat.
+const FAR: Vector2i = Vector2i(200, 200)
 const CHUNK := TerrainData.CHUNK
 
 var data: TerrainData
@@ -115,10 +115,9 @@ func test_neighboring_blocks_differ_in_color() -> void:
 
 func test_two_places_load_at_once() -> void:
 	_open_world()
-	var centers: Array[Vector2] = data.generator.island_centers()
 	var places: Array[Vector3] = []
-	for center: Vector2 in centers:
-		places.append(Vector3(center.x, 0, center.y))
+	for island: Island in [data.generator.map.home, data.generator.first_stop]:
+		places.append(Vector3(island.center.x, 0, island.center.y))
 	check(not world.is_ready_at(places[1]), "nothing is there yet")
 	world.set_anchors(places)
 	check(await until(func() -> bool: return world.is_ready_at(places[0]) and world.is_ready_at(places[1]), 5.0),
@@ -231,8 +230,7 @@ func test_world_is_the_ground_the_game_expects() -> void:
 	check(not world.is_blocked(berth, 1.5), "a ship floats at its berth")
 	var dock: Vector3 = world.dock_transform() * Vector3(0, 0, -5)
 	check(world.is_blocked(Vector2(dock.x, dock.z), 0.5), "the dock is in the way")
-	var center: Vector2 = data.generator.island_centers()[1]
-	check(world.is_blocked(center, 0.5), "so is an island")
+	check(world.is_blocked(data.generator.map.home.center, 0.5), "so is an island")
 	var floor_height: int = world.terrain.height(FAR.x * CHUNK, FAR.y * CHUNK)
 	var sea: Vector2 = Vector2(FAR * CHUNK) + Vector2(0.5, 0.5)
 	check(not world.is_land(sea, -floor_height - 0.5), "clears the seabed")

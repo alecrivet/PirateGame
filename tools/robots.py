@@ -16,6 +16,8 @@ ROLES = ["steer", "still", "walk", "walk", "still", "walk", "walk", "island_a", 
 WARM_UP = 14  # starting everyone, then getting under way
 WALK_SPEED = 4.0
 MAX_DRIFT = 0.02
+# Full sail in the thickest water a biome has. Any slower and the crew isn't really sailing.
+SLOWEST_SAILING = 5.0
 
 
 def judge(reports, players, window):
@@ -39,7 +41,7 @@ def judge(reports, players, window):
                 problems.append(f"{name}: saw {other} jump at {seen['fastest']:.1f} m/s")
     host = reports.get("steer0")
     if host:
-        if host["ship_speed"] < 8:
+        if host["ship_speed"] < SLOWEST_SAILING:
             problems.append(f"the ship only averaged {host['ship_speed']:.1f} m/s")
         if window and host["fps"] < 60:
             problems.append(f"host averaged {host['fps']:.0f} fps")

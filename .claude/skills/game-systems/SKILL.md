@@ -18,6 +18,7 @@ All data is in `game/data/`.
 | **A substance or feeling:** goo, whale oil, dread | An entry in `substances.json` |
 | **A condition:** slimed, cursed, seasick | An entry in `conditions.json`, a look in `effects.json`, and a substance that gives it |
 | **To affect whoever is near:** stench, song, warmth, fear | `gives_off` on the condition |
+| **It to come from the world by itself** | `"from": {"swimming": "on"}` on the substance. Swimming is the only source so far, and only players soak it up |
 | **Food or drink** | `"holds": {"rum": 0.33}` in `items.json`, in liters. F uses what's in hand |
 | **To put it on or in a thing** | On the host: `game.conditions.pour(ConditionWorld.player(id), &"on", {&"goo": 0.5})` |
 | **To read a stat** | `game.conditions.stat(&"walk")` for this PC's player |
@@ -37,7 +38,7 @@ and on the condition `slimed`: `"gives_off": {"substance": "stench", "to": "hear
 - `lasts` is the seconds a thing that's full of it takes to lose it all.
 - `gives` is the levels when full. Half full is half of it, rounded up.
 - `gives_off` is liters a second for each level, to everything within `reach` meters, but not to itself.
-- **You get for free:** a swim washes the goo off, friends back away, everyone sees it, late joiners too.
+- **You get for free:** a swim washes the goo off a player, friends back away, everyone sees it, late joiners too.
 
 ## Rules
 
@@ -52,6 +53,6 @@ and on the condition `slimed`: `"gives_off": {"substance": "stench", "to": "hear
 
 Contact, spills and fire come next, so don't build your own.
 
-Test rules in `test_conditions.gd`, and several PCs in `test_condition_world.gd`.
+Test rules in `test_conditions.gd`, and several PCs in `test_condition_world.gd`. `tools/test_one_system.py` fails if code names a substance, condition or kind of thing, or if a substance or effect goes unused.
 
 Read more only if you need it: [the layers, what's next, how an iceberg sings, and what other games learned](../../../docs/design/systems.md).

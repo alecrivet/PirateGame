@@ -14,7 +14,9 @@ var _hidden: Dictionary[Vector3i, bool] = {}
 
 func _init(streamer: ChunkStreamer) -> void:
 	# Finds any mistake in the data now, and has it ready before other threads need it.
-	PropCatalog.kinds()
+	for island: IslandKind in IslandCatalog.main().kinds.values():
+		for prop: IslandProp in island.props:
+			PropCatalog.kind(prop.model)
 	_streamer = streamer
 	_streamer.chunk_shown.connect(_show)
 	_streamer.chunk_dropped.connect(_drop)

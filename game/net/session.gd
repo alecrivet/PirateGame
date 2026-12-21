@@ -8,7 +8,7 @@ signal left(reason: String)
 signal player_added(id: int)
 signal player_removed(id: int)
 
-const VERSION: String = "0.1.5"
+const VERSION: String = "0.1.7"
 const DEFAULT_PORT: int = 27777
 const MAX_PLAYERS: int = 10
 const MAX_NAME_LENGTH: int = 20
@@ -40,6 +40,8 @@ func _ready() -> void:
 	var api: SceneMultiplayer = _api()
 	api.auth_timeout = JOIN_LIMIT
 	api.peer_authenticating.connect(_on_authenticating)
+	# Gone before the connection was finished, so peer_disconnected never comes.
+	api.peer_authentication_failed.connect(func(id: int) -> void: _expected.erase(id))
 	api.peer_connected.connect(_on_peer_connected)
 	api.peer_disconnected.connect(_on_peer_disconnected)
 	api.connection_failed.connect(func() -> void: _end("Couldn't reach the host."))

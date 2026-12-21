@@ -6,7 +6,7 @@ description: Environment work - terrain, islands, biomes, height maps, procedura
 # World building
 
 1. The world is made in layers, each a function of `(seed, x, z)`: sea, islands, height, surface, places, props. Change the right layer.
-2. A biome is an entry in a data file, not an `if`. It must have its own outline, not only its own colors.
+2. A kind of island is an entry in `game/data/islands.json`, not an `if`. It must have its own outline, not only its own colors.
 3. Never use anything generated earlier, or a shared random generator. Seed from the place.
 4. An island is all one biome, with at least 60 m of water around it.
 5. Sizes come from the [design bible](../../../docs/design/design-bible.md#ground-rule): 1 m blocks, 3 m paths, 20 x 20 m clearings, 4 m tunnels, landmarks over 15 m.
@@ -26,8 +26,8 @@ Write the answers down, as [sea-biomes.md](../../../docs/design/sea-biomes.md) d
 
 ## Do it
 
-1. Try it first: change `tools/world_sketch.py`, run `python tools/world_sketch.py --seed 7`, and look at `out/`. Try three seeds.
-2. Port it to `game/world/`, with a failing test first. `tools/test_world_sketch.py` lists the rules to port.
-3. Run `python tools/test.py terrain chunks`, then take a screenshot from a ship's height, about 5 m up and 200 m away.
+1. Try it first: change `game/data/islands.json`, run `python tools/world_map.py --seeds 1-4`, and look at `out/`. Try three seeds.
+2. A new shape is a new number in `IslandKind`, used in `IslandGenerator` for every kind. Write a failing test first. A new kind needs no code.
+3. Run `python tools/test.py terrain island chunks`, then take a screenshot from a ship's height, about 5 m up and 200 m away.
 
 Read more only if you need it: [method, biomes, distances and lore](../../../docs/design/world.md).

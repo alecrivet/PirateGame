@@ -15,7 +15,7 @@ func limits() -> Dictionary[String, Vector2]:
 
 func begin(run_seed: int, _options: Dictionary) -> void:
 	_rng.seed = run_seed
-	_left = Tuning.number("world.island_distance") * _rng.randf_range(0.8, 1.2)
+	_left = Tuning.number("world.square") * _rng.randf_range(0.8, 1.2)
 	if run_seed == BROKEN_SEED:
 		var nothing: Dictionary = {}
 		_left = nothing["missing"]

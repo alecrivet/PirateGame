@@ -3,7 +3,7 @@ extends Node
 ## Runs one scenario for a list of seeds, as fast as possible. tools/simulate.py starts this in
 ## several processes at once and puts the results together:
 ##   godot --headless --path game res://sim/sim_main.tscn -- --scenario=toy --first-seed=1 --runs=10
-##   --set=ship.max_speed=5,world.island_distance=300    numbers to change
+##   --set=ship.max_speed=5,world.square=300    numbers to change
 ##   --shard=0 --shards=4                                run only every fourth seed
 ## Prints "SEED n" before and "RUN {json}" after each run, or "PROBLEM text" and stops.
 

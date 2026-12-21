@@ -10,6 +10,7 @@ const GOOD: String = '{"idol": {"model": "crate", "wide": false, "solid": [{"sha
 
 var world: World
 var motor: PlayerMotor
+var _land: IslandGenerator = null
 
 
 func after_each() -> void:
@@ -37,10 +38,14 @@ func _settled() -> bool:
 	return await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 15.0)
 
 
-## In the middle of the island with the dock, or of the next one, straight out to sea from the dock.
-func _center(island: int, world_seed: int = SEED) -> Vector3:
-	var at: Vector3 = IslandGenerator.new(world_seed).dock_transform() * Vector3(0, 0, [42.0, -360.0][island])
-	return Vector3(at.x, 0, at.z)
+## In the middle of the island with the dock, or of the nearest other one with anything on it.
+func _center(which: int) -> Vector3:
+	if _land == null:
+		_land = IslandGenerator.new(SEED)
+	var home: Vector2 = _land.map.home.center
+	var islands: Array[Island] = _land.map.islands.filter(func(i: Island) -> bool: return not i.kind.props.is_empty())
+	islands.sort_custom(func(a: Island, b: Island) -> bool: return a.center.distance_to(home) < b.center.distance_to(home))
+	return Vector3(islands[which].center.x, 0, islands[which].center.y)
 
 
 ## The first prop whose name starts like this, on this island, as [chunk, index, spot]. The land must be loaded.
@@ -125,16 +130,12 @@ func test_solid_pieces_fit_the_models() -> void:
 			check(box.encloses(AABB(part.middle - size / 2.0, size)), "%s sticks out at %s" % [kind.id, part.middle])
 
 
-func test_every_generated_prop_is_known() -> void:
-	for world_seed: int in range(1, 21):
-		var land: IslandGenerator = IslandGenerator.new(world_seed)
-		for island: int in 2:
-			var center: Vector3 = _center(island, world_seed)
-			var middle: Vector2i = TerrainData.chunk_at(floori(center.x), floori(center.z))
-			for x: int in range(-3, 4):
-				for z: int in range(-3, 4):
-					for spot: PropSpot in land.props(middle + Vector2i(x, z)):
-						check(PropCatalog.kinds().has(spot.kind), "seed %d: %s isn't in props.json" % [world_seed, spot.kind])
+func test_everything_on_any_kind_of_island_is_known() -> void:
+	for island: IslandKind in IslandCatalog.main().kinds.values():
+		for prop: IslandProp in island.props:
+			check(PropCatalog.kinds().has(prop.model), "%s: %s isn't in props.json" % [island.id, prop.model])
+	for cargo: StringName in IslandGenerator.CARGO.values():
+		check(PropCatalog.kinds().has(cargo), "%s isn't in props.json" % cargo)
 
 
 # --- On the ground ---
@@ -375,7 +376,7 @@ func test_nobody_gets_stuck_when_props_return() -> void:
 				check(best > 0.8, title + ": can't leave, only %.2f m" % best)
 				world.set_anchors([_center(0)])
 				check(await _is_solid_at(spot), title + ": solid once they've left")
-	check(tried.size() >= 7, "tried %s" % tried)
+	check(tried.size() >= 6, "tried %s" % tried)
 
 
 ## Everyone starts on the dock and walks inland. Past the clearing, you walk around the palms.

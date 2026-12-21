@@ -112,7 +112,7 @@ Read `CONTRIBUTING.md` first. In short, for agents:
 | Read team news | `python tools/inbox.py` |
 | Run the inbox tests | `python -m unittest tools/test_inbox.py` |
 | Check every model's size and style | `python tools/check_models.py --chart` |
-| Draw a world map to try biome rules | `python tools/world_sketch.py --seed 7`, into `out/` |
+| Draw maps of the islands on many seeds | `python tools/world_map.py --seeds 1-4`, into `out/` |
 | Rebuild models, sounds | `python art/build.py`, `python art/sounds.py` |
 | Render model previews | `python tools/preview.py`, into `art/previews/` |
 | Build a zip for friends | `powershell -ExecutionPolicy Bypass -File tools/export.ps1` |
