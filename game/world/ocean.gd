@@ -15,10 +15,18 @@ const SHEET_DEPTH: float = 0.75
 const WAVE_ROOM: float = 1.0
 const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const NO_HOLE: Vector2i = Vector2i(-1, -1)
+## Width in meters of the squares of the two charts of the water's colors: a sharp one for near the camera,
+## and one that reaches past what a camera can see.
+const NEAR_SQUARE: float = 8.0
+const FAR_SQUARE: float = 32.0
 
 ## Set this to make the ocean follow the game's time and the current camera by itself.
 var clock: NetClock
 var material: ShaderMaterial = ShaderMaterial.new()
+## The biomes to show. Set this before adding the ocean to the game.
+var sea: SeaBiomes = SeaBiomes.plain()
+## By the names the shader has for them.
+var charts: Dictionary[String, SeaChart] = {}
 
 var _rings: Array[MeshInstance3D] = []
 var _sheet: MeshInstance3D = MeshInstance3D.new()
@@ -45,15 +53,32 @@ func _init() -> void:
 		add_child(part)
 
 
+func _ready() -> void:
+	var colors: SeaColors = SeaColors.new(sea)
+	charts = {"near": SeaChart.new(colors, NEAR_SQUARE), "far": SeaChart.new(colors, FAR_SQUARE)}
+
+
+func _exit_tree() -> void:
+	for chart: SeaChart in charts.values():
+		chart.finish()
+
+
 func _process(_delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if clock != null and camera != null:
 		show_at(clock.render_time(), camera.global_position)
 
 
+## Starts drawing the colors around a place that a camera will soon be at, so nobody has to wait for them there.
+func prepare(eye: Vector3) -> void:
+	for chart: SeaChart in charts.values():
+		chart.follow(Vector2(eye.x, eye.z))
+
+
 ## Draws the sea as it is at this game time, seen from this place.
 func show_at(time: float, eye: Vector3) -> void:
 	WaveField.apply_to(material, time)
+	_update_charts(eye)
 	var inside: Vector2 = Vector2.ZERO
 	for ring: int in RINGS:
 		var place: Vector2 = ring_place(ring, eye)
@@ -64,6 +89,21 @@ func show_at(time: float, eye: Vector3) -> void:
 	_sheet.position = Vector3(inside.x, -SHEET_DEPTH, inside.y)
 	# From under water it would hide the sea floor.
 	_sheet.visible = eye.y > WaveField.height(Vector2(eye.x, eye.z), time)
+
+
+func _update_charts(eye: Vector3) -> void:
+	prepare(eye)
+	var busy: bool = false
+	for title: String in charts:
+		var chart: SeaChart = charts[title]
+		if chart.take():
+			material.set_shader_parameter(title + "_colors", chart.texture)
+			material.set_shader_parameter(title + "_chart", Vector3(chart.corner.x, chart.corner.y, chart.width()))
+		busy = busy or chart.is_busy()
+	if busy and not is_in_group(ScreenshotTaker.LOADING_GROUP):
+		add_to_group(ScreenshotTaker.LOADING_GROUP)
+	elif not busy and is_in_group(ScreenshotTaker.LOADING_GROUP):
+		remove_from_group(ScreenshotTaker.LOADING_GROUP)
 
 
 ## Where the middle of a ring sits, as world x and z. It moves two squares at a time,

@@ -26,7 +26,9 @@ func _ready() -> void:
 	add_child(_sea_sound)
 	var ocean: Ocean = Ocean.new()
 	ocean.clock = _game.clock
+	ocean.sea = _world.sea
 	add_child(ocean)
+	ocean.prepare(_world.dock_spawn().origin)
 	var sky: DayNight = DayNight.new()
 	sky.clock = _game.clock
 	sky.fixed_hour = Options.number("hour", -1.0)
