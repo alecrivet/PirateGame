@@ -38,7 +38,7 @@ game/prefabs/wall_wood/
 - Collision is made of boxes, not the detailed model.
 - **Sockets** are `Marker3D` nodes named for what fits, such as `SocketWall1`. The origin is at the bottom center, facing `-Z`.
 - A prefab can contain prefabs: a hut is walls and a roof, and a village is huts.
-- One test loads every folder and checks: it opens, has collision, has all its numbers, fits the [grid](metrics.md), and stays in its triangle budget.
+- One test loads every folder and checks: it opens, has collision, has all its numbers, fits the [grid](design-bible.md), and stays in its triangle budget.
 
 Start with these, because they exist already: barrel, crate, palm, rock, dock, sloop. The sloop's collision keeps coming from `art/models/sloop.py`.
 

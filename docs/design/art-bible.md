@@ -1,6 +1,6 @@
 # Art bible
 
-Read this before making or changing anything visible. Sizes are in [metrics.md](metrics.md). Pictures are from the game with pull requests #24 to #26 merged.
+Read this before making or changing anything visible. Sizes are in [design-bible.md](design-bible.md). Pictures are from the game with pull requests #24 to #26 merged.
 
 ## The look in one line
 
@@ -69,10 +69,16 @@ Take the named quality, not the look. Link to references; don't commit other gam
 | [Veloren](https://veloren.net) | Voxel characters in a natural landscape |
 | [Teardown](https://store.steampowered.com/app/1167630/) | Small voxels in realistic light; satisfying destruction |
 
+## Blocky, always
+
+Everything is voxels with one flat color each, including guns, animals and food. A smooth, detailed model makes everything beside it look broken, however good it is by itself: a realistic rifle has more triangles than 80 pirates. Real objects are welcome as *references*; rebuild them on the voxel grid in `art/models/`. Blender is fine for looking at a shape, not for the final file.
+
+**Is it from the right time?** Think 1500 to 1750, plus the supernatural. Flintlocks, not modern guns. Jokes are welcome if they look like pirates made them: a skateboard is a plank on barrel-lid wheels.
+
 ## Before you call it done
 
 1. Rebuild and render it: `python art/build.py`, then `python tools/preview.py NAME`.
 2. It reads at 64 pixels tall, and as a black outline.
 3. It's the right size beside the pirate.
-4. It uses the grid and triangle budget in [metrics.md](metrics.md), and colors from this page.
+4. `python tools/check_models.py` passes, and its colors are from this page.
 5. Take an in-game screenshot at 8:00, 18:00 and 0:00, and look at all three.

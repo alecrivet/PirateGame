@@ -32,7 +32,7 @@ Tried headless on this project's own land and sloop:
 
 So:
 
-- Set `agent_max_climb` to 1.0. The body must then really be able to climb 1 m, which is the step assist decision in [metrics.md](metrics.md). Otherwise characters walk into steps forever.
+- Set `agent_max_climb` to 1.0. The body must then really be able to climb 1 m, which is the step assist decision in [design-bible.md](design-bible.md). Otherwise characters walk into steps forever.
 - Bake from the same faces and boxes as collision, away from the main thread. 11 ms is most of a 16.7 ms frame.
 - Rebuild a chunk's region when `chunk_changed` fires or a building piece changes, at most about twice a second.
 - Bake only near players, for **every** player on the host. Far enemies move along a straight line, or not at all.

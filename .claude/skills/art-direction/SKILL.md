@@ -5,16 +5,18 @@ description: Look, color, lighting, scale and voxel models. Use when making or c
 
 # Art direction
 
-1. Size it from the player: 1.8 m tall, 0.6 m wide, jumps 1.25 m.
+1. Size it from the player, using its class in the [design bible](../../../docs/design/design-bible.md#size-classes-rule-checked). Every model needs a class in `art/sizes.json`.
 2. Voxels: characters and small props 1/16 m, trees, rocks and building pieces 1/8 m, ships 1/4 m, terrain 1 m.
 3. Outline first, few colors, no texture. Use the palette in the art bible.
-4. Warm light means safe. At night: sea darkest, then land, then players, then lamps.
+4. Voxels only, with a flat color each. No smooth or textured models, and nothing newer than about 1750.
+5. Warm light means safe. At night: sea darkest, then land, then players, then lamps.
 
 ## Do it
 
 1. Edit the script in `art/models/`, never the `.glb`.
 2. `python art/build.py`, then `python tools/preview.py NAME`. **Look at the picture.**
-3. Check it beside the pirate, as a tiny image, and in the game at 8:00, 18:00 and 0:00.
-4. Never commit pictures from other games. Link to them.
+3. `python tools/check_models.py --chart`, then open `out/size-chart.png` to see it beside everything else.
+4. Look at it in the game at 8:00, 18:00 and 0:00.
+5. Never commit pictures from other games. Link to them.
 
-Read more only if you need it: [palette, lighting, references, checklist](../../../docs/design/art-bible.md), [every size and triangle budget](../../../docs/design/metrics.md).
+Read more only if you need it: [palette, lighting, references, checklist](../../../docs/design/art-bible.md).
