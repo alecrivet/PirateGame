@@ -65,6 +65,30 @@ static func axis() -> Vector3:
 	return Vector3(0.0, -sin(tilt), cos(tilt))
 
 
+## Points at whichever of the sun and moon is up.
+func to_light() -> Vector3:
+	return to_sun if to_sun.y > 0.0 else -to_sun
+
+
+## Its light as red, green and blue for a shader, which counts in even steps of brightness.
+func direct_light() -> Vector3:
+	return sun_light() + _linear(moon_color, moon_energy)
+
+
+func sun_light() -> Vector3:
+	return _linear(sun_color, sun_energy)
+
+
+## The same for the light that reaches everything.
+func shade_light() -> Vector3:
+	return _linear(shade_color, shade_energy)
+
+
+static func _linear(color: Color, energy: float) -> Vector3:
+	var even: Color = color.srgb_to_linear()
+	return Vector3(even.r, even.g, even.b) * energy
+
+
 ## How bright a white wall in shadow looks. Players must still see at night, so this has a minimum.
 func shade_brightness() -> float:
 	return shade_energy * shade_color.get_luminance()

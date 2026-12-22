@@ -12,3 +12,4 @@ __pycache__/
 .superpowers/
 # Other agents' working copies
 .claude/worktrees/
+game/build.txt

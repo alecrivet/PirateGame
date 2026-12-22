@@ -89,6 +89,40 @@ func test_light_never_comes_from_below() -> void:
 		check(look.moon_energy == 0.0 or look.to_sun.y < 0.0, "moon at %f" % hour))
 
 
+func test_the_brighter_one_lights_the_water() -> void:
+	_every_minute(func(hour: float) -> void:
+		var look: DayLook = DayLook.at(hour)
+		check(look.to_light().y >= 0.0, "light comes from above at %f" % hour))
+	check(DayLook.at(12.0).direct_light().length() > DayLook.at(0.0).direct_light().length() * 3.0, "the sun is brighter than the moon")
+	check(DayLook.at(0.0).direct_light().length() > 0.0, "the moon gives light")
+
+
+func test_says_when_it_changes() -> void:
+	var sky: DayNight = DayNight.new()
+	var looks: Array[DayLook] = []
+	sky.changed.connect(func(look: DayLook) -> void: looks.append(look))
+	sky.fixed_hour = 12.0
+	add_child(sky)
+	equal(looks.size(), 1, "once at the start")
+	equal(looks[0].to_sun, DayLook.at(12.0).to_sun, "noon")
+	sky.queue_free()
+
+
+func test_water_colors_the_light() -> void:
+	var sky: DayNight = DayNight.new()
+	sky.fixed_hour = 12.0
+	add_child(sky)
+	var look: DayLook = DayLook.at(12.0)
+	equal(sky.sun.light_color, look.sun_color, "as it is")
+	sky.tint(Color(0.5, 0.8, 1.0))
+	near(sky.sun.light_color.r, look.sun_color.r * 0.5, 0.001, "less red")
+	sky.show_hour(12.1)
+	near(sky.sun.light_color.r, DayLook.at(12.1).sun_color.r * 0.5, 0.001, "still less red later")
+	sky.tint(Color.WHITE)
+	equal(sky.sun.light_color, DayLook.at(12.1).sun_color, "as it was")
+	sky.queue_free()
+
+
 func test_light_changes_smoothly() -> void:
 	_every_minute(func(hour: float) -> void:
 		var now: DayLook = DayLook.at(hour)

@@ -17,7 +17,7 @@ The host decides everything except each player's own movement. First choose what
 
 - Anything on a ship is sent relative to that ship.
 - Draw with `clock.render_time()`, never the PC's clock.
-- Changed a packet's shape? Raise `Session.VERSION`.
+- Who can join is worked out by `Protocol` from rpcs, packed state, content names, world shape and engine. Changed what something means but none of its shape? Raise `Protocol.REVISION`.
 - Keep packets under 1,200 bytes.
 
 ## Prove it

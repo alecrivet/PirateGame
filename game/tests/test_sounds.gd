@@ -88,6 +88,19 @@ func test_the_sea_follows_the_camera() -> void:
 	camera.free()
 
 
+func test_the_sea_is_muffled_under_water() -> void:
+	var sea: SeaSound = SeaSound.new()
+	add_child(sea)
+	var bus: int = AudioServer.get_bus_index(sea.bus)
+	check(bus > 0, "it has a bus of its own")
+	var filter: AudioEffectLowPassFilter = AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter
+	near(filter.cutoff_hz, Tuning.number("sound.muffled_above_hz"), 0.001, "takes away the high sounds")
+	for under: bool in [true, false]:
+		sea.muffle(under)
+		equal(AudioServer.is_bus_effect_enabled(bus, 0), under, "muffled")
+	sea.free()
+
+
 func _add_ship() -> void:
 	ship = Ship.new()
 	ship.setup(1, ShipLayout.load_file("res://ships/sloop_layout.json"))

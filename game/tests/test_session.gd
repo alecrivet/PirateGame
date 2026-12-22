@@ -52,13 +52,52 @@ func test_join_shares_names_and_colors() -> void:
 	check(mine.color_index != client.players[1].color_index, "colors differ")
 
 
-func test_wrong_version_is_refused() -> void:
-	_hosted()
-	var client: Session = _session()
-	client.version = "0.0.9"
-	client.join(Transport.direct_client("127.0.0.1", port), "Old")
+func _of_build(player_name: String, build: String, protocol: String = "") -> Session:
+	var session: Session = _session()
+	session.build = build
+	session.protocol = protocol
+	session.join(Transport.direct_client("127.0.0.1", port), player_name)
+	return session
+
+
+func test_another_build_with_the_same_protocol_joins() -> void:
+	var host: Session = _session()
+	host.build = "abc1234"
+	host.host(Transport.direct_host(port), "Host")
+	var client: Session = _of_build("Jack", "def5678")
+	check(await until(func() -> bool: return client.players.size() == 2, 5.0), "client joined")
+	equal(client.host_build, "abc1234", "told the host's build")
+
+
+func test_another_protocol_is_refused_with_the_hosts_build() -> void:
+	var host: Session = _session()
+	host.build = "abc1234"
+	host.host(Transport.direct_host(port), "Host")
+	var client: Session = _of_build("Old", "def5678", "something else")
 	equal(await _reason_after(client, 5.0),
-			"This game is version 0.0.9. The host has %s." % Session.VERSION, "reason")
+			"Your game is build def5678 and the host has abc1234. Update to join.", "reason")
+	equal(client.host_build, "abc1234", "for whatever updates the game")
+	equal(host.players.size(), 1, "not let in")
+
+
+func test_two_builds_with_one_name_are_told_apart_in_words() -> void:
+	_hosted()
+	equal(await _reason_after(_of_build("Old", "dev", "something else"), 5.0),
+			"Your game and the host's don't match, though both say build dev. Update to join.", "reason")
+
+
+## A game from before protocols says only its version and name, and shows whatever the host refuses it with.
+func test_a_game_from_before_protocols_is_refused_clearly() -> void:
+	var host: Session = _session()
+	host.build = "abc1234"
+	host.host(Transport.direct_host(port), "Host")
+	var old: Session = _session()
+	old.join(Transport.direct_client("127.0.0.1", port), "Old")
+	old._api().peer_authenticating.disconnect(old._on_authenticating)
+	old._api().peer_authenticating.connect(func(id: int) -> void:
+		old._send(id, {"version": "0.1.14", "name": "Old"}))
+	equal(await _reason_after(old, 5.0),
+			"Your game is build 0.1.14 and the host has abc1234. Update to join.", "reason")
 
 
 func test_eleventh_player_is_refused() -> void:
@@ -111,7 +150,8 @@ func test_leaving_frees_the_color() -> void:
 
 func test_garbage_greeting_does_not_break_the_host() -> void:
 	var host: Session = _hosted()
-	for junk: PackedByteArray in [PackedByteArray([1, 2, 3]), "[]".to_utf8_buffer(), "{\"name\":5}".to_utf8_buffer()]:
+	for junk: PackedByteArray in [PackedByteArray([1, 2, 3]), "[]".to_utf8_buffer(), "{\"name\":5}".to_utf8_buffer(),
+			"{\"protocol\":5,\"name\":\"x\"}".to_utf8_buffer(), "{\"protocol\":\"x\",\"name\":\"x\"}".to_utf8_buffer()]:
 		var branch: Node = Node.new()
 		add_child(branch)
 		var api: SceneMultiplayer = SceneMultiplayer.new()

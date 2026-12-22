@@ -46,12 +46,15 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Positions sent many times a second | `StateCodec`, `SnapshotBuffer` |
 | Shared time | `NetClock` |
 | Who's in the game | `Session` |
+| Who can play together, and what a build is called | `Protocol` |
 | Switching features on and off, and turning numbers, during play | `Features`, `Dials`, `LiveRules` |
 | Holding or freeing the mouse | `MouseGrab` |
 | Things that stand still: drawing them and bumping into them | `PropCatalog`, and `PropGroup` for any list of spots. `IslandProps` does it for the islands |
 | Which islands there are, where, and their names | `IslandMap`: the one list for maps, villages and saves |
 | Kinds of island | `IslandCatalog` and `islands.json` |
 | The shape of the land, and what stands on it | `IslandGenerator`, and a biome catalog for the sea |
+| How the sea looks, from above and from below | `Ocean` with `UnderWater`, colored by `SeaColors` |
+| Sky, sun, moon and fog | `DayNight` and `DayLook` |
 
 ## Prefabs (next)
 
@@ -103,6 +106,7 @@ A player takes 31 bytes and a ship 32. Ten players and a ship make a 344-byte pa
 | About 1,200 bytes a packet, before it's split | About 26 more things | Send each player only what's near them, in several packets |
 | Host's upload | 100 enemies sent to everyone is about 640 kB/s | Near (60 m): 20 times a second. To 250 m: 5 times. Further: nothing |
 | `ship_id` is one byte | 255 ships | Give everything one 32-bit network ID before adding a second kind of moving thing |
-| The version check compares text by hand | The first change to a packet's shape | Raise `Session.VERSION` whenever a packet changes |
+
+**Who can play together** is worked out, not numbered: `Protocol` fingerprints the rpcs, the packed state, content names, what the world and ships are made from, and the engine, so builds that agree on those join each other. Raise `Protocol.REVISION` only for a change it can't see, such as a message that keeps its shape but means something else.
 
 "Near" is measured for each player. Crews split up, so nothing may use one current area.

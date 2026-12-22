@@ -9,12 +9,12 @@ const CHANNEL: float = 12.0
 const REACH: float = 500.0
 ## Two seas that lie on top of each other everywhere, with things of every size in both.
 const CROWDED: String = """{
-	"one": {"name": "One", "patch_size": 200.0, "share": 1.0, "clear_of_dock": 0.0, "ship_pace": 1.0, "swim_pace": 1.0,
+	"one": {"name": "One", "patch_size": 200.0, "share": 1.0, "clear_of_dock": 0.0, "ship_pace": 1.0, "swim_pace": 1.0, "sight": 20.0, "light_depth": 10.0, "drift": ["sea_specks"],
 		"colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {
 			"iceberg_peak": {"name": "Thing", "spacing": 112.0, "chance": 1.0, "depth": 10.0, "room": 28.0},
 			"iceberg_floe": {"name": "Thing", "spacing": 48.0, "chance": 1.0, "depth": 4.0, "room": 12.0}},
 		"creatures": {"crab": {"name": "Thing", "spacing": 10.0, "chance": 1.0, "depth": 1.0, "room": 1.0}}},
-	"two": {"name": "Two", "patch_size": 200.0, "share": 1.0, "clear_of_dock": 0.0, "ship_pace": 1.0, "swim_pace": 1.0,
+	"two": {"name": "Two", "patch_size": 200.0, "share": 1.0, "clear_of_dock": 0.0, "ship_pace": 1.0, "swim_pace": 1.0, "sight": 20.0, "light_depth": 10.0, "drift": ["sea_specks"],
 		"colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {
 			"iceberg_horns": {"name": "Thing", "spacing": 100.0, "chance": 1.0, "depth": 10.0, "room": 25.0},
 			"iceberg_table": {"name": "Thing", "spacing": 92.0, "chance": 1.0, "depth": 10.0, "room": 23.0},
