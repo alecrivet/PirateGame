@@ -269,6 +269,23 @@ func _join_late() -> Game:
 	return late
 
 
+## Going down in the middle of a dig ends it, and being hauled up brings it back.
+func test_nobody_digs_while_down() -> void:
+	var games: Array[Game] = await _start(1)
+	var guest: Game = games[1]
+	var id: int = guest.net.my_id()
+	var column: Vector2i = camp + Vector2i(1, 1)
+	equal(await _use(guest, DIG, column), "", "digs")
+	host.conditions.pour(ConditionWorld.player(id), &"body", {&"wounds": 1.0})
+	check(await until(func() -> bool: return not guest.conditions.able(id), 2.0), "goes down")
+	await _use(guest, DIG, column)
+	equal(_height(column), _height(camp) - 1, "can't dig, even by asking directly")
+	host.conditions.heal(ConditionWorld.player(id))
+	check(await until(func() -> bool: return guest.conditions.able(id), 2.0), "up again")
+	equal(await _use(guest, DIG, column), "", "digs on")
+	equal(_height(column), _height(camp) - 2, "deeper")
+
+
 ## A block may still land on someone who walks in at the last moment.
 func test_nobody_stays_buried() -> void:
 	await _start(0)
