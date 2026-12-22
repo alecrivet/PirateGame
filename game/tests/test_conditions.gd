@@ -140,8 +140,12 @@ func test_anything_at_all_settles() -> void:
 					check(liters > 0.0, "seed %d: %f liters" % [run, liters])
 					sum += liters
 				check(sum <= into.kind.room[place] + 0.0001, "seed %d: fits" % run)
-		for i: int in 2400:
+		var left: int = 2400
+		# Once nothing holds anything, nothing can change anymore.
+		while left > 0 and things.all.values().any(func(thing: Things.Thing) -> bool:
+				return thing.matter.liters.values().any(func(held: Dictionary) -> bool: return not held.is_empty())):
 			things.step(0.25, USUAL)
+			left -= 1
 		for id: StringName in things.all:
 			equal(things.all[id].conditions.current(), [] as Array[StringName], "seed %d: %s settled in 10 minutes" % [run, id])
 

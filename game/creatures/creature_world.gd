@@ -54,7 +54,11 @@ func near(at: Vector2, reach: float) -> Dictionary[StringName, Creature]:
 # --- Deciding, on the host ---
 
 func _physics_process(_delta: float) -> void:
-	if not game.net.is_host() or not game.net.features.on(&"creatures"):
+	if not game.net.is_host():
+		return
+	if not game.net.features.on(&"creatures"):
+		# Or one that left before this would hit people once they are back.
+		_leaping.clear()
 		return
 	var time: float = game.clock.now()
 	var people: Array[PlayerState] = _people()
