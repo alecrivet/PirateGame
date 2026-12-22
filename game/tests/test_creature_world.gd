@@ -123,6 +123,24 @@ func test_the_host_can_switch_them_off() -> void:
 	check(await until(func() -> bool: return _moved(games[1]) != null, 5.0), "until they are switched on again")
 
 
+func test_one_that_leapt_before_a_pause_hits_nobody_after_it() -> void:
+	var games: Array[Game] = await _start(1)
+	games[1].player.board(games[1].ships[1], NEAR_IT)
+	check(await until(func() -> bool: return _moved(host) != null, 5.0), "it noticed them")
+	host.rules.switch(&"creatures", false)
+	await wait(3.5)
+	# Swimming right where it flew.
+	var leapt: Creature = _moved(host)
+	var spot: Vector2 = leapt.to + leapt.to.direction_to(leapt.from) * 2.0
+	games[1].player.motor.place(Vector3(spot.x, -1.3, spot.y))
+	await wait(0.5)
+	var highest: Array[float] = [0.0]
+	games[1].drawn.connect(func() -> void: highest[0] = maxf(highest[0], games[1].player.motor.velocity.y))
+	host.rules.switch(&"creatures", true)
+	await wait(0.5)
+	check(highest[0] < 1.0, "nobody is thrown")
+
+
 func test_someone_joining_later_sees_where_it_went() -> void:
 	var games: Array[Game] = await _start(1)
 	games[1].player.board(games[1].ships[1], NEAR_IT)
