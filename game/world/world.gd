@@ -4,6 +4,7 @@ extends Ground
 
 var terrain: TerrainData
 var streamer: ChunkStreamer
+var island_props: IslandProps
 ## Islands too far away for blocks.
 var far: FarIslands
 var props: SeaProps
@@ -16,6 +17,8 @@ func _init(world_seed: int = int(Tuning.number("world.seed"))) -> void:
 	terrain = TerrainData.new(IslandGenerator.new(world_seed))
 	streamer = ChunkStreamer.new(terrain)
 	add_child(streamer)
+	island_props = IslandProps.new(streamer)
+	add_child(island_props)
 	far = FarIslands.new(terrain.generator, streamer)
 	add_child(far)
 	var dock: Vector3 = dock_transform().origin
@@ -91,8 +94,13 @@ func name_at(place: Vector3) -> String:
 
 
 func set_anchors(positions: Array[Vector3]) -> void:
+	island_props.set_people(positions)
 	streamer.set_anchors(positions + watched)
 	prop_streamer.set_anchors(positions + watched)
+
+
+func show_island_props(wanted: bool) -> void:
+	island_props.set_wanted(wanted)
 
 
 func is_ready_at(place: Vector3) -> bool:

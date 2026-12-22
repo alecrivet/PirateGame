@@ -11,6 +11,16 @@ static func create(title: StringName) -> Node3D:
 	return model
 
 
+## For drawing many at once. Null if the model has more than one part.
+static func mesh(title: StringName) -> Mesh:
+	var model: Node3D = create(title)
+	var found: Mesh = null
+	if model is MeshInstance3D and model.get_child_count() == 0:
+		found = (model as MeshInstance3D).mesh
+	model.free()
+	return found
+
+
 static func material() -> StandardMaterial3D:
 	if _material == null:
 		_material = StandardMaterial3D.new()

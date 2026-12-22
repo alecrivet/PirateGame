@@ -1,7 +1,7 @@
 class_name Ground
 extends Node3D
 ## The land, as the rest of the game sees it. FlatGround is a stand-in for testing;
-## the real World extends this too, by overriding the four methods marked "Override".
+## the real World extends this too, by overriding the methods marked "Override".
 
 const DOCK_WIDTH: float = 4.0
 const DOCK_LENGTH: float = 16.0
@@ -27,6 +27,11 @@ func is_land(_point: Vector2, _draft: float) -> bool:
 
 ## Override. Keep land loaded around all of these places at once.
 func set_anchors(_positions: Array[Vector3]) -> void:
+	pass
+
+
+## Override. Whether anything stands on the land, such as palms. Cheap to call every frame.
+func show_island_props(_wanted: bool) -> void:
 	pass
 
 

@@ -8,6 +8,9 @@ const SEED: int = 3
 ## Beyond the last island, where the seabed is flat.
 const FAR: Vector2i = Vector2i(200, 200)
 const CHUNK := TerrainData.CHUNK
+## Seconds to wait for land to load. A normal PC needs a fraction of this, but GitHub's machine is slow and
+## runs eight tests at once. These tests check that land loads properly, not how fast.
+const PATIENCE: float = 20.0
 
 var data: TerrainData
 var world: World
@@ -120,9 +123,10 @@ func test_two_places_load_at_once() -> void:
 		places.append(Vector3(island.center.x, 0, island.center.y))
 	check(not world.is_ready_at(places[1]), "nothing is there yet")
 	world.set_anchors(places)
-	check(await until(func() -> bool: return world.is_ready_at(places[0]) and world.is_ready_at(places[1]), 5.0),
-			"both ready within 5 s")
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "finishes loading")
+	check(await until(func() -> bool: return world.is_ready_at(places[0]) and world.is_ready_at(places[1]), PATIENCE),
+			"both ready")
+	check(world.streamer.is_in_group(&"loading"), "neither waited for the other's land to finish")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), PATIENCE), "finishes loading")
 
 
 func test_leaving_a_place_unloads_it() -> void:
@@ -130,9 +134,9 @@ func test_leaving_a_place_unloads_it() -> void:
 	var near_place: Vector3 = Vector3(3200, 0, 0)
 	var far_place: Vector3 = Vector3(6400, 0, 0)
 	world.set_anchors([near_place, far_place])
-	check(await until(func() -> bool: return world.is_ready_at(near_place) and world.is_ready_at(far_place), 5.0), "ready")
+	check(await until(func() -> bool: return world.is_ready_at(near_place) and world.is_ready_at(far_place), PATIENCE), "ready")
 	world.set_anchors([near_place])
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "finishes")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), PATIENCE), "finishes")
 	check(not world.is_ready_at(far_place), "gone")
 	check(world.is_ready_at(near_place), "still here")
 	var reach: float = Tuning.number("world.draw_chunks") + 1.0
@@ -154,19 +158,19 @@ func test_changed_column_redraws() -> void:
 	_open_world()
 	var place: Vector3 = Vector3(FAR.x + 0.5, 0, FAR.y + 0.5) * CHUNK
 	world.set_anchors([place])
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "loaded")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), PATIENCE), "loaded")
 	var shown: Array[Vector2i] = []
 	world.streamer.chunk_shown.connect(func(chunk: Vector2i) -> void: shown.append(chunk))
 	var corner: Vector2i = FAR * CHUNK
 	var before: float = await _felt_height(corner.x, corner.y + 5)
 	world.terrain.set_column(corner.x + 9, corner.y + 9, roundi(before) + 4, IslandGenerator.Surface.ROCK)
-	check(await until(func() -> bool: return shown.size() >= 1, 3.0), "redrawn")
+	check(await until(func() -> bool: return shown.size() >= 1, PATIENCE), "redrawn")
 	await wait(0.2)
 	equal(shown, [FAR] as Array[Vector2i], "only its own chunk")
 	near(await _felt_height(corner.x + 9, corner.y + 9), before + 4.0, 0.01, "new height")
 	shown.clear()
 	world.terrain.set_column(corner.x, corner.y + 5, roundi(before) + 4, IslandGenerator.Surface.ROCK)
-	check(await until(func() -> bool: return shown.size() >= 2, 3.0), "both redrawn")
+	check(await until(func() -> bool: return shown.size() >= 2, PATIENCE), "both redrawn")
 	check(shown.has(FAR) and shown.has(FAR + Vector2i.LEFT), "the edge's neighbor too, got %s" % [shown])
 	near(await _felt_height(corner.x, corner.y + 5), before + 4.0, 0.01, "new height at the edge")
 
@@ -180,7 +184,7 @@ func test_changes_while_loading_are_kept() -> void:
 	for step: int in 8:
 		world.terrain.set_column(corner.x + 3, corner.y + 3, before + 1 + step, IslandGenerator.Surface.GRASS)
 		await get_tree().process_frame
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "finishes")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), PATIENCE), "finishes")
 	near(await _felt_height(corner.x + 3, corner.y + 3), before + 8.0, 0.01, "the last change")
 
 
@@ -236,4 +240,4 @@ func test_world_is_the_ground_the_game_expects() -> void:
 	check(not world.is_land(sea, -floor_height - 0.5), "clears the seabed")
 	check(world.is_land(sea, -floor_height + 0.5), "touches the seabed")
 	var spawn: Vector3 = world.dock_spawn().origin
-	check(await until(func() -> bool: return world.is_ready_at(spawn), 5.0), "the dock loads without being asked")
+	check(await until(func() -> bool: return world.is_ready_at(spawn), PATIENCE), "the dock loads without being asked")

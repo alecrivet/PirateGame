@@ -48,6 +48,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Who can play together, and what a build is called | `Protocol` |
 | Switching features on and off, and turning numbers, during play | `Features`, `Dials`, `LiveRules` |
 | Holding or freeing the mouse | `MouseGrab` |
+| Things that stand still: drawing them and bumping into them | `PropCatalog`, and `PropGroup` for any list of spots. `IslandProps` does it for the islands |
 | Which islands there are, where, and their names | `IslandMap`: the one list for maps, villages and saves |
 | Kinds of island | `IslandCatalog` and `islands.json` |
 | The shape of the land, and what stands on it | `IslandGenerator`, and a biome catalog for the sea |

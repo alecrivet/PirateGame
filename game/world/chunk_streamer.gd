@@ -5,6 +5,10 @@ extends Node3D
 
 ## A chunk was added, or replaced after a change.
 signal chunk_shown(chunk: Vector2i)
+## A chunk was taken away, for good or to be replaced right after.
+signal chunk_dropped(chunk: Vector2i)
+## The ground of a loaded chunk became solid, or stopped being solid.
+signal chunk_solid_changed(chunk: Vector2i)
 
 ## tools/shot.py waits until nothing is in this group.
 const LOADING_GROUP: StringName = &"loading"
@@ -18,6 +22,7 @@ const FOOTING: float = 1.0
 
 
 class Loaded:
+	var chunk: Vector2i
 	var geometry: ChunkGeometry
 	var drawn: MeshInstance3D
 	## Null while no anchor is close.
@@ -30,6 +35,7 @@ class Job:
 
 	func run(data: TerrainData, chunk: Vector2i) -> void:
 		geometry = ChunkMesher.build(data, chunk)
+		geometry.props = PropGround.props(data, chunk)
 
 
 ## Goes up whenever a chunk is shown or dropped.
@@ -90,6 +96,19 @@ func is_ready_at(place: Vector3) -> bool:
 
 func loaded_chunks() -> Array[Vector2i]:
 	return _loaded.keys()
+
+
+func has_chunk(chunk: Vector2i) -> bool:
+	return _loaded.has(chunk)
+
+
+func is_solid(chunk: Vector2i) -> bool:
+	return _loaded.has(chunk) and _loaded[chunk].body != null
+
+
+## What stands on a loaded chunk.
+func props_in(chunk: Vector2i) -> Array[PropSpot]:
+	return _loaded[chunk].geometry.props
 
 
 func _process(_delta: float) -> void:
@@ -184,6 +203,7 @@ func _show_finished() -> void:
 func _show(chunk: Vector2i, geometry: ChunkGeometry) -> void:
 	_drop(chunk)
 	var loaded: Loaded = Loaded.new()
+	loaded.chunk = chunk
 	loaded.geometry = geometry
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, geometry.arrays)
@@ -216,18 +236,21 @@ func _add_body(loaded: Loaded) -> void:
 	loaded.body = StaticBody3D.new()
 	loaded.body.add_child(holder)
 	loaded.drawn.add_child(loaded.body)
+	chunk_solid_changed.emit(loaded.chunk)
 
 
 func _remove_body(loaded: Loaded) -> void:
 	if loaded.body != null:
 		loaded.body.queue_free()
 		loaded.body = null
+		chunk_solid_changed.emit(loaded.chunk)
 
 
 func _drop(chunk: Vector2i) -> void:
 	if _loaded.has(chunk):
 		_loaded[chunk].drawn.queue_free()
 		_loaded.erase(chunk)
+		chunk_dropped.emit(chunk)
 		changes += 1
 
 
