@@ -67,6 +67,7 @@ func _init(land: Ground = null) -> void:
 	add_child(pointing)
 	emotes = Emotes.new(self)
 	add_child(emotes)
+	add_child(DebugTable.new(self))
 	rules = LiveRules.new(self)
 	add_child(rules)
 

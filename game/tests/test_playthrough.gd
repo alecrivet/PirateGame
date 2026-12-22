@@ -33,6 +33,7 @@ func after_each() -> void:
 		branch.queue_free()
 	_branches.clear()
 	Tuning.reload()
+	Options._values.erase("debug")
 	Settings.use_file("")
 	await wait(0.1)
 
@@ -330,6 +331,21 @@ func test_sailing_and_swimming_with_cargo() -> void:
 	check(game.items.drops.values().any(func(d: DroppedItem) -> bool: return d.afloat), "it floats")
 	await _tap(KEY_E)
 	equal(_carried(&"coconut"), 2, "and can be fished out")
+
+
+func test_taking_a_gun_from_the_debug_table() -> void:
+	Options.text("port")
+	Options._values["port"] = str(port)
+	Options._values["debug"] = ""
+	await _open_game()
+	check(await until(func() -> bool: return game.player != null and not game.player.frozen, 10.0), "--debug starts the game by itself")
+	await wait(0.3)
+	var gun: Vector3 = DebugTable.place(ItemCatalog.kinds().keys().find(&"blunderbuss"))
+	check(await _walk_to(game.ground.dock_transform() * (gun + Vector3(-0.9, 0, 0))), "walks from the dock onto the raft")
+	equal(game.interaction.prompt, "Pick up Blunderbuss", "prompt")
+	await _tap(KEY_E)
+	equal(_carried(&"blunderbuss"), 1, "E takes it")
+	check(await until(func() -> bool: return game.items.drops.size() == ItemCatalog.kinds().size(), 3.0), "another takes its place")
 
 
 func test_drinking_then_falling_in() -> void:
