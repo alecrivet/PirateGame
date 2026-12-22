@@ -25,6 +25,8 @@ Headless draws nothing. A shader, color or light can be completely broken while 
 
 New classes aren't found until the project is imported: `--headless --path game --import`. `tools/test.py` does that for you.
 
+**Working in an extra copy of the repo (`git worktree`)?** The tools run the main folder's Godot by themselves. Don't copy `tools/bin` or run `setup.ps1` there: Windows asks whoever is using the PC about the firewall for each new copy of the program.
+
 **Need to draw?** Never start Godot with a window yourself, not even off-screen: on Windows it still flashes up and takes the keyboard from whoever is using the PC. Run `python tools/godot.py -s FILE.gd`, which hides it completely there. On a Mac it doesn't yet.
 
 ## Writing tests
