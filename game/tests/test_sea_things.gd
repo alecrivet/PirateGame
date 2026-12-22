@@ -4,13 +4,13 @@ extends GameTestCase
 const REAL_TIME := true
 const ICE: String = """{"ice": {"name": "Ice", "patch_size": 500.0, "share": 1.0, "clear_of_dock": 0.0,
 	"ship_pace": 1.0, "swim_pace": 1.0, "colors": ["#000000", "#111111", "#222222", "#333333", "#444444"],
-	"props": {"iceberg_floe": {"spacing": 48.0, "chance": 1.0, "depth": 4.0, "room": 12.0}}, "creatures": {}}}"""
+	"props": {"iceberg_floe": {"name": "Iceberg", "spacing": 48.0, "chance": 1.0, "depth": 4.0, "room": 12.0}}, "creatures": {}}}"""
 
 var _sea: SeaBiomes
 
 
 func _init() -> void:
-	port = 31500
+	port = 32450
 
 
 func after_each() -> void:
