@@ -155,6 +155,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					_game.guns.pull_trigger()
 				elif not _pause.visible:
 					MouseGrab.hold()
+			MOUSE_BUTTON_RIGHT:
+				if captured:
+					_game.throwing.throw()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		match (event as InputEventKey).physical_keycode:
 			KEY_E:

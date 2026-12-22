@@ -348,6 +348,18 @@ func test_taking_a_gun_from_the_debug_table() -> void:
 	check(await until(func() -> bool: return game.items.drops.size() == ItemCatalog.kinds().size(), 3.0), "another takes its place")
 
 
+func test_throwing_a_coconut_with_the_mouse() -> void:
+	await _open_game()
+	await _host()
+	await _tap(KEY_1)
+	var had: int = _carried(&"coconut")
+	await _click(Vector2(400, 300), MOUSE_BUTTON_RIGHT)
+	equal([_carried(&"coconut"), game.throwing.flying.size()], [had - 1, 1], "a right click throws one")
+	check(await until(func() -> bool: return game.items.drops.size() == 1, 4.0), "it comes down")
+	var far: float = _only_drop().position.distance_to(game.player.motor.world_position())
+	check(far > 4.0, "well away, not at the feet, but only %.1f m" % far)
+
+
 func test_drinking_then_falling_in() -> void:
 	await _open_game()
 	await _host()
@@ -376,7 +388,7 @@ func test_firing_the_blunderbuss() -> void:
 	await _click(Vector2(640, 360))
 	equal(shots[0], 0, "a click does nothing with coconuts in hand")
 	await _tap(KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"blunderbuss") as Key)
-	equal(screen._hint.text, "Click: fire Blunderbuss", "hint")
+	equal(screen._hint.text, "Click: fire Blunderbuss   Right-click: throw", "hint")
 	var stood: Vector3 = _feet()
 	await _click(Vector2(640, 360))
 	await _click(Vector2(640, 360))

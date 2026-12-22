@@ -266,6 +266,40 @@ func take_away(drop_id: int) -> void:
 		_remove_drop.rpc(drop_id)
 
 
+## Takes a single one out of someone's backpack, or returns null if that kind isn't in that slot. Only for the host.
+func take_one(player: int, slot: int, kind: StringName) -> ItemStack:
+	if not _may_take(player, BACKPACK, slot, kind):
+		return null
+	var stack: ItemStack = _packs[player].take(slot, 1)
+	_share(player, [BACKPACK])
+	return stack
+
+
+## Puts a single one into someone's backpack. Returns false if there's no room. Only for the host.
+func give(player: int, stack: ItemStack) -> bool:
+	if not _packs.has(player) or not _packs[player].has_room(stack):
+		return false
+	_packs[player].add(stack)
+	_share(player, [BACKPACK])
+	return true
+
+
+## Something came down here: on a deck, on the ground or in the water. Only for the host.
+func land(stack: ItemStack, at: Vector3) -> void:
+	_last_drop += 1
+	for ship: Ship in game.ships.values():
+		if at.distance_to(ship.pose().origin) > PlayerMotor.NEARBY:
+			continue
+		var spot: Vector3 = ship.pose().affine_inverse() * at
+		var deck_y: float = _surface(ship.deck.to_copy(spot)) - ship.deck.position.y
+		if is_finite(deck_y):
+			_add_drop.rpc(_last_drop, stack.to_data(), Vector3(spot.x, deck_y, spot.z), ship.state.id, false)
+			return
+	var y: float = _surface(at)
+	var floats: bool = not y > -SHALLOW
+	_add_drop.rpc(_last_drop, stack.to_data(), Vector3(at.x, 0.0 if floats else y, at.z), -1, floats)
+
+
 # --- Telling everyone ---
 
 ## Sends the new contents of these places to whoever can see them.

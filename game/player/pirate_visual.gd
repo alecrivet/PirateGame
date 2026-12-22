@@ -27,6 +27,8 @@ var _item: Node3D = null
 var _item_kind: StringName = &""
 var _has_gun: bool = false
 var _kicked: float = 0.0
+var _posed_arms: Vector2 = Vector2.ZERO
+var _posed_for: float = 0.0
 
 
 func _init() -> void:
@@ -72,6 +74,12 @@ func recoil() -> void:
 	_kicked = RECOIL
 
 
+## Holds the arms like this for a moment, whatever else they were doing.
+func pose_arms(arms: Vector2, seconds: float) -> void:
+	_posed_arms = arms
+	_posed_for = seconds
+
+
 func show_state(mode: PlayerMotor.Mode, speed: float, on_ground: bool, delta: float, steering: bool = false) -> void:
 	_time += delta
 	_phase = fmod(_phase + speed * STRIDE * delta, TAU)
@@ -96,6 +104,10 @@ func show_state(mode: PlayerMotor.Mode, speed: float, on_ground: bool, delta: fl
 	var busy: bool = steering or mode == PlayerMotor.Mode.LADDER
 	if _has_gun and not busy:
 		arms = Vector2(1.45, 1.35)
+	if _posed_for > 0.0:
+		_posed_for -= delta
+		if not busy:
+			arms = _posed_arms
 	if _item != null:
 		_item.visible = not busy
 		if _has_gun:

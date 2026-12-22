@@ -192,6 +192,8 @@ func _show_hint() -> void:
 	var held: ItemStack = _held(ItemWorld.BACKPACK, chosen)
 	if held != null and not is_open and game.guns.gun(held.kind) != null:
 		_hint.text = "Click: fire %s" % ItemCatalog.kind(held.kind).title
+	if held != null and not is_open and game.player != null and game.net.features.on(&"throwing"):
+		_hint.text += ("   " if _hint.text != "" else "") + "Right-click: throw"
 
 
 func _held(where: int, slot: int) -> ItemStack:
