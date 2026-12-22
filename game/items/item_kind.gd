@@ -15,6 +15,8 @@ var model: StringName
 var about: String
 ## Liters of substances in one, which eating or drinking it puts inside you.
 var holds: Dictionary[StringName, float] = {}
+## The burst it makes when smashed, spilling what it holds, or empty if it can't be.
+var breaks: StringName = &""
 ## Handed out until there is another way to get them.
 var start_in_hold: int = 0
 var start_in_pack: int = 0

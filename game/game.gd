@@ -20,6 +20,7 @@ var items: ItemWorld
 var hands: Hands
 var guns: Gunnery
 var conditions: ConditionWorld
+var decks: Decks
 ## What the host changes during play.
 var rules: LiveRules
 var creatures: CreatureWorld
@@ -57,6 +58,8 @@ func _init(land: Ground = null) -> void:
 	add_child(GunShow.new(self))
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
+	decks = Decks.new(self)
+	add_child(decks)
 	add_child(PlayerEffects.new(self))
 	add_child(DebugTable.new(self))
 	rules = LiveRules.new(self)
