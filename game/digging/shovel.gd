@@ -27,7 +27,8 @@ var _news: String = ""
 var _rest: float = 0.0
 var _waiting: float = 0.0
 ## Height of the ground last stood on, so jumping doesn't change what level means.
-var _footing: float = 0.0
+## NAN until they have stood somewhere, so nothing is leveled to a height nobody chose.
+var _footing: float = NAN
 var _outline: MeshInstance3D = MeshInstance3D.new()
 var _paint: StandardMaterial3D = StandardMaterial3D.new()
 var _words: Label = Label.new()

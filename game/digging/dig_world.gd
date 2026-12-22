@@ -100,7 +100,8 @@ func _decide(asker: int, column: Vector2i, seen: int, adds: bool) -> String:
 	_ready_at[asker] = maxf(time, _ready_at.get(asker, 0.0)) + seconds
 	if adds:
 		var slot: int = pack.slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == made.item)
-		game.items.take_one(asker, slot, made.item)
+		if game.items.take_one(asker, slot, made.item) == null:
+			return
 	_change.rpc(column, made.after, made.surface, made.item, asker)
 	if not adds:
 		var dug: ItemStack = ItemStack.new(made.item, 1)
