@@ -46,34 +46,40 @@ func step(delta: float, speeds: Dictionary[StringName, float]) -> void:
 ## Things that touch share what's on them, so each pair gets equally full, this share of the way.
 ## All of it is worked out before any moves, so the order never matters.
 func _rub(share: float) -> void:
-	var pairs: Dictionary[Array, bool] = {}
-	for id: StringName in all:
-		for other: StringName in all[id].touching:
-			if other == id or not all.has(other):
-				continue
-			if all[id].matter.is_empty() and all[other].matter.is_empty():
-				continue
-			pairs[[id, other] if String(id) < String(other) else [other, id]] = true
+	# Each pair once, whichever of them said it.
+	var pairs: Dictionary[StringName, Dictionary] = {}
 	var contacts: Dictionary[StringName, int] = {}
-	for pair: Array in pairs:
-		for id: StringName in pair:
-			contacts[id] = contacts.get(id, 0) + 1
+	for id: StringName in all:
+		var clean: bool = all[id].matter.is_empty()
+		for other: StringName in all[id].touching:
+			if other == id or not all.has(other) or (clean and all[other].matter.is_empty()):
+				continue
+			if pairs.has(other) and pairs[other].has(id):
+				continue
+			var mine: Dictionary = pairs.get_or_add(id, {})
+			if not mine.has(other):
+				mine[other] = true
+				contacts[id] = contacts.get(id, 0) + 1
+				contacts[other] = contacts.get(other, 0) + 1
 	var moves: Array[Array] = []
-	for pair: Array in pairs:
-		# Something touched by many splits its share among them, so it never gives more than it has.
-		var part: float = share / maxi(contacts[pair[0]], contacts[pair[1]])
-		var from: Matter = all[pair[1]].matter
-		var into: Matter = all[pair[0]].matter
-		for substance: StringName in from.flow_to(into, &"on"):
-			moves.append([into, from, substance, from.flow_to(into, &"on")[substance] * part])
+	for id: StringName in pairs:
+		for other: StringName in pairs[id]:
+			# Something touched by many splits its share among them, so it never gives more than it has.
+			var part: float = share / maxi(contacts[id], contacts[other])
+			var flow: Dictionary[StringName, float] = all[id].matter.flow_to(all[other].matter, &"on")
+			for substance: StringName in flow:
+				moves.append([all[id].matter, all[other].matter, substance, flow[substance] * part])
 	for move: Array in moves:
-		(move[0] as Matter).shift(&"on", move[2], move[3])
-		(move[1] as Matter).shift(&"on", move[2], -move[3])
+		(move[0] as Matter).shift(&"on", move[2], -move[3])
+		(move[1] as Matter).shift(&"on", move[2], move[3])
 
 
 ## Some conditions reach everyone nearby: a drunk cheers up the crew.
 func _give_off(from: StringName, condition: ConditionKind, times: float, given: GivenOff) -> void:
 	for gives: ConditionKind.GivesOff in condition.gives_off:
+		var listeners: Array[Matter] = []
 		for id: StringName in all:
-			if id != from and all[id].at.distance_to(all[from].at) <= gives.reach:
-				given.add(all[from].matter, all[id].matter, condition, gives, gives.liters * times)
+			var other: Thing = all[id]
+			if id != from and other.matter.kind.room.has(gives.to) and other.at.distance_to(all[from].at) <= gives.reach:
+				listeners.append(other.matter)
+		given.add(listeners, gives, gives.liters * times, GivenOff.passed_on(all[from].matter, condition, gives.substance))
