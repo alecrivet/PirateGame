@@ -227,6 +227,72 @@ func _only_drop() -> DroppedItem:
 
 # --- The playthroughs ---
 
+func test_chat_owns_the_keyboard_and_mouse_until_sent_or_cancelled() -> void:
+	await _open_game()
+	await _host()
+	await _tap(KEY_ENTER)
+	check(not MouseGrab.is_held() and _reads("Crew"), "Enter opens crew chat")
+	if MouseGrab.is_held():
+		return
+	var stood: Vector3 = _feet()
+	_key(KEY_W, true)
+	var wheel: EmoteWheel = main.find_children("*", "CanvasLayer", false, false).filter(func(n: Node) -> bool: return n is EmoteWheel)[0]
+	for code: Key in [KEY_B, KEY_V, KEY_E, KEY_2, KEY_G, KEY_F, KEY_I, KEY_TAB]:
+		_key(code, true)
+		check(not wheel.is_open and not game.pointing.looking, "no wheel or pointing while typing")
+		_key(code, false)
+	await _click(Vector2(640, 360), MOUSE_BUTTON_RIGHT)
+	await _click(Vector2(640, 360))
+	await _halt()
+	check(_feet().distance_to(stood) < 0.05 and not MouseGrab.is_held(), "typing and clicks never steer")
+	check(not screen.is_open and screen.chosen == 0 and _carried(&"coconut") == 2, "no hotkeys")
+	await _type("café [b]Привет[/b]")
+	await _tap(KEY_ENTER)
+	check(_reads("Pirate: café [b]Привет[/b]") and MouseGrab.is_held(), "plain text, then back to play")
+	check(_reads("café [b]Привет[/b]"), "speech bubble above the speaker")
+	var enter: InputEventKey = InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.physical_keycode = KEY_ENTER
+	enter.shift_pressed = true
+	enter.pressed = true
+	get_viewport().push_input(enter, true)
+	await wait(0.1)
+	check(_reads("Nearby"), "Shift+Enter opens nearby chat")
+	await _type("/me waves")
+	await _tap(KEY_ENTER)
+	check(_reads("[Nearby] * Pirate waves"), "a nearby action names its speaker")
+	await _tap(KEY_ENTER)
+	await _type("belay that")
+	await _tap(KEY_ESCAPE)
+	check(not _reads("Pirate: belay that") and MouseGrab.is_held() and not _pause().visible, "Escape cancels first")
+	await _tap(KEY_ESCAPE)
+	check(_pause().visible, "next Escape pauses")
+
+
+func test_chat_wraps_a_long_word_and_reopens_without_old_bubbles() -> void:
+	await _open_game(7)
+	await _host()
+	var words: String = "W".repeat(int(Tuning.number("chat.max_length")))
+	await _tap(KEY_ENTER)
+	await _type(words + "too much")
+	await _tap(KEY_ENTER)
+	var view: ChatView = main.get("_chat")
+	check(view._scroll.position.y > HealthView.CORNER.y + HealthView.BLOCK, "chat clears the health row")
+	check(_reads("Pirate: " + words), "the editor limits the message to a full line")
+	for label: Label in view.find_children("*", "Label", true, false):
+		if words in label.text:
+			check(label.size.x <= view._scroll.size.x and label.get_line_count() > 1, "long words wrap")
+	Tuning.override("chat.visible_seconds", 0.1)
+	Tuning.override("chat.bubble_seconds", 0.1)
+	await wait(0.2)
+	check(not _reads(words) and not _reads("Pirate: " + words), "speech fades")
+	await _tap(KEY_ENTER)
+	check(_reads("Pirate: " + words) and not _reads(words), "only the log comes back")
+	game.net.leave()
+	await wait(0.1)
+	check(not view.typing() and not MouseGrab.is_held() and not _reads("Pirate: " + words), "leaving clears chat")
+
+
 func test_backpack_keys_on_the_dock() -> void:
 	await _open_game()
 	await _host()

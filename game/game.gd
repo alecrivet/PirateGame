@@ -21,6 +21,7 @@ var hands: Hands
 var throwing: Throwing
 var guns: Gunnery
 var conditions: ConditionWorld
+var chat: CrewChat
 var rescue: Rescue
 var emotes: Emotes
 var pointing: Pointing
@@ -69,6 +70,8 @@ func _init(land: Ground = null) -> void:
 	add_child(ThrowShow.new(self, gun_show))
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
+	chat = CrewChat.new(self)
+	add_child(chat)
 	decks = Decks.new(self)
 	add_child(decks)
 	add_child(PlayerEffects.new(self))

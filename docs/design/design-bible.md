@@ -20,6 +20,8 @@ Redraw it with `python tools/check_models.py --chart`.
 | Gravity | 20 m/s² | `player.gravity` |
 | Reach, to use things | 2 m | `player.reach` |
 | Reach, to pick things up | 1.6 m | `inventory.pick_up_reach` |
+| Nearby speech and bubbles, to reach the whole sloop and the dock beside it | 20 m | `chat.range` |
+| Speech bubble above the feet, to clear a tall hat | 2.3 m | `chat.bubble_height` |
 
 The body is a capsule 1.8 m tall and 0.6 m wide. The camera sits 6 m behind (2 to 12 m), at 1.7 m high. A jump lasts 0.7 s and covers 2.8 m walking or 4.9 m running.
 
