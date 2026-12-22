@@ -7,6 +7,7 @@ extends RefCounted
 ##   "solid"  the pieces you bump into. "at" is the middle of a piece's bottom; "size" is width, height, depth
 
 const PATH: String = "res://data/props.json"
+const LABEL: String = "Props"
 const SETTINGS: Array[String] = ["model", "wide", "solid"]
 const PART_SETTINGS: Array[String] = ["shape", "size", "at"]
 const SHAPES: Array[String] = ["box", "cylinder"]
@@ -17,10 +18,8 @@ static var _kinds: Dictionary[StringName, PropKind] = {}
 ## Call once on the main thread before any other thread asks.
 static func kinds() -> Dictionary[StringName, PropKind]:
 	if _kinds.is_empty():
-		var text: String = FileAccess.get_file_as_string(PATH)
-		var issue: String = check_text(text)
-		if issue != "":
-			_stop(issue)
+		var text: String = CatalogFile.read(PATH, LABEL, check_text)
+		if text == "":
 			return {}
 		_kinds = parse(text)
 	return _kinds
@@ -29,24 +28,16 @@ static func kinds() -> Dictionary[StringName, PropKind]:
 ## Stops the game if there is no such prop.
 static func kind(id: StringName) -> PropKind:
 	if not kinds().has(id):
-		_stop("props.json has no prop called \"%s\"" % id)
+		# Other threads may ask too.
+		CatalogFile.stop.call_deferred(LABEL, "props.json has no prop called \"%s\"" % id)
 		return null
 	return kinds()[id]
 
 
 ## Returns the first mistake, or "".
 static func check_text(text: String) -> String:
-	var json: JSON = JSON.new()
-	if json.parse(text) != OK:
-		return "props.json is not valid JSON (line %d: %s)" % [json.get_error_line() + 1, json.get_error_message()]
-	if not json.data is Dictionary:
-		return "props.json must hold a list of named props"
-	var props: Dictionary = json.data
-	for id: String in props:
-		var issue: String = _problem(props[id])
-		if issue != "":
-			return "props.json: \"%s\"%s" % [id, issue]
-	return ""
+	return CatalogFile.problem(PATH, "named props", text,
+			func(_id: String, prop: Variant) -> String: return _problem(prop))
 
 
 ## The text must have passed check_text.
@@ -139,9 +130,3 @@ static func _names_problem(entry: Variant, names: Array[String]) -> String:
 		if not key in names:
 			return " has an unknown setting called \"%s\"" % key
 	return ""
-
-
-static func _stop(message: String) -> void:
-	printerr("Props: ", message)
-	# Other threads may ask for a kind too.
-	(Engine.get_main_loop() as SceneTree).quit.call_deferred(1)
