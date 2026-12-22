@@ -1,0 +1,16 @@
+{
+	"slime": {
+		"model": "slime",
+		"size": 2.0,
+		"draft": 0.8,
+		"notice": 15.0,
+		"wind_up": 0.9,
+		"leap_height": 3.8,
+		"leap_length": 16.0,
+		"leap_time": 1.7,
+		"rest": 4.0,
+		"shove": 10.5,
+		"leaves": {"goo": 0.5},
+		"splash": "goo_splash"
+	}
+}

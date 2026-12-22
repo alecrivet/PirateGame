@@ -8,7 +8,9 @@
 		"swim_pace": 0.5,
 		"colors": ["#1f5c2e", "#2f7a35", "#46993b", "#6bb845", "#a3dc5a"],
 		"props": {},
-		"creatures": {}
+		"creatures": {
+			"slime": {"spacing": 24.0, "chance": 0.6, "depth": 3.0, "room": 3.0}
+		}
 	},
 	"ice": {
 		"name": "The Groaning",

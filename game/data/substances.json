@@ -17,5 +17,12 @@
 	},
 	"song": {
 		"heart": {"lasts": 30, "gives": {"humming": 2}}
+	},
+	"goo": {
+		"on": {"lasts": 240, "gives": {"slimed": 2}},
+		"inside": {"lasts": 60, "gives": {"queasy": 2}}
+	},
+	"stench": {
+		"heart": {"lasts": 10, "gives": {"queasy": 2}}
 	}
 }
