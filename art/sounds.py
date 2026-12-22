@@ -145,6 +145,67 @@ def knock(seconds, pitches, slap, seed):
     return leveled(out, 0.6)
 
 
+def voice(seconds, pitch, vowels, loud, seed):
+    """A gruff throat: buzzing at `pitch`, shaped by a mouth. All three are functions of the time in
+    seconds; `vowels` gives the two pitches in hertz that the mouth lets through the most."""
+    count = int(RATE * seconds)
+    rasp = leveled(low_pass(noise(count, seed), 60), 1.0)
+    breath = leveled(band(noise(count, seed + 1), 500, 3500), 1.0)
+    phase = 0.0
+    rings = [[0.0, 0.0], [0.0, 0.0]]
+    out = []
+    for i in range(count):
+        t = i / RATE
+        phase += pitch(t) * (1 + 0.05 * rasp[i]) / RATE
+        buzz = (1 - 2 * (phase % 1.0)) * (1 + 0.35 * rasp[i]) + 0.12 * breath[i]
+        total = 0.25 * buzz
+        for ring, hertz, share in zip(rings, vowels(t), (1.0, 0.6)):
+            # A resonator: it rings at one pitch and dies away quickly.
+            keep = math.exp(-math.pi * 110 / RATE)
+            now = (1 - keep) * 2 * buzz + 2 * keep * math.cos(math.tau * hertz / RATE) * ring[0] - keep * keep * ring[1]
+            ring[1], ring[0] = ring[0], now
+            total += share * now
+        out.append(total)
+    out = leveled(out, 1.0)
+    for i in range(count):
+        t = i / RATE
+        out[i] = math.tanh(1.6 * out[i]) * loud(t) * max(min(1.0, t / 0.012, (seconds - t) / 0.05), 0.0)
+    return leveled(low_pass(out, 4500), 0.8)
+
+
+def shout():
+    """"Oi!", rising at the end."""
+    def slide(t):
+        return min(max((t - 0.12) / 0.14, 0.0), 1.0)
+    return voice(0.42, lambda t: 150 + 75 * slide(t), lambda t: (480 - 170 * slide(t), 850 + 1250 * slide(t)),
+                 lambda t: 1.0 - 0.5 * slide(t - 0.12), 30)
+
+
+def laugh():
+    """"Har har har har haaar", in time with the emote."""
+    starts = (0.0, 0.24, 0.48, 0.72, 0.98)
+
+    def since(t):
+        return min(t - s for s in starts if s <= t)
+    return voice(1.55, lambda t: 175 - 35 * t + 30 * math.exp(-since(t) * 14), lambda t: (700, 1180),
+                 lambda t: math.exp(-since(t) * (9 if t < 0.98 else 4)) * min(1.0, since(t) / 0.02), 32)
+
+
+def raspberry():
+    """Lips flapping, slower and slower as the air runs out."""
+    count = int(RATE * 1.25)
+    air = leveled(band(noise(count, 34), 150, 2600), 1.0)
+    wobble = leveled(low_pass(noise(count, 35), 14), 1.0)
+    phase = 0.0
+    out = []
+    for i in range(count):
+        t = i / RATE
+        phase += (62 - 26 * t + 9 * wobble[i]) / RATE
+        flap = math.exp(-(phase % 1.0) * 6)
+        out.append((0.75 * air[i] + 0.6 * math.sin(math.tau * 3 * phase)) * flap * min(1.0, t / 0.02, (1.25 - t) / 0.12))
+    return leveled(low_pass(out, 3200), 0.75)
+
+
 def write_wav(path, samples, loop=False):
     values = array.array("h", (round(s * 32767) for s in samples))
     if sys.byteorder == "big":
@@ -170,6 +231,9 @@ def main():
     write_wav(SOUNDS / "throw.wav", whoosh())
     write_wav(SOUNDS / "bonk.wav", knock(0.4, [310, 497, 820], 0.4, 32))
     write_wav(SOUNDS / "catch.wav", knock(0.2, [140], 1.0, 34))
+    write_wav(SOUNDS / "shout.wav", shout())
+    write_wav(SOUNDS / "laugh.wav", laugh())
+    write_wav(SOUNDS / "raspberry.wav", raspberry())
     for path in sorted(SOUNDS.glob("*.wav")):
         print(f"{path.name}: {path.stat().st_size // 1024} KB")
 

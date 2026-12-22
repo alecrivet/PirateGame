@@ -5,7 +5,7 @@ const DOCK: Vector2 = Vector2(30.0, -20.0)
 const TWO: String = """{
 	"thick": {"name": "Thick", "patch_size": 200.0, "share": 0.4, "clear_of_dock": 100.0, "ship_pace": 0.5, "swim_pace": 0.25,
 		"colors": ["#000000", "#111111", "#222222", "#333333", "#444444"],
-		"props": {"post": {"spacing": 40.0, "chance": 0.8, "depth": 3.0, "room": 5.0}}, "creatures": {}},
+		"props": {"post": {"name": "Thing", "spacing": 40.0, "chance": 0.8, "depth": 3.0, "room": 5.0}}, "creatures": {}},
 	"cold": {"name": "Cold", "patch_size": 300.0, "share": 0.4, "clear_of_dock": 100.0, "ship_pace": 1.0, "swim_pace": 0.5,
 		"colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {}, "creatures": {}}
 }"""

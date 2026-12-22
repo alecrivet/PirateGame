@@ -6,6 +6,8 @@ extends RefCounted
 var biome: StringName
 ## What it is: a name that whoever makes these things knows.
 var kind: StringName
+## What people call one.
+var title: String
 ## Width of a square in meters. Two of a kind are never closer than half of this.
 var spacing: float
 ## How likely a square in the thick of the biome is to have one, from 0 to 1.

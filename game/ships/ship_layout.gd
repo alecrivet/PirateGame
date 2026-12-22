@@ -5,6 +5,10 @@ extends RefCounted
 
 const SWIMMER_HEIGHT: float = 1.8
 
+## What people call this kind of ship.
+var title: String = ""
+## Meters across.
+var width: float = 0.0
 var boxes: Array[AABB] = []
 var outline: PackedVector2Array = []
 var points: Dictionary[StringName, Vector3] = {}
@@ -17,6 +21,8 @@ var hold_slots: int = 0
 static func load_file(path: String) -> ShipLayout:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var layout: ShipLayout = ShipLayout.new()
+	layout.title = data["name"]
+	layout.width = data["width"]
 	layout.draft = data["draft"]
 	layout.deck_height = data["deck_height"]
 	layout.hold_slots = int(data["hold_slots"])

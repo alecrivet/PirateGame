@@ -1,0 +1,8 @@
+{
+	"marker_seconds": 5.0,
+	"arm_seconds": 1.6,
+	"rest_seconds": 0.5,
+	"slack_degrees": 1.5,
+	"reach": 2000.0,
+	"seen_within": 300.0
+}

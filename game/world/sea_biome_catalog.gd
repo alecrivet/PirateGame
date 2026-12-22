@@ -70,6 +70,7 @@ static func _rules(biome: StringName, entries: Dictionary) -> Array[SeaRule]:
 		var rule: SeaRule = SeaRule.new()
 		rule.biome = biome
 		rule.kind = StringName(kind)
+		rule.title = entries[kind]["name"]
 		for key: String in RULE_NUMBERS:
 			rule.set(key, entries[kind][key])
 		found.append(rule)
@@ -93,7 +94,9 @@ static func _biome_problem(entry: Variant) -> String:
 		if not settings[list] is Dictionary:
 			return ": \"%s\" must be a list of named rules" % list
 		for kind: String in settings[list]:
-			issue = _numbers_problem(settings[list][kind], RULE_NUMBERS, [])
+			issue = _numbers_problem(settings[list][kind], RULE_NUMBERS, ["name"])
+			if issue == "" and (not settings[list][kind]["name"] is String or settings[list][kind]["name"] == ""):
+				issue = ": \"name\" must be text"
 			if issue != "":
 				return ": \"%s\"%s" % [kind, issue]
 	return ""

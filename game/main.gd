@@ -50,6 +50,15 @@ func _ready() -> void:
 	var aim: AimView = AimView.new()
 	aim.game = _game
 	hud.add_child(aim)
+	var marks: MarkerView = MarkerView.new()
+	marks.game = _game
+	hud.add_child(marks)
+	var looking: PointView = PointView.new()
+	looking.game = _game
+	hud.add_child(looking)
+	var wheel: EmoteWheel = EmoteWheel.new()
+	wheel.game = _game
+	add_child(wheel)
 	var inventory: InventoryScreen = InventoryScreen.new()
 	inventory.game = _game
 	add_child(inventory)

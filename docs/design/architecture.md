@@ -37,6 +37,9 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Throwing and catching items, or launching one from anything (`Throwing.launch`) | `Throwing`, `throwing.json`, `ItemWorld.land` |
 | Guns, and anything that flies, bounces, bursts or throws players | `Gunnery`, `GunCatalog` and `guns.json`, `PlayerMotor.shove` |
 | One thing affecting another | `ConditionWorld`, `Things`, `Matter`, `Conditions`, `Stats` |
+| What can be pointed at, and what it's called | `Sight`: whoever keeps the things has a `sights` method, listed in `Pointing.sources` |
+| Showing a player where something is | `Markers` and `Marker` |
+| Emotes | `EmoteCatalog` and `emotes.json`, `Emotes` |
 | Particles and flashes | `EffectCatalog` and `effects.json` |
 | Doing something with E | `Interaction` |
 | Positions sent many times a second | `StateCodec`, `SnapshotBuffer` |
