@@ -101,7 +101,7 @@ func _decide(asker: int, column: Vector2i, seen: int, adds: bool) -> String:
 	if adds:
 		var slot: int = pack.slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == made.item)
 		if game.items.take_one(asker, slot, made.item) == null:
-			return
+			return ""
 	_change.rpc(column, made.after, made.surface, made.item, asker)
 	if not adds:
 		var dug: ItemStack = ItemStack.new(made.item, 1)
