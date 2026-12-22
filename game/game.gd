@@ -24,6 +24,7 @@ var conditions: ConditionWorld
 var decks: Decks
 ## What the host changes during play.
 var rules: LiveRules
+var creatures: CreatureWorld
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -69,6 +70,8 @@ func _init(land: Ground = null) -> void:
 	add_child(DebugTable.new(self))
 	rules = LiveRules.new(self)
 	add_child(rules)
+	creatures = CreatureWorld.new(self)
+	add_child(creatures)
 
 
 func use() -> void:

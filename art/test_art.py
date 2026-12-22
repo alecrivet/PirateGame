@@ -256,6 +256,15 @@ class ModelTests(unittest.TestCase):
                     self.assertNotIn((x, 0, z), voxels)
         self.assertTrue(any(22 <= x <= 29 and y > 12 and -230 <= z <= -218 for x, y, z in voxels))
 
+    def test_creatures(self):
+        """Every creature in the game has a model as wide as it says, with its head above the water."""
+        kinds = json.loads((ROOT / "game" / "data" / "creatures.json").read_text("utf-8"))
+        for kind in kinds.values():
+            low, high = world_bounds(self.models[kind["model"]])
+            self.assertEqual(low[1], 0.0, kind["model"])
+            self.assertAlmostEqual(high[0] - low[0], kind["size"], delta=0.1)
+            self.assertGreater(high[1] - kind["draft"], 0.5, kind["model"])
+
 
 class SolidTests(unittest.TestCase):
     """Whatever stands in the sea is as solid as it looks."""
