@@ -108,6 +108,7 @@ Pieces snap to 2 m across and 3 m up, so two terrain blocks carry one piece.
 |-|-|
 | Terrain block | 1 m. One block up is a jump, two is a wall: use two on purpose |
 | Path | 3 m wide; 2 m between trees |
+| Fall | 4 m or less never hurts, more bruises: `matter.safe_fall_height`. Water breaks any fall |
 | Gap to jump | 2 m easy, 4 m needs a run, 6 m impossible |
 | Clearing for a base | 20 x 20 m, with no more than 1 m of height change |
 | Village | 40-80 m across, with 4 m streets |

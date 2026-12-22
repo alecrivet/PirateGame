@@ -5,7 +5,7 @@ const SHARDS := 4
 const CONDITION := {"name": "Wet", "about": "Drip.", "most": 1, "look": "drips", "stats": {"walk": 0.9}}
 const SUBSTANCE := {"on": {"lasts": 10, "gives": {"wet": 1}}}
 const BOTTLE: float = 0.33
-const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"heart": 1.0, &"contact": 1.0}
+const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"body": 1.0, &"heart": 1.0, &"contact": 1.0}
 
 
 func _drinker(bottles: int, belly: float = 1.2) -> Matter:

@@ -32,6 +32,7 @@ func _update() -> void:
 
 
 func _show(id: int, on: PirateVisual, mode: PlayerMotor.Mode) -> void:
+	on.slump = game.conditions.of(id).stat(&"tilt")
 	ConditionLooks.show_on(_shown.get_or_add(id, {}), on, game.conditions.of(id), ConditionWorld.player(id))
 	var swims: bool = mode == PlayerMotor.Mode.SWIM
 	if swims and not _swimming.get(id, true):

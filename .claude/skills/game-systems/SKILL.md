@@ -23,6 +23,9 @@ All data is in `game/data/`.
 | **It to come from the world by itself** | `"from": {"swimming": "on"}` on the substance. Swimming is the only source so far, and only players soak it up |
 | **Food or drink** | `"holds": {"rum": 0.33}` in `items.json`, in liters. F uses what's in hand |
 | **To put it on or in a thing** | On the host: `game.conditions.pour(ConditionWorld.player(id), &"on", {&"goo": 0.5})` |
+| **To hurt someone** | On the host: `game.conditions.pour(ConditionWorld.player(id), &"body", {&"wounds": 0.3})`. A full body is 1, and past 0.8 they're down |
+| **A gun that hurts** | `"hit": {"body": {"wounds": 0.04}}` in `guns.json`, for each pellet or the middle of a burst |
+| **To heal or help someone** | On the host: `game.conditions.tend(thing, &"helping", 0.6)` pushes wounds out, and `heal(thing)` clears them |
 | **A bottle or jar that smashes** | `"breaks": "smash"` beside `holds`, naming a burst in `effects.json`. It spills on the deck or whoever is there. Throwing it breaks it. To send one flying yourself, call `game.throwing.launch(player, stack, from, velocity)` on the host; whatever else lands hard calls `game.items.break_open(kind, spot, ship_id)` |
 | **Two things to rub off on each other** | On the host: `game.conditions.touch(thing, [others])`. Only what's `on` them spreads |
 | **To read a stat** | `game.conditions.stat(&"walk")` for this PC's player |
@@ -38,7 +41,8 @@ All data is in `game/data/`.
 
 and on the condition `slimed`: `"gives_off": [{"substance": "stench", "to": "heart", "liters": 0.15, "reach": 4}]`
 
-- **Places:** `on`, `inside` (stomach or hull) and `heart` (feelings).
+- **Places:** `on`, `inside` (stomach or hull), `body` (wounds) and `heart` (feelings).
+- `from` on a condition is how much must fill a thing before it happens at all, as with *down*.
 - `lasts` is the seconds a thing that's full of it takes to lose it all.
 - `gives` is the levels when full. Half full is half of it, rounded up.
 - `gives_off` is liters a second for each level, to everything within `reach` meters, but not to itself.

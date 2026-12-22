@@ -4,10 +4,13 @@ extends RefCounted
 ## the game: add one here only together with the code that reads it.
 
 ## Shares of the usual value. Several changes multiply, so their order never matters.
-## Digest is how fast a body uses up what is inside it.
-const SHARES: Array[StringName] = [&"walk", &"jump", &"digest"]
+## Digest is how fast a body uses up what is inside it, and mend how fast it heals. Tender is how much
+## of a hurt gets through. Hands is whether they can use things: none at 0.
+const SHARES: Array[StringName] = [&"walk", &"swim", &"jump", &"digest", &"mend", &"tender", &"hands"]
 ## Amounts that add up from zero. Stagger is how many degrees off course someone walks and steers.
-const AMOUNTS: Array[StringName] = [&"stagger"]
+## Harm is how many blocks of health are gone, tilt how many degrees someone lies forward, and anyone
+## helpless needs a friend, or wakes at the dock.
+const AMOUNTS: Array[StringName] = [&"stagger", &"harm", &"tilt", &"helpless"]
 
 
 static func has(stat: StringName) -> bool:

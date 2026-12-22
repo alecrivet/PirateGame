@@ -15,6 +15,7 @@ var _sea_titles: SeaTitles
 
 func _ready() -> void:
 	_sea_titles = SeaTitles.new(game.ground.sea)
+	add_child(HealthView.new(game))
 	for label: Label in [_prompt, _notice, _conditions, _sea_title]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", 22)
