@@ -623,6 +623,11 @@ func test_leveling_and_the_harbor() -> void:
 		check(tool._words.text in ["Level with your feet", "Nothing to pile up. Dig some first"] or tool._words.text.begins_with("You need") or land.height(column.x, column.y) != before[column],
 				"turn %d says \"%s\"" % [turn, tool._words.text])
 	_key(KEY_C, false)
+	var level: int = 0
+	for column: Vector2i in before:
+		check(absi(land.height(column.x, column.y) - feet) <= absi(before[column] - feet), "no further from level than before")
+		level += int(land.height(column.x, column.y) == feet)
+	check(level >= 6, "%d of %d around are level now" % [level, before.size()])
 	var behind: float = dock.basis.get_euler().y
 	await _look(behind, -1.0)
 	var middle: Vector2 = get_viewport().get_visible_rect().get_center()
@@ -650,8 +655,3 @@ func test_leveling_and_the_harbor() -> void:
 	dug = land.changes()
 	await _press_mouse(MOUSE_BUTTON_LEFT)
 	equal([shots, land.changes() == dug], [[&"blunderbuss"] as Array[StringName], true], "and a gun doesn't dig")
-	var level: int = 0
-	for column: Vector2i in before:
-		check(absi(land.height(column.x, column.y) - feet) <= absi(before[column] - feet), "no further from level than before")
-		level += int(land.height(column.x, column.y) == feet)
-	check(level >= 6, "%d of %d around are level now" % [level, before.size()])

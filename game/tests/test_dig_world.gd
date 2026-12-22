@@ -59,10 +59,12 @@ func _stand(game: Game, column: Vector2i) -> void:
 
 
 func _level_ground(land: TerrainData) -> Vector2i:
-	var middle: Vector2i = Vector2i((host.ground.dock_transform() * Vector3(0, 0, 22)).x, (host.ground.dock_transform() * Vector3(0, 0, 22)).z)
-	for ring: int in 25:
+	var inland: Vector3 = host.ground.dock_transform() * Vector3(0, 0, 40)
+	var middle: Vector2i = Vector2i(floori(inland.x), floori(inland.z))
+	for ring: int in 60:
 		for x: int in range(-ring, ring + 1):
-			for z: int in range(-ring, ring + 1):
+			# Only the edge: the inside was looked at before.
+			for z: int in range(-ring, ring + 1, 1 if absi(x) == ring else maxi(ring * 2, 1)):
 				var spot: Vector2i = middle + Vector2i(x, z)
 				if land.height(spot.x, spot.y) != 2:
 					continue
