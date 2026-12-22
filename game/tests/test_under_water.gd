@@ -83,7 +83,13 @@ func test_each_sea_has_its_own_things_drifting_in_it() -> void:
 		for id: StringName in biome.drift:
 			seen[id] = true
 	equal(_plunges(under), 1, "one burst of bubbles for going under")
-	camera.position = Vector3(0.0, 4.0, 0.0)
+	# A camera bobbing at the surface still sees below it, so nothing may blink out.
+	var before: Array[StringName] = under.drifting()
+	camera.position.y = 0.05
+	under.show_at(camera.position, 0.0)
+	under.drift(camera)
+	equal(under.drifting(), before, "just above the water")
+	camera.position.y = 4.0
 	under.show_at(camera.position, 0.0)
 	under.drift(camera)
 	equal(under.drifting(), [] as Array[StringName], "above water")
@@ -94,7 +100,26 @@ func test_each_sea_has_its_own_things_drifting_in_it() -> void:
 
 
 func _plunges(under: UnderWater) -> int:
-	return under.find_children("Plunge*", "CPUParticles3D", false, false).size()
+	return under.find_children("Plunge*", "CPUParticles3D", true, false).size()
+
+
+## Bubbles once flew up into the sky.
+func test_nothing_that_floats_comes_out_of_the_water() -> void:
+	var lowest: float = 0.0
+	for wave: Vector4 in WaveField.shader_waves(0.0):
+		lowest -= wave.z
+	var floating: Array[StringName] = [UnderWater.PLUNGE]
+	for water: SeaWater in [SeaBiomeCatalog.plain()] + SeaBiomeCatalog.biomes().values():
+		floating.append_array(water.drift)
+	for id: StringName in floating:
+		var effect: CPUParticles3D = EffectCatalog.create(id)
+		var highest: float = -INF
+		for i: int in 21:
+			var after: float = effect.lifetime * i / 20.0
+			highest = maxf(highest, effect.initial_velocity_max * after + effect.gravity.y * after * after / 2.0)
+		highest += -UnderWater.BELOW + effect.position.y + effect.emission_box_extents.y
+		check(highest <= lowest, "%s gets up to %s m, and the lowest wave is at %s" % [id, highest, lowest])
+		effect.free()
 
 
 func test_light_reaches_the_water() -> void:

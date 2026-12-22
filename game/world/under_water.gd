@@ -16,9 +16,7 @@ const FARTHEST: float = 300.0
 ## In thick water that's closer, at this share of how far you can see, or they'd be hidden.
 const AHEAD: float = 7.0
 const AHEAD_IN_MURK: float = 0.35
-const BELOW: float = 3.0
-## Where the bubbles of going under appear, from the camera.
-const PLUNGE_AHEAD: float = 2.5
+const BELOW: float = 3.5
 ## A biome's own things drift where there is this much of it. Elsewhere it's the plain sea's.
 const ENOUGH: float = 0.5
 ## How much faster warm colors go than the light as a whole.
@@ -39,6 +37,7 @@ var _tint: Color = Color.WHITE
 var _ahead: Node3D = Node3D.new()
 var _drifting: Dictionary[StringName, CPUParticles3D] = {}
 var _plunge: CPUParticles3D
+var _was_under: bool = false
 
 
 func _init(sea: SeaBiomes) -> void:
@@ -68,10 +67,9 @@ func show_at(eye: Vector3, surface: float) -> void:
 	if (eye.y < surface) != is_under:
 		is_under = not is_under
 		crossed.emit(is_under)
-	var color: Color = Color.WHITE
-	if is_under:
+	if veil.visible:
 		_here = _colors.at(Vector2(eye.x, eye.z))
-		color = tint_of(_here, surface - eye.y)
+	var color: Color = tint_of(_here, surface - eye.y) if is_under else Color.WHITE
 	if color != _tint:
 		_tint = color
 		material.set_shader_parameter(&"tint", color)
@@ -89,20 +87,21 @@ static func tint_of(colors: Array[Color], depth: float) -> Color:
 ## Keeps things drifting ahead of the camera, and makes bubbles when it goes under.
 func drift(camera: Camera3D) -> void:
 	var eye: Vector3 = camera.global_position
-	if is_under and not _ahead.visible and not is_instance_valid(_plunge):
-		_plunge = EffectCatalog.create(PLUNGE)
-		_plunge.position += eye - camera.global_basis.z * PLUNGE_AHEAD
-		add_child(_plunge)
-		_plunge.emitting = true
-	_ahead.visible = is_under
+	_ahead.visible = veil.visible
 	var wanted: Array[StringName] = []
-	if is_under:
+	if veil.visible:
 		wanted = _drift_at(Vector2(eye.x, eye.z))
 		_ahead.position = eye - camera.global_basis.z * minf(AHEAD, SeaColors.sight(_here) * AHEAD_IN_MURK)
 		_ahead.position.y = minf(_ahead.position.y, -BELOW)
+	if is_under and not _was_under and not is_instance_valid(_plunge):
+		_plunge = _add(PLUNGE)
+		_plunge.emitting = true
+	_was_under = is_under
 	for id: StringName in wanted:
 		if not _drifting.has(id):
 			_drifting[id] = _add(id)
+			# There from the first moment, as they were before anyone came to look.
+			_drifting[id].preprocess = _drifting[id].lifetime
 	for id: StringName in _drifting:
 		if _drifting[id].emitting != (id in wanted):
 			_drifting[id].emitting = id in wanted
@@ -124,8 +123,6 @@ func _add(id: StringName) -> CPUParticles3D:
 	var made: CPUParticles3D = EffectCatalog.create(id)
 	# They belong to the water, not to the camera.
 	made.local_coords = false
-	# There from the first moment, as they were before anyone came to look.
-	made.preprocess = made.lifetime
 	made.emitting = false
 	_ahead.add_child(made)
 	return made
