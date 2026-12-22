@@ -139,7 +139,7 @@ func use(slot: int) -> void:
 
 ## Whether what's in this slot of the backpack can be eaten or drunk.
 func can_use(slot: int) -> bool:
-	return game.net.features.on(&"conditions") and _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).holds.is_empty()
+	return game.net.features.on(&"conditions") and game.conditions.able(game.net.my_id()) and _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).holds.is_empty()
 
 
 func pick_up(drop_id: int) -> void:
@@ -192,7 +192,7 @@ func _drop(from: int, slot: int, count: int, kind: StringName) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _use(slot: int, kind: StringName) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
-	if not game.net.features.on(&"conditions") or not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).holds.is_empty():
+	if not game.net.features.on(&"conditions") or not game.conditions.able(asker) or not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).holds.is_empty():
 		return
 	_packs[asker].take(slot, 1)
 	game.conditions.pour(ConditionWorld.player(asker), &"inside", ItemCatalog.kind(kind).holds)
@@ -253,7 +253,7 @@ func _pick_up(drop_id: int) -> void:
 	var asker: int = multiplayer.get_remote_sender_id()
 	var state: PlayerState = game.state_of(asker)
 	var found: DroppedItem = drops.get(drop_id)
-	if not game.net.is_host() or state == null or found == null or not _packs.has(asker):
+	if not game.net.is_host() or state == null or found == null or not _packs.has(asker) or not game.conditions.able(asker):
 		return
 	if _distance_between(game.world_place(state), found) > _reach + LEEWAY:
 		return

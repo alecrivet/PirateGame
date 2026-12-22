@@ -31,8 +31,7 @@ func _init(owner_game: Game) -> void:
 	game = owner_game
 	var issue: String = DigRules.problem_with(ItemCatalog.kinds().values())
 	if issue != "":
-		printerr("Digging: ", issue)
-		(Engine.get_main_loop() as SceneTree).quit(1)
+		CatalogFile.stop("Digging", issue)
 	var world: World = game.ground as World
 	if world != null:
 		terrain = world.terrain
@@ -89,7 +88,7 @@ func _decide(asker: int, column: Vector2i, seen: int, adds: bool) -> String:
 	var pack: Storage = game.items.pack_of(asker)
 	var seconds: float = seconds_for(asker)
 	var time: float = game.clock.now()
-	if not is_on() or state == null or pack == null or seconds == 0.0 or time < _ready_at.get(asker, 0.0) - EARLY:
+	if not is_on() or state == null or game.guns._is_busy(state) or pack == null or seconds == 0.0 or time < _ready_at.get(asker, 0.0) - EARLY:
 		return ""
 	if terrain.height(column.x, column.y) != seen:
 		return ""

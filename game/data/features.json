@@ -3,6 +3,7 @@
 	"digging": {"name": "Digging and piling up land", "on": true},
 	"props": {"name": "Palms, rocks and barrels", "on": true},
 	"guns": {"name": "Guns that fire", "on": true},
+	"health": {"name": "Getting hurt, going down and helping up", "on": true},
 	"throwing": {"name": "Throwing and catching", "on": true},
 	"pointing": {"name": "Pointing at things", "on": true},
 	"emotes": {"name": "Emotes", "on": true},

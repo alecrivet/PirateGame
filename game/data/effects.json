@@ -90,6 +90,45 @@
 		"rise": -14.0,
 		"glows": false
 	},
+	"bonks": {
+		"about": "Someone has taken a knock and is seeing stars.",
+		"kind": "loop",
+		"count": 4,
+		"seconds": 0.9,
+		"size": 0.0625,
+		"colors": ["#EEE4CA", "#ECB840"],
+		"area": [0.3, 0.05, 0.3],
+		"height": 2.0,
+		"speed": 0.4,
+		"rise": -0.5,
+		"glows": true
+	},
+	"sos": {
+		"about": "Someone is down and needs a friend. Visible across a deck or a beach.",
+		"kind": "loop",
+		"count": 10,
+		"seconds": 1.6,
+		"size": 0.125,
+		"colors": ["#C8463C", "#EEE4CA"],
+		"area": [0.1, 0.1, 0.1],
+		"height": 1.2,
+		"speed": 0.6,
+		"rise": 1.0,
+		"glows": true
+	},
+	"patched": {
+		"about": "Someone was just hauled back to their feet.",
+		"kind": "loop",
+		"count": 20,
+		"seconds": 1.0,
+		"size": 0.0625,
+		"colors": ["#ECB840", "#EEF6F8", "#C8463C"],
+		"area": [0.4, 0.6, 0.4],
+		"height": 1.0,
+		"speed": 1.2,
+		"rise": 0.5,
+		"glows": true
+	},
 	"humming": {
 		"about": "Something is humming, and not quite in tune.",
 		"kind": "loop",

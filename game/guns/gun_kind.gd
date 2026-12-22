@@ -23,6 +23,8 @@ var bounce: float
 var blast: float
 ## Speed given to whoever is hit by one pellet, or stands in the middle of a burst.
 var push: float
+## What one pellet, or the middle of a burst, pours into whoever it hits: liters by place, then substance.
+var hit: Dictionary = {}
 ## Speed given to whoever fires.
 var kick: float
 ## Seconds before the next shot.

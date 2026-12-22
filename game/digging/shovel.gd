@@ -118,7 +118,7 @@ func _physics_process(delta: float) -> void:
 
 func _can_dig() -> bool:
 	return (game.player != null and game.digging.digs(game.hands.held_by(game.player.id)) and MouseGrab.is_held()
-			and not game.player.is_steering() and game.player.motor.mode != PlayerMotor.Mode.LADDER)
+			and not game.guns._is_busy(game.player.current_state(0.0)))
 
 
 ## The column in the middle of the picture, measured from beside the player's head instead of the camera behind them.

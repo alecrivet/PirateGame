@@ -15,6 +15,11 @@ const FIST: Vector3 = Vector3(0.0, -0.5, -0.2)
 ## Items lie on their side along +X. This points them ahead, right side up.
 const UPRIGHT: Vector3 = Vector3(-PI / 2.0, PI / 2.0, 0.0)
 const RECOIL: float = 0.35
+## Someone lying down is drawn this much higher and farther back, so they aren't half in the floor.
+const LYING: Vector3 = Vector3(0.0, 0.2, 0.8)
+
+## How many degrees they lie forward, as when they're down.
+var slump: float = 0.0
 
 ## Where an emote wants some parts. The rest move as usual.
 var pose: Dictionary[StringName, Vector3] = {}
@@ -113,7 +118,16 @@ func show_state(mode: PlayerMotor.Mode, speed: float, on_ground: bool, delta: fl
 	elif not on_ground:
 		arms = Vector2(2.6, 2.6)
 		legs = Vector2(0.5, -0.3)
-	var busy: bool = steering or mode == PlayerMotor.Mode.LADDER
+	var lying: bool = slump > 0.0 and mode != PlayerMotor.Mode.LADDER
+	var tilt: float = 0.0
+	if lying:
+		# Dragging themselves along, one arm and then the other. Only the body tips over, so that
+		# whatever floats above them still rises straight up.
+		lean = 0.0
+		tilt = -deg_to_rad(slump)
+		arms = Vector2(2.7 + swing * 3.0, 2.7 - swing * 3.0)
+		legs = Vector2(swing, -swing)
+	var busy: bool = steering or lying or mode == PlayerMotor.Mode.LADDER
 	if _has_gun and not busy:
 		arms = Vector2(1.45, 1.35)
 	if _posed_for > 0.0:
@@ -130,17 +144,18 @@ func show_state(mode: PlayerMotor.Mode, speed: float, on_ground: bool, delta: fl
 	_turn(_arm_right, &"arm_right", Vector3(arms.y, 0.0, 0.0), ease_in)
 	_turn(_leg_left, &"leg_left", Vector3(legs.x, 0.0, 0.0), ease_in)
 	_turn(_leg_right, &"leg_right", Vector3(legs.y, 0.0, 0.0), ease_in)
-	_turn(_head, &"head", Vector3(-lean * 0.8, 0.0, 0.0), ease_in)
+	_turn(_head, &"head", Vector3(-(lean + tilt) * 0.8, 0.0, 0.0), ease_in)
 	_turn(_body, &"body", Vector3(0.0, 0.0, sin(_time * 1.7) * 0.01), ease_in)
-	_turn(_whole, &"whole", Vector3.ZERO, ease_in)
-	_whole.position = _whole.position.lerp(pose.get(&"lift", Vector3.ZERO), ease_in)
+	_turn(_whole, &"whole", Vector3(tilt, 0.0, 0.0), ease_in)
+	_whole.position = _whole.position.lerp(LYING if lying else pose.get(&"lift", Vector3.ZERO), ease_in)
 	rotation.x = lerpf(rotation.x, lean, ease_in)
 
 
 ## Moves a part toward where the emote wants it, or else to where it usually is.
 func _turn(part: Node3D, title: StringName, usual: Vector3, weight: float) -> void:
 	var wanted: Vector3 = usual
-	if pose.has(title):
+	# Nobody dances flat on their face.
+	if pose.has(title) and slump <= 0.0:
 		wanted = pose[title] * (PI / 180.0)
 	for axis: int in 3:
 		# The short way around, so a spin that starts over doesn't unwind.

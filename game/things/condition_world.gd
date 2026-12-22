@@ -44,6 +44,11 @@ func of(player_id: int) -> Conditions:
 	return on_thing(player(player_id))
 
 
+## Whether a player can use things, which someone who's down can't.
+func able(player_id: int) -> bool:
+	return of(player_id).stat(&"hands") > 0.0
+
+
 ## Everything that has something the matter with it. Empty while this is switched off.
 func things() -> Array[StringName]:
 	var found: Array[StringName] = []
@@ -79,10 +84,40 @@ func touch(thing: StringName, others: Array[StringName]) -> void:
 ## Host only: puts liters of substances on a thing, inside it or in its heart, such as
 ## pour(ConditionWorld.player(3), &"inside", {&"rum": 0.33}).
 func pour(thing: StringName, place: StringName, liters: Dictionary[StringName, float]) -> void:
-	if not _things.all.has(thing):
+	if not _things.all.has(thing) or (place == &"body" and not _can_be_hurt()):
 		return
+	var share: float = _things.all[thing].conditions.stat(&"tender") if place == &"body" else 1.0
 	for id: StringName in liters:
-		_things.all[thing].matter.pour(place, id, liters[id])
+		_things.all[thing].matter.pour(place, id, liters[id] * share)
+	_renew(thing)
+
+
+## Host only: liters of whatever comes from a source, such as a fall. It hurts as much as pouring does.
+func suffer(thing: StringName, source: StringName, liters: float) -> void:
+	for kind: SubstanceKind in SubstanceCatalog.kinds().values():
+		if kind.sources.has(source):
+			pour(thing, kind.sources[source], {kind.id: liters})
+
+
+## Host only: the same for what does good, which nothing dulls.
+func tend(thing: StringName, source: StringName, liters: float) -> void:
+	if _things.all.has(thing):
+		_reach(_things.all[thing], source, liters)
+		_renew(thing)
+
+
+## Host only: no wounds left at all.
+func heal(thing: StringName) -> void:
+	if _things.all.has(thing) and _things.all[thing].matter.liters.has(&"body"):
+		_things.all[thing].matter.liters[&"body"].clear()
+		_renew(thing)
+
+
+func _can_be_hurt() -> bool:
+	return game.net.features.on(&"conditions") and game.net.features.on(&"health")
+
+
+func _renew(thing: StringName) -> void:
 	_things.all[thing].conditions = _things.all[thing].matter.conditions()
 	_share(thing)
 
@@ -98,9 +133,12 @@ func _physics_process(delta: float) -> void:
 		_soak_swimmer(id)
 	for thing: Things.Thing in _things.all.values():
 		thing.at = thing.where.call()
+		if not _can_be_hurt() and thing.matter.liters.has(&"body"):
+			thing.matter.liters[&"body"].clear()
 	_things.step(STEP, {
 		&"on": Tuning.number("matter.drying_speed"),
 		&"inside": Tuning.number("matter.digesting_speed"),
+		&"body": Tuning.number("matter.mending_speed"),
 		&"heart": Tuning.number("matter.calming_speed"),
 		&"contact": Tuning.number("matter.contact_speed"),
 	})

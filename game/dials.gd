@@ -11,11 +11,8 @@ static var _kinds: Dictionary[String, Dictionary] = {}
 ## In the order of the file, which is also the order on screen.
 static func kinds() -> Dictionary[String, Dictionary]:
 	if _kinds.is_empty():
-		var text: String = FileAccess.get_file_as_string(PATH)
-		var issue: String = check_text(text)
-		if issue != "":
-			printerr("Dials: ", issue)
-			(Engine.get_main_loop() as SceneTree).quit(1)
+		var text: String = CatalogFile.read(PATH, "Dials", check_text)
+		if text == "":
 			return _kinds
 		var all: Dictionary = JSON.parse_string(text)
 		for key: String in all:
@@ -29,16 +26,7 @@ static func within(key: String, value: float) -> float:
 
 ## Returns the first mistake, or "".
 static func check_text(text: String) -> String:
-	var json: JSON = JSON.new()
-	if json.parse(text) != OK:
-		return "dials.json is not valid JSON (line %d: %s)" % [json.get_error_line() + 1, json.get_error_message()]
-	if not json.data is Dictionary:
-		return "dials.json must hold a list of Tuning keys"
-	for key: String in json.data:
-		var issue: String = _problem(key, json.data[key])
-		if issue != "":
-			return "dials.json: \"%s\"%s" % [key, issue]
-	return ""
+	return CatalogFile.problem(PATH, "Tuning keys", text, _problem)
 
 
 ## Continues a sentence that starts with the dial's key.

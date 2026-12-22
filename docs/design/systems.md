@@ -20,7 +20,7 @@ This isn't about liquids. **Anything a thing can be full of is a substance:** ru
 
 | Layer | What it holds | Example | Where |
 |-|-|-|-|
-| **Thing** (now) | How many liters fit in each of its places: `on`, `inside` and `heart` | A pirate's stomach holds 1.2 l | `things.json` |
+| **Thing** (now) | How many liters fit in each of its places: `on`, `inside`, `body` and `heart` | A pirate's stomach holds 1.2 l | `things.json` |
 | **Substance** (now) | For each place: how long it lasts, and which conditions it gives | Rum: wet on you, drunk inside you. Cheer: merry in your heart | `substances.json` |
 | **Matter** (now) | For one thing: liters of each substance in each place | 0.33 l of rum inside | `game/things/matter.gd` |
 | **Condition** (now) | What players see: name, look, levels, stats, and what it gives off | Drunk x2 | `conditions.json` |
@@ -48,6 +48,17 @@ Chains that already work, with no line of code about them:
 - A swim makes you wet, wet speeds up digestion, so rum wears off sooner. Lunch does the same, and the two multiply.
 - A drunk gives off cheer, so sober friends nearby turn merry and walk faster, until they wander off.
 
+### Getting hurt
+
+There are no hit points. Wounds and bruises are substances in the `body`, and healing is them draining away.
+
+- **Fullness is how hurt.** *Hurt* has a level for each eighth, so everyone sees it, latecomers too.
+- **Down** starts at 0.8 full. Its stats say what it stops: `hands`, `jump`, `walk`, and `mend`, which keeps lying there from being a cure.
+- **A friend's hand is a substance too.** It goes into the body, so wounds overflow. That's washing again.
+- **Nobody comes:** after 30 s, or 4 s alone, you wake at the dock.
+- Rum lowers `tender`, so hurts count for less. Lunch and a dip raise `mend`.
+- Falls over 4 m pour bruises. The PC that fell says how far, and the host decides what it costs.
+
 ### How an iceberg sings
 
 "Icebergs hum shanties back at you" must not be iceberg code, or the hundredth wonder needs code too. It's entries that meet:
@@ -74,7 +85,7 @@ Nobody planned that a drunk crew sails past three icebergs and starts a choir. I
 1. **Players:** rum, water, lunch and good moods. Done.
 2. **Ships and spills.** A ship is several things, so one end can burn. Smash a bottle and the deck is soaked. Walk through it and leave footprints. Done.
 3. **Creatures and places.** Icebergs sing already. Next: goo from slimes, and animals that lick themselves. By now each should be data alone.
-4. **Heat and fire,** with materials, health, a torch and a bucket. Fire arrives together with a way to put it out.
+4. **Heat and fire,** with materials, a torch and a bucket. Fire arrives together with a way to put it out.
 
 Dropped items and building pieces can follow. Terrain and the sea are endless sources, not things. Things where nothing is happening should sleep once there are hundreds. Saves hold Matter, by permanent name.
 

@@ -12,6 +12,17 @@
 		"on": {"lasts": 50, "gives": {"wet": 1}},
 		"inside": {"lasts": 150, "gives": {"fed": 4}}
 	},
+	"wounds": {
+		"body": {"lasts": 120, "gives": {"hurt": 8, "down": 1}}
+	},
+	"bruises": {
+		"body": {"lasts": 60, "gives": {"hurt": 8, "down": 1}},
+		"from": {"falling": "body"}
+	},
+	"care": {
+		"body": {"lasts": 30, "gives": {"patched": 4}},
+		"from": {"helping": "body"}
+	},
 	"cheer": {
 		"heart": {"lasts": 40, "gives": {"merry": 2}}
 	},

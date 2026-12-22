@@ -88,7 +88,7 @@ func _own_aim() -> Vector3:
 
 ## Hands are full at the wheel and on a ladder.
 func _is_busy(state: PlayerState) -> bool:
-	if state.mode == PlayerMotor.Mode.LADDER:
+	if state.mode == PlayerMotor.Mode.LADDER or not game.conditions.able(state.id):
 		return true
 	return game.ships.has(state.ship_id) and game.ships[state.ship_id].state.wheel_holder == state.id
 
@@ -143,6 +143,7 @@ func _hit_people(pellet: Pellet, from: Vector3, shooter: int) -> void:
 			pellet.stop()
 			if pellet.end == Pellet.End.STOPPED:
 				_throw(player, pellet.velocity.normalized() * pellet.kind.push)
+				_hurt(player, pellet.kind, 1.0)
 			return
 
 
@@ -155,6 +156,17 @@ func _burst_at(kind: GunKind, at: Vector3) -> void:
 		var share: float = 1.0 - away.length() / kind.blast
 		if share > 0.0:
 			_throw(player, away.normalized() * kind.push * sqrt(share))
+			_hurt(player, kind, sqrt(share))
+
+
+func _hurt(player: int, kind: GunKind, share: float) -> void:
+	var much: float = share * Tuning.number("matter.shot_harm")
+	for place: String in kind.hit:
+		var liters: Dictionary[StringName, float] = {}
+		for id: String in kind.hit[place]:
+			liters[StringName(id)] = kind.hit[place][id] * much
+		if much > 0.0:
+			game.conditions.pour(ConditionWorld.player(player), StringName(place), liters)
 
 
 # --- On every PC ---

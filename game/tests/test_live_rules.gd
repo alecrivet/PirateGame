@@ -60,6 +60,13 @@ func test_a_jump_changes_at_once() -> void:
 	near(Tuning.number("player.jump_height"), Tuning.usual("player.jump_height"), 0.0001, "over with the game")
 
 
+func test_switches_are_over_with_the_game_too() -> void:
+	await _start(0)
+	host.rules.switch(&"conditions", false)
+	host.net.leave()
+	equal(host.net.features.on(&"conditions"), true, "the next game starts as usual")
+
+
 func test_shipped_dials_are_valid() -> void:
 	equal(Dials.check_text(FileAccess.get_file_as_string(Dials.PATH)), "", "dials.json")
 	equal(Dials.check_text('{"ship.wings": {"name": "Wings", "least": 0, "most": 1, "step": 1}}'),
