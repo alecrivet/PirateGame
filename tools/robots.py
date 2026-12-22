@@ -77,10 +77,10 @@ def main():
             options = [f"--name={name}", f"--robot={ROLES[i]}", "--spawn=sloop", f"--quit-after={left:.2f}",
                        f"--report={(out / name).as_posix()}.json"]
             options += ["--host", "--port=27987", "--linger=9"] if i == 0 else ["--join=127.0.0.1:27988", "--linger=5"]
-            engine = ["--resolution", "2560x1440", "--position", "-4000,-4000", "--disable-vsync"] \
+            engine = ["--resolution", "2560x1440", "--disable-vsync"] \
                 if i == 0 and args.window else ["--headless", "--max-fps", "60"]
             log = open(out / f"{name}.log", "wb")
-            started.append(subprocess.Popen(godot.command(*engine, user_args=options), stdout=log, stderr=log))
+            started.append(godot.start(*engine, user_args=options, log=log))
             time.sleep(0.4 if i else 1.5)
         for process in started:
             process.wait(timeout=args.seconds + WARM_UP + 30)
