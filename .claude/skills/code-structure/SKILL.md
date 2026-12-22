@@ -28,6 +28,7 @@ Search for the Godot class or the word you'd use (`BoxShape3D`, `JSON.new`). Sys
 | Test whole games, networking or movement | extend `GameTestCase`, `NetTestCase` or `MotorTestCase` |
 | Run Godot from a Python tool | `tools/godot.py` |
 | Write a PNG, a model or a `.glb` | `tools/png.py`, `art/voxel.py`, `art/glb.py` |
+| Read or draw a `.glb` without Godot | `check_models.Model`, `fill` and `screen_color` |
 
 Wrote a helper that others will need? Add a row.
 

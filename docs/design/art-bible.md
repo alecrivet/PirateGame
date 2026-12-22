@@ -19,12 +19,12 @@ Read this before making or changing anything visible. Sizes are in [design-bible
 |-|-|
 | ![Island by day](img/island-day.png) | ![Aboard](img/aboard.png) |
 | **Works:** clear outline, readable beach, grass and rock, soft haze at the horizon | **Works:** warm wood against blue water, strong shadows, a readable wheel |
-| **Fix:** no trees yet, sand close to white, large hard-edged water patches that compete with the island | **Fix:** the ropes read as broken posts |
+| **Fix:** sand close to white, large hard-edged water patches that compete with the island | **Fix:** the ropes read as broken posts |
 | ![Dusk](img/dock-dusk.png) | ![Night](img/dock-night.png) |
 | **Works:** the best light in the game, use it for key moments | **Works:** stars, and a dark ship still readable |
 | **Fix:** nothing glows as it gets dark | **Fix:** the sea is brighter than the land, and the sloop's lanterns give no light |
 
-Model sheets are in [`art/previews/`](../../art/previews).
+Every model, turning, is in the [gallery](../../art/previews/README.md). These four pictures are from before palms were added.
 
 ## Palette (now)
 
@@ -34,6 +34,8 @@ Model sheets are in [`art/previews/`](../../art/previews).
 | Sea, middle height | `#17618C` |
 | Hull, deck, dark trim | `#8E5832` `#C49862` `#503220` |
 | Pirate red, gold, canvas | `#9E2A24` `#ECB840` `#EEE4CA` |
+| Ice: snow, pale, glacier, old seam | `#F0F5F9` `#9EC9DB` `#68A4BE` `#387094` |
+| Slime, its shade | `#96E23E` `#68B830` |
 
 Magenta in the pirate model is replaced by the player's coat color. Never use it for anything else.
 
@@ -75,9 +77,16 @@ Everything is voxels with one flat color each, including guns, animals and food.
 
 **Is it from the right time?** Think 1500 to 1750, plus the supernatural. Flintlocks, not modern guns. Jokes are welcome if they look like pirates made them: a skateboard is a plank on barrel-lid wheels.
 
+## How this stays true
+
+- Every model has a turning GIF in the [gallery](../../art/previews/README.md). `python tools/turntable.py` draws the changed ones and rewrites the page, and `tools/test_turntable.py` fails if one is missing, old, too big or left over.
+- A new look, color or rule goes into this page in the same pull request. No test can check that.
+- The GIFs show shape and color in plain light. Judge light in the game.
+- This repository has no Git LFS, so every redrawn GIF stays in its history. Commit only the ones whose model changed.
+
 ## Before you call it done
 
-1. Rebuild and render it: `python art/build.py`, then `python tools/preview.py NAME`.
+1. Rebuild and draw it: `python art/build.py`, then `python tools/turntable.py`. Look at its GIF.
 2. It reads at 64 pixels tall, and as a black outline.
 3. It's the right size beside the pirate.
 4. `python tools/check_models.py` passes, and its colors are from this page.
