@@ -1,6 +1,7 @@
 extends TestCase
 ## Substances on and in things, and the conditions that follow, with no game around them.
 
+const SHARDS := 4
 const CONDITION := {"name": "Wet", "about": "Drip.", "most": 1, "look": "drips", "stats": {"walk": 0.9}}
 const SUBSTANCE := {"on": {"lasts": 10, "gives": {"wet": 1}}}
 const BOTTLE: float = 0.33
@@ -115,9 +116,26 @@ func test_what_has_no_heart_feels_nothing() -> void:
 
 
 ## Everything at once, all of it close enough to set the others off. A chain that feeds itself fails here.
-func test_anything_at_all_settles() -> void:
+## It takes longer with every new substance and kind of thing, so the seeds are split over processes.
+func test_anything_at_all_settles_a() -> void:
+	_settles(range(0, 5))
+
+
+func test_anything_at_all_settles_b() -> void:
+	_settles(range(5, 10))
+
+
+func test_anything_at_all_settles_c() -> void:
+	_settles(range(10, 15))
+
+
+func test_anything_at_all_settles_d() -> void:
+	_settles(range(15, 20))
+
+
+func _settles(seeds: Array) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	for run: int in 20:
+	for run: int in seeds:
 		rng.seed = run
 		var things: Things = Things.new()
 		for kind: StringName in ThingCatalog.kinds():

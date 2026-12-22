@@ -25,7 +25,6 @@ var _sea_sound: SeaSound = SeaSound.new()
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
-	_allow_debugging()
 	# Pictures and robots must come out the same on every PC. The tests choose for themselves.
 	if get_tree().current_scene == self:
 		Settings.use_file("" if Options.has("shot") or Options.has("robot") else Settings.SAVED)
@@ -108,11 +107,6 @@ func _ready() -> void:
 		_game.net.join(Transport.direct_client(target.get_slice(":", 0), target.get_slice(":", 1).to_int()), player_name)
 
 
-func _allow_debugging() -> void:
-	if Options.has("debug"):
-		_game.net.features.override(&"debug_table", true)
-
-
 func _process(_delta: float) -> void:
 	AudioServer.set_bus_volume_linear(0, Settings.number(&"volume"))
 
@@ -140,8 +134,6 @@ func _open_screen(title: String, inventory: InventoryScreen) -> void:
 
 
 func _on_left(reason: String) -> void:
-	# Leaving someone else's game brings back this PC's own features.
-	_allow_debugging()
 	_left_reason = reason
 	MouseGrab.release()
 	_menu_view.open()

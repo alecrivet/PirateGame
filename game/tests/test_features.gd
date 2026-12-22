@@ -31,6 +31,12 @@ func test_choices_switch_them() -> void:
 	equal(Features.new("conditions").on(&"conditions"), true, "on")
 
 
+func test_debugging_is_usual_for_whoever_asked_for_it() -> void:
+	equal(Features.new(Features.usual_choices("-guns", true)).on(&"debug_table"), true, "asked for")
+	equal(Features.new(Features.usual_choices("-guns", true)).on(&"guns"), false, "with the other choices")
+	equal(Features.new(Features.usual_choices("", false)).on(&"debug_table"), false, "not asked for")
+
+
 func test_only_the_same_features_are_adopted() -> void:
 	var own: Features = Features.new("conditions")
 	for data: Variant in [null, {}, {"conditoins": false}, {"conditions": 1}, {"conditions": false, "more": true}]:

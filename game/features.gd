@@ -10,7 +10,7 @@ var _titles: Dictionary[StringName, String] = {}
 
 
 ## Choices switch some on, or off with a minus, such as "fishing,-conditions".
-func _init(choices: String = Options.text("features")) -> void:
+func _init(choices: String = usual_choices(Options.text("features"), Options.has("debug"))) -> void:
 	var text: String = FileAccess.get_file_as_string(PATH)
 	var issue: String = check_text(text)
 	if issue != "":
@@ -22,6 +22,11 @@ func _init(choices: String = Options.text("features")) -> void:
 		_titles[StringName(id)] = all[id]["name"]
 	for choice: String in choices.split(",", false):
 		override(StringName(choice.trim_prefix("-")), not choice.begins_with("-"))
+
+
+## What this PC starts every game with. Debugging brings the table with one of everything.
+static func usual_choices(asked: String, debugging: bool) -> String:
+	return asked + ",debug_table" if debugging else asked
 
 
 func on(id: StringName) -> bool:
