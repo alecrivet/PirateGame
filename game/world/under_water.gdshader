@@ -25,9 +25,15 @@ const float NET_ENDS = 45.0;
 // How brightly the net shows on things, whatever their color.
 const float NET_LIGHT = 0.35;
 
-// The water's color, and in alpha the square root of how much of the view it hides in each meter. See SeaColors.
-vec4 murk_at(vec2 at) {
-	return textureLod(near_colors, vec3((at - near_chart.xy) / near_chart.z, float(LOWEST)), 0.0);
+// Thick water this far off, or farther, fades in over about as many meters again. From clear water it would be a wall.
+const float SOFTENS = 1.5;
+
+// The water's color this far away, and in alpha how much of the view it hides in each meter. SeaColors packs its root.
+// Farther off it is blurred, and hides less.
+vec4 murk_at(vec2 at, float away) {
+	vec4 murk = textureLod(near_colors, vec3((at - near_chart.xy) / near_chart.z, float(LOWEST)), log2(1.0 + away / 16.0));
+	murk.a = min(murk.a * murk.a, SOFTENS / away);
+	return murk;
 }
 
 // The share of the light lost in each meter going down.
@@ -74,9 +80,10 @@ void fragment() {
 	for (int i = 1; i <= STEPS && from < away && shows > 0.01; i++) {
 		float share = float(i) / float(STEPS);
 		float to = min(farthest * share * share * share, away);
-		vec3 at = eye + looking * (from + to) * 0.5;
-		vec4 murk = murk_at(at.xz);
-		float passes = exp(-FADE * murk.a * murk.a * (to - from));
+		float middle = (from + to) * 0.5;
+		vec3 at = eye + looking * middle;
+		vec4 murk = murk_at(at.xz, middle);
+		float passes = exp(-FADE * murk.a * (to - from));
 		glow = murk.rgb * exp(min(at.y, 0.0) * gloom);
 		water += shows * (1.0 - passes) * glow;
 		shows *= passes;
@@ -86,8 +93,10 @@ void fragment() {
 		water += shows * glow;
 		shows = 0.0;
 	}
-	// Toward the light the water itself is brighter.
-	water *= light * (1.0 + 1.5 * pow(max(dot(looking, sun), 0.0), 6.0));
+	// The water is brighter looking up, which shows the way even in soup, and more so toward the sun or moon.
+	water *= light * (1.0 + 0.6 * looking.y + 1.5 * pow(max(dot(looking, sun), 0.0), 6.0));
+	// A screen has too few steps of one color for so smooth a change, so bands would show. This hides them.
+	water *= 1.0 + (random_at(FRAGCOORD.xy).x - 0.5) * 0.04;
 
 	// How much light is left where the pixel is. DayNight takes out the warm colors, by how deep the camera is, because blending can't.
 	float down = max(-place.y, 0.0);

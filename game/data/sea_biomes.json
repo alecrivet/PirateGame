@@ -7,8 +7,8 @@
 		"ship_pace": 0.55,
 		"swim_pace": 0.5,
 		"colors": ["#1f5c2e", "#2f7a35", "#46993b", "#6bb845", "#a3dc5a"],
-		"sight": 10.0,
-		"light_depth": 7.0,
+		"sight": 12.0,
+		"light_depth": 5.0,
 		"drift": ["goo_blobs", "goo_bubbles"],
 		"props": {},
 		"creatures": {}

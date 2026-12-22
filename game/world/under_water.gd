@@ -13,7 +13,9 @@ const CLOSE: float = 0.35
 ## Nothing under water shows from farther than this many meters, however clear it is.
 const FARTHEST: float = 300.0
 ## Where things drift: this far ahead of the camera, so that none fills the screen, and this far under the surface.
+## In thick water that's closer, at this share of how far you can see, or they'd be hidden.
 const AHEAD: float = 7.0
+const AHEAD_IN_MURK: float = 0.35
 const BELOW: float = 3.0
 ## Where the bubbles of going under appear, from the camera.
 const PLUNGE_AHEAD: float = 2.5
@@ -92,7 +94,8 @@ func drift(camera: Camera3D) -> void:
 	if is_under:
 		wanted = _drift_at(Vector2(eye.x, eye.z))
 	_ahead.visible = is_under
-	_ahead.position = eye - camera.global_basis.z * AHEAD
+	var sight: float = SeaColors.sight(_colors.at(Vector2(eye.x, eye.z)))
+	_ahead.position = eye - camera.global_basis.z * minf(AHEAD, sight * AHEAD_IN_MURK)
 	_ahead.position.y = minf(_ahead.position.y, -BELOW)
 	for id: StringName in wanted:
 		if not _drifting.has(id):
