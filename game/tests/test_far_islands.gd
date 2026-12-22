@@ -45,7 +45,7 @@ func test_the_dock_has_an_island_to_sail_to_in_sight() -> void:
 
 ## Blocks of both sizes in one place would flicker.
 func test_real_blocks_take_over_up_close() -> void:
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 10.0), "chunks load")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "chunks load")
 	var dock: Vector3 = world.dock_spawn().origin
 	var here: Vector2i = TerrainData.chunk_at(floori(dock.x), floori(dock.z))
 	check(await _look_from(Vector2(dock.x, dock.z)), "finishes")

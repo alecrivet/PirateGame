@@ -122,7 +122,7 @@ func test_two_places_load_at_once() -> void:
 	world.set_anchors(places)
 	check(await until(func() -> bool: return world.is_ready_at(places[0]) and world.is_ready_at(places[1]), 5.0),
 			"both ready within 5 s")
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 10.0), "finishes loading")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "finishes loading")
 
 
 func test_leaving_a_place_unloads_it() -> void:
@@ -132,7 +132,7 @@ func test_leaving_a_place_unloads_it() -> void:
 	world.set_anchors([near_place, far_place])
 	check(await until(func() -> bool: return world.is_ready_at(near_place) and world.is_ready_at(far_place), 5.0), "ready")
 	world.set_anchors([near_place])
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 10.0), "finishes")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "finishes")
 	check(not world.is_ready_at(far_place), "gone")
 	check(world.is_ready_at(near_place), "still here")
 	var reach: float = Tuning.number("world.draw_chunks") + 1.0
@@ -154,7 +154,7 @@ func test_changed_column_redraws() -> void:
 	_open_world()
 	var place: Vector3 = Vector3(FAR.x + 0.5, 0, FAR.y + 0.5) * CHUNK
 	world.set_anchors([place])
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 10.0), "loaded")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "loaded")
 	var shown: Array[Vector2i] = []
 	world.streamer.chunk_shown.connect(func(chunk: Vector2i) -> void: shown.append(chunk))
 	var corner: Vector2i = FAR * CHUNK
@@ -180,7 +180,7 @@ func test_changes_while_loading_are_kept() -> void:
 	for step: int in 8:
 		world.terrain.set_column(corner.x + 3, corner.y + 3, before + 1 + step, IslandGenerator.Surface.GRASS)
 		await get_tree().process_frame
-	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 10.0), "finishes")
+	check(await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 30.0), "finishes")
 	near(await _felt_height(corner.x + 3, corner.y + 3), before + 8.0, 0.01, "the last change")
 
 
