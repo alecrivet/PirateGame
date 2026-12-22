@@ -1,0 +1,6 @@
+{
+	"colors": ["#0d3d66", "#124f7a", "#17618c", "#24759e", "#3d91b0"],
+	"sight": 45.0,
+	"light_depth": 13.0,
+	"drift": ["sea_specks", "sea_bubbles"]
+}

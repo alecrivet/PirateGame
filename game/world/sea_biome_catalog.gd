@@ -2,20 +2,26 @@ class_name SeaBiomeCatalog
 extends RefCounted
 ## Every sea biome in the game, read from data/sea_biomes.json and checked for mistakes.
 ## To add one, add an entry. No code names a particular biome.
+## Also the plain sea between them, from data/plain_sea.json.
 
 const PATH: String = "res://data/sea_biomes.json"
+const PLAIN_PATH: String = "res://data/plain_sea.json"
 const COLORS: int = 5
 ## Every number of a biome or rule, with the lowest and highest it can be.
 const BIOME_NUMBERS: Dictionary[String, Vector2] = {
 	"patch_size": Vector2(50.0, 5000.0), "share": Vector2(0.0, 1.0), "clear_of_dock": Vector2(0.0, 5000.0),
 	"ship_pace": Vector2(0.05, 2.0), "swim_pace": Vector2(0.05, 2.0),
 }
+## The same for the water, in a biome or not.
+const WATER_NUMBERS: Dictionary[String, Vector2] = {"sight": Vector2(1.0, 1000.0), "light_depth": Vector2(1.0, 1000.0)}
+const WATER_LISTS: Array[String] = ["colors", "drift"]
 const RULE_NUMBERS: Dictionary[String, Vector2] = {
 	"spacing": Vector2(1.0, 1000.0), "chance": Vector2(0.0, 1.0), "depth": Vector2(0.0, 100.0), "room": Vector2(0.0, 100.0),
 }
 const LISTS: Array[String] = ["props", "creatures"]
 
 static var _biomes: Dictionary[StringName, SeaBiome] = {}
+static var _plain: SeaWater = null
 
 
 static func biomes() -> Dictionary[StringName, SeaBiome]:
@@ -28,6 +34,31 @@ static func biomes() -> Dictionary[StringName, SeaBiome]:
 			return {}
 		_biomes = parse(text)
 	return _biomes
+
+
+## The sea where there is no biome.
+static func plain() -> SeaWater:
+	if _plain == null:
+		var text: String = FileAccess.get_file_as_string(PLAIN_PATH)
+		var issue: String = check_plain_text(text)
+		if issue != "":
+			printerr("Plain sea: ", issue)
+			(Engine.get_main_loop() as SceneTree).quit(1)
+			return SeaWater.new()
+		_plain = SeaWater.new()
+		_fill_water(_plain, JSON.parse_string(text))
+	return _plain
+
+
+## Returns the first mistake, or "".
+static func check_plain_text(text: String) -> String:
+	var json: JSON = JSON.new()
+	if json.parse(text) != OK:
+		return "plain_sea.json is not valid JSON (line %d: %s)" % [json.get_error_line() + 1, json.get_error_message()]
+	var issue: String = _numbers_problem(json.data, WATER_NUMBERS, WATER_LISTS)
+	if issue == "":
+		issue = _water_problem(json.data)
+	return "plain_sea.json" + issue if issue != "" else ""
 
 
 ## Returns the first mistake, or "".
@@ -56,12 +87,20 @@ static func parse(text: String) -> Dictionary[StringName, SeaBiome]:
 		biome.title = settings["name"]
 		for key: String in BIOME_NUMBERS:
 			biome.set(key, settings[key])
-		for color: String in settings["colors"]:
-			biome.colors.append(Color.html(color))
+		_fill_water(biome, settings)
 		biome.props = _rules(biome.id, settings["props"])
 		biome.creatures = _rules(biome.id, settings["creatures"])
 		found[biome.id] = biome
 	return found
+
+
+static func _fill_water(water: SeaWater, settings: Dictionary) -> void:
+	for key: String in WATER_NUMBERS:
+		water.set(key, settings[key])
+	for color: String in settings["colors"]:
+		water.colors.append(Color.html(color))
+	for effect: String in settings["drift"]:
+		water.drift.append(StringName(effect))
 
 
 static func _rules(biome: StringName, entries: Dictionary) -> Array[SeaRule]:
@@ -78,17 +117,17 @@ static func _rules(biome: StringName, entries: Dictionary) -> Array[SeaRule]:
 
 ## These continue a sentence that starts with the name of the entry.
 static func _biome_problem(entry: Variant) -> String:
-	var issue: String = _numbers_problem(entry, BIOME_NUMBERS, ["name", "colors"] + LISTS)
+	var numbers: Dictionary[String, Vector2] = BIOME_NUMBERS.duplicate()
+	numbers.merge(WATER_NUMBERS)
+	var issue: String = _numbers_problem(entry, numbers, ["name"] + WATER_LISTS + LISTS)
 	if issue != "":
 		return issue
 	var settings: Dictionary = entry
 	if not settings["name"] is String:
 		return ": \"name\" must be text"
-	if not settings["colors"] is Array or (settings["colors"] as Array).size() != COLORS:
-		return ": \"colors\" must be a list of %d colors" % COLORS
-	for color: Variant in settings["colors"]:
-		if not color is String or not Color.html_is_valid(color):
-			return ": %s is not a color" % JSON.stringify(color)
+	issue = _water_problem(settings)
+	if issue != "":
+		return issue
 	for list: String in LISTS:
 		if not settings[list] is Dictionary:
 			return ": \"%s\" must be a list of named rules" % list
@@ -96,6 +135,20 @@ static func _biome_problem(entry: Variant) -> String:
 			issue = _numbers_problem(settings[list][kind], RULE_NUMBERS, [])
 			if issue != "":
 				return ": \"%s\"%s" % [kind, issue]
+	return ""
+
+
+static func _water_problem(settings: Dictionary) -> String:
+	if not settings["colors"] is Array or (settings["colors"] as Array).size() != COLORS:
+		return ": \"colors\" must be a list of %d colors" % COLORS
+	for color: Variant in settings["colors"]:
+		if not color is String or not Color.html_is_valid(color):
+			return ": %s is not a color" % JSON.stringify(color)
+	if not settings["drift"] is Array or (settings["drift"] as Array).is_empty():
+		return ": \"drift\" must be a list of effects"
+	for effect: Variant in settings["drift"]:
+		if not effect is String or not EffectCatalog.has(StringName(effect)):
+			return ": there is no effect called %s" % JSON.stringify(effect)
 	return ""
 
 

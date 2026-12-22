@@ -4,10 +4,10 @@ const SEEDS: int = 8
 const DOCK: Vector2 = Vector2(30.0, -20.0)
 const TWO: String = """{
 	"thick": {"name": "Thick", "patch_size": 200.0, "share": 0.4, "clear_of_dock": 100.0, "ship_pace": 0.5, "swim_pace": 0.25,
-		"colors": ["#000000", "#111111", "#222222", "#333333", "#444444"],
+		"sight": 20.0, "light_depth": 10.0, "drift": ["sea_specks"], "colors": ["#000000", "#111111", "#222222", "#333333", "#444444"],
 		"props": {"post": {"spacing": 40.0, "chance": 0.8, "depth": 3.0, "room": 5.0}}, "creatures": {}},
 	"cold": {"name": "Cold", "patch_size": 300.0, "share": 0.4, "clear_of_dock": 100.0, "ship_pace": 1.0, "swim_pace": 0.5,
-		"colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {}, "creatures": {}}
+		"sight": 20.0, "light_depth": 10.0, "drift": ["sea_specks"], "colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {}, "creatures": {}}
 }"""
 
 
@@ -125,12 +125,24 @@ func test_mistakes_in_the_file_are_named() -> void:
 		["#222222", "greenish", "\"greenish\" is not a color"],
 		["\"depth\": 3.0, ", "", "\"post\" has no \"depth\""],
 		["}}, \"creatures\": {}},", "}}},", "thick\" has no \"creatures\""],
+		["\"sight\": 20.0, ", "", "thick\" has no \"sight\""],
+		["\"light_depth\": 10.0", "\"light_depth\": 0.0", "\"light_depth\" must be a number from 1.0"],
+		["[\"sea_specks\"]", "[\"sea_spekcs\"]", "no effect called \"sea_spekcs\""],
+		["[\"sea_specks\"]", "[]", "\"drift\" must be a list of effects"],
 		["{", "", "not valid JSON"],
 	]:
 		var at: int = TWO.find(change[0])
 		check(at >= 0, "the example has %s" % change[0])
 		var issue: String = SeaBiomeCatalog.check_text(TWO.substr(0, at) + change[1] + TWO.substr(at + (change[0] as String).length()))
 		check(issue.contains(change[2]), "expected a message with '%s', got '%s'" % [change[2], issue])
+
+
+func test_the_plain_sea_is_checked_too() -> void:
+	var text: String = FileAccess.get_file_as_string(SeaBiomeCatalog.PLAIN_PATH)
+	equal(SeaBiomeCatalog.check_plain_text(text), "", "plain_sea.json")
+	equal(SeaBiomeCatalog.plain().colors.size(), SeaBiomeCatalog.COLORS, "colors")
+	equal(SeaBiomeCatalog.check_plain_text(text.replace("sight", "sihgt")), "plain_sea.json has no \"sight\"", "typo")
+	equal(SeaBiomeCatalog.check_plain_text(text.replace("{", "{\"share\": 0.5,")), "plain_sea.json has an unknown setting called \"share\"", "not a biome")
 
 
 func test_thick_water_slows_a_ship() -> void:
