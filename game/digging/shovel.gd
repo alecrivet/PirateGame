@@ -27,7 +27,7 @@ var _news: String = ""
 var _rest: float = 0.0
 var _waiting: float = 0.0
 ## Height of the ground last stood on, so jumping doesn't change what level means.
-## NAN until they have stood somewhere, so nothing is leveled to a height nobody chose.
+## NAN until this player is there.
 var _footing: float = NAN
 var _outline: MeshInstance3D = MeshInstance3D.new()
 var _paint: StandardMaterial3D = StandardMaterial3D.new()
@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 		_words.text = ""
 		return
 	var motor: PlayerMotor = game.player.motor
-	if motor.is_on_floor() or motor.mode == PlayerMotor.Mode.SWIM:
+	if is_nan(_footing) or motor.is_on_floor() or motor.mode == PlayerMotor.Mode.SWIM:
 		_footing = motor.world_position().y
 	var trying: bool = _holding != NONE or _pressed
 	if trying:
