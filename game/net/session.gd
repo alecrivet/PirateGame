@@ -8,7 +8,7 @@ signal left(reason: String)
 signal player_added(id: int)
 signal player_removed(id: int)
 
-const VERSION: String = "0.1.14"
+const VERSION: String = "0.1.15"
 const DEFAULT_PORT: int = 27777
 const MAX_PLAYERS: int = 10
 const MAX_NAME_LENGTH: int = 20
@@ -119,7 +119,6 @@ func _start(peer: MultiplayerPeer, player_name: String, hosting: bool) -> void:
 func _end(reason: String) -> void:
 	if not _active:
 		return
-	var was_guest: bool = not _hosting
 	_active = false
 	_joining = false
 	_hosting = false
@@ -128,9 +127,8 @@ func _end(reason: String) -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_expected.clear()
 	_heard.clear()
-	# Someone else's choices don't outlast their game.
-	if was_guest:
-		features = Features.new()
+	# What was switched during a game doesn't outlast it.
+	features = Features.new()
 	for id: int in players.keys():
 		_remove(id)
 	left.emit(reason)

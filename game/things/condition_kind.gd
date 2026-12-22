@@ -18,6 +18,8 @@ var title: String
 var about: String
 ## The highest level.
 var most: int
+## What fills the thing must give more than this before it happens at all.
+var from: float = 0.0
 ## The effect that shows it, in data/effects.json.
 var look: StringName
 var gives_off: Array[GivesOff] = []

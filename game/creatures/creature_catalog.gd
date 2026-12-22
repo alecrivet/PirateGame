@@ -16,10 +16,8 @@ static var _kinds: Dictionary[StringName, CreatureKind] = {}
 
 static func kinds() -> Dictionary[StringName, CreatureKind]:
 	if _kinds.is_empty():
-		var text: String = FileAccess.get_file_as_string(PATH)
-		var issue: String = check_text(text)
-		if issue != "":
-			stop(issue)
+		var text: String = CatalogFile.read(PATH, "Creatures", check_text)
+		if text == "":
 			return {}
 		_kinds = parse(text)
 	return _kinds
@@ -27,17 +25,8 @@ static func kinds() -> Dictionary[StringName, CreatureKind]:
 
 ## Returns the first mistake, or "".
 static func check_text(text: String) -> String:
-	var json: JSON = JSON.new()
-	if json.parse(text) != OK:
-		return "creatures.json is not valid JSON (line %d: %s)" % [json.get_error_line() + 1, json.get_error_message()]
-	if not json.data is Dictionary:
-		return "creatures.json must hold a list of named creatures"
-	var found: Dictionary = json.data
-	for id: String in found:
-		var issue: String = _problem(found[id])
-		if issue != "":
-			return "creatures.json: \"%s\"%s" % [id, issue]
-	return ""
+	return CatalogFile.problem(PATH, "named creatures", text,
+			func(_id: String, entry: Variant) -> String: return _problem(entry))
 
 
 ## Returns the first creature of a biome that is not one of these kinds, as a sentence, or "".
@@ -67,8 +56,7 @@ static func parse(text: String) -> Dictionary[StringName, CreatureKind]:
 
 ## Ends the game with a message.
 static func stop(issue: String) -> void:
-	printerr("Creatures: ", issue)
-	(Engine.get_main_loop() as SceneTree).quit(1)
+	CatalogFile.stop("Creatures", issue)
 
 
 ## Continues a sentence that starts with the creature's name.

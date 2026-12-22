@@ -4,7 +4,8 @@ extends RefCounted
 
 const PATH: String = "res://data/things.json"
 ## Where substances can be: on the outside, in the stomach or the hull, and in the heart, for feelings.
-const PLACES: Array[StringName] = [&"on", &"inside", &"heart"]
+## The body holds wounds.
+const PLACES: Array[StringName] = [&"on", &"inside", &"body", &"heart"]
 
 static var _kinds: Dictionary[StringName, ThingKind] = {}
 

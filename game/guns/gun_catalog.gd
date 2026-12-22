@@ -51,8 +51,14 @@ static func _problem(id: String, gun: Variant) -> String:
 		if key in ABOVE_ZERO and settings[key] == 0.0:
 			return ": \"%s\" must be more than 0" % key
 	for key: String in settings:
-		if not key in ABOVE_ZERO and not key in NUMBERS and key != "sound":
+		if not key in ABOVE_ZERO and not key in NUMBERS and key != "sound" and key != "hit":
 			return " has an unknown setting called \"%s\"" % key
+	if not settings.get("hit") is Dictionary:
+		return " needs a \"hit\": liters by place, or {} to harm nobody"
+	for place: String in settings["hit"]:
+		var issue: String = SubstanceCatalog.problem_with_liters(settings["hit"][place], StringName(place))
+		if issue != "":
+			return ": \"hit\"" + issue
 	if settings["pellets"] != floorf(settings["pellets"]):
 		return ": \"pellets\" must be a whole number"
 	if settings["bounce"] >= 1.0:

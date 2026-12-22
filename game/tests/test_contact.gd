@@ -1,8 +1,8 @@
 extends TestCase
 ## Things that touch share what's on them, and the sections of a deck that can be touched.
 
-const DRY: Dictionary[StringName, float] = {&"on": 0.0, &"inside": 0.0, &"heart": 0.0, &"contact": 1.0}
-const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"heart": 1.0, &"contact": 1.0}
+const DRY: Dictionary[StringName, float] = {&"on": 0.0, &"inside": 0.0, &"body": 0.0, &"heart": 0.0, &"contact": 1.0}
+const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"body": 1.0, &"heart": 1.0, &"contact": 1.0}
 
 
 func _on(things: Things, id: StringName, substance: StringName = &"rum") -> float:

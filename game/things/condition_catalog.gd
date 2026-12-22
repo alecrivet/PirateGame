@@ -44,13 +44,15 @@ static func _problem(condition: Variant) -> String:
 		if not settings.has(key):
 			return " has no \"%s\"" % key
 	for key: String in settings:
-		if not key in REQUIRED and key != "gives_off":
+		if not key in REQUIRED and key != "gives_off" and key != "from":
 			return " has an unknown setting called \"%s\"" % key
 	for key: String in ["name", "about"]:
 		if not settings[key] is String:
 			return ": \"%s\" must be text" % key
 	if not settings["most"] is float or settings["most"] < 1.0 or settings["most"] != floorf(settings["most"]):
 		return ": \"most\" must be a whole number, at least 1"
+	if settings.has("from") and (not settings["from"] is float or settings["from"] < 0.0):
+		return ": \"from\" must be a number, at least 0"
 	if not settings["look"] is String or not EffectCatalog.has(StringName(settings["look"])):
 		return ": there is no effect called \"%s\"" % settings["look"]
 	if not settings["stats"] is Dictionary:
@@ -102,6 +104,7 @@ static func _load() -> void:
 		found.title = settings["name"]
 		found.about = settings["about"]
 		found.most = int(settings["most"])
+		found.from = settings.get("from", 0.0)
 		found.look = StringName(settings["look"])
 		for stat: String in settings["stats"]:
 			found.stats[StringName(stat)] = settings["stats"][stat]

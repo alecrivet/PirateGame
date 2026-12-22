@@ -4,7 +4,7 @@ extends RefCounted
 
 const PATH: String = "res://data/substances.json"
 ## What ConditionWorld watches for.
-const SOURCES: Array[String] = ["swimming"]
+const SOURCES: Array[String] = ["swimming", "falling", "helping"]
 
 static var _kinds: Dictionary[StringName, SubstanceKind] = {}
 

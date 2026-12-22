@@ -31,11 +31,8 @@ func _init(owner_game: Game) -> void:
 ## By prop kind: the "thing" it is, and how many times bigger than on a pirate its "looks" are.
 static func kinds() -> Dictionary[StringName, Dictionary]:
 	if _kinds.is_empty():
-		var text: String = FileAccess.get_file_as_string(PATH)
-		var issue: String = check_text(text)
-		if issue != "":
-			printerr("Sea things: ", issue)
-			(Engine.get_main_loop() as SceneTree).quit(1)
+		var text: String = CatalogFile.read(PATH, "Sea things", check_text)
+		if text == "":
 			return {}
 		var found: Dictionary = JSON.parse_string(text)
 		for id: String in found:
@@ -45,21 +42,20 @@ static func kinds() -> Dictionary[StringName, Dictionary]:
 
 ## Returns the first mistake, or "".
 static func check_text(text: String) -> String:
-	var json: JSON = JSON.new()
-	if json.parse(text) != OK or not json.data is Dictionary:
-		return "prop_things.json must hold a list of named props"
-	for id: String in json.data:
-		var entry: Variant = json.data[id]
-		var title: String = "prop_things.json: \"%s\"" % id
-		if not entry is Dictionary or entry.size() != 2 or not (entry as Dictionary).has_all(["thing", "looks"]):
-			return title + " must have a thing and looks"
-		if not entry["thing"] is String or ThingCatalog.kind(StringName(entry["thing"])) == null:
-			return title + ": there is no thing called \"%s\"" % entry["thing"]
-		if not entry["looks"] is float or entry["looks"] <= 0.0:
-			return title + ": \"looks\" must be a number above 0"
-		if not SeaBiomeCatalog.biomes().values().any(func(biome: SeaBiome) -> bool:
-				return biome.props.any(func(rule: SeaRule) -> bool: return rule.kind == StringName(id))):
-			return title + ": no sea has a prop called that"
+	return CatalogFile.problem(PATH, "named props", text, _problem)
+
+
+## Continues a sentence that starts with the prop's name.
+static func _problem(id: String, entry: Variant) -> String:
+	if not entry is Dictionary or entry.size() != 2 or not (entry as Dictionary).has_all(["thing", "looks"]):
+		return " must have a thing and looks"
+	if not entry["thing"] is String or ThingCatalog.kind(StringName(entry["thing"])) == null:
+		return ": there is no thing called \"%s\"" % entry["thing"]
+	if not entry["looks"] is float or entry["looks"] <= 0.0:
+		return ": \"looks\" must be a number above 0"
+	if not SeaBiomeCatalog.biomes().values().any(func(biome: SeaBiome) -> bool:
+			return biome.props.any(func(rule: SeaRule) -> bool: return rule.kind == StringName(id))):
+		return ": no sea has a prop called that"
 	return ""
 
 

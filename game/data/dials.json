@@ -14,5 +14,9 @@
 	"matter.drying_speed": {"name": "How fast things dry", "least": 0, "most": 20, "step": 0.5},
 	"matter.digesting_speed": {"name": "How fast you sober up", "least": 0, "most": 20, "step": 0.5},
 	"matter.calming_speed": {"name": "How fast feelings fade", "least": 0, "most": 20, "step": 0.5},
+	"matter.mending_speed": {"name": "How fast you heal", "least": 0, "most": 20, "step": 0.5},
+	"matter.shot_harm": {"name": "How much friends' guns hurt", "least": 0, "most": 3, "step": 0.25},
+	"matter.fall_bruising": {"name": "How much falls hurt", "least": 0, "most": 0.5, "step": 0.02},
+	"matter.give_up_seconds": {"name": "Seconds a friend has to haul you up", "least": 5, "most": 120, "step": 5},
 	"matter.contact_speed": {"name": "How fast spills rub off", "least": 0, "most": 4, "step": 0.25}
 }

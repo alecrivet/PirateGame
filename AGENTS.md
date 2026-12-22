@@ -79,6 +79,7 @@ This page is enough to start. Then open **one** guide below. Each is about a pag
 | Something players carry: tools, weapons, food, treasure | `.claude/skills/add-item/SKILL.md` |
 | Models, color, light | `.claude/skills/art-direction/SKILL.md` |
 | Props, buildings, creatures, ships, or how to structure code | `.claude/skills/prefabs/SKILL.md` |
+| **Before writing new code or copying any**, where it goes, when to share it | `.claude/skills/code-structure/SKILL.md` |
 | One thing affecting another: conditions, stats, food, curses, damage over time | `.claude/skills/game-systems/SKILL.md` |
 | Particles, splashes, smoke, flashes | `.claude/skills/vfx/SKILL.md` |
 | Switching a mechanic on or off, or tuning a number, while playing. Also for half-done work | `.claude/skills/feature-flags/SKILL.md` |

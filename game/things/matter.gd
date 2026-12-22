@@ -6,7 +6,7 @@ extends RefCounted
 ## A smaller share of the room than this is gone, or a last drop would take forever.
 const TRACE: float = 0.001
 ## The stat that speeds up how a place empties.
-const HURRIED_BY: Dictionary[StringName, StringName] = {&"inside": &"digest"}
+const HURRIED_BY: Dictionary[StringName, StringName] = {&"inside": &"digest", &"body": &"mend"}
 
 var kind: ThingKind
 ## Liters by place, then substance.
@@ -88,5 +88,8 @@ func conditions() -> Conditions:
 				strengths[condition] = strengths.get(condition, 0.0) + gives[condition] * liters[place][id] / kind.room[place]
 	var found: Conditions = Conditions.new()
 	for id: StringName in strengths:
-		found.levels[id] = mini(ceili(strengths[id]), ConditionCatalog.kind(id).most)
+		var condition: ConditionKind = ConditionCatalog.kind(id)
+		var over: float = strengths[id] - condition.from
+		if over > 0.0:
+			found.levels[id] = mini(ceili(over), condition.most)
 	return found

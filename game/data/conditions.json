@@ -4,14 +4,14 @@
 		"about": "Soaked through. It clears the head, though.",
 		"most": 1,
 		"look": "drips",
-		"stats": {"walk": 0.92, "jump": 0.92, "digest": 4}
+		"stats": {"walk": 0.92, "jump": 0.92, "digest": 4, "mend": 1.5}
 	},
 	"drunk": {
 		"name": "Drunk",
 		"about": "Braver, bouncier, and no longer in charge of your feet.",
 		"most": 3,
 		"look": "rum_bubbles",
-		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20},
+		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20, "tender": 0.8},
 		"gives_off": [
 			{"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 8},
 			{"substance": "song", "to": "heart", "liters": 0.06, "reach": 55}
@@ -29,7 +29,30 @@
 		"about": "A settled stomach makes short work of whatever joins it.",
 		"most": 1,
 		"look": "crumbs",
-		"stats": {"digest": 4}
+		"stats": {"digest": 4, "mend": 2}
+	},
+	"hurt": {
+		"name": "Hurt",
+		"about": "Sore all over. It passes, sooner with lunch or a dip.",
+		"most": 8,
+		"look": "bonks",
+		"stats": {"walk": 0.98, "harm": 1}
+	},
+	"down": {
+		"name": "Down",
+		"about": "Flat on your face. Crawl to a friend, who can press E to haul you up.",
+		"most": 1,
+		"from": 0.8,
+		"look": "sos",
+		"stats": {"walk": 0.25, "swim": 0.3, "jump": 0, "hands": 0, "mend": 0.1, "tilt": 84, "helpless": 1}
+	},
+	"patched": {
+		"name": "Back on your feet",
+		"about": "A friend hauled you up. Go and show them how fine you are.",
+		"most": 1,
+		"look": "patched",
+		"stats": {"walk": 1.1},
+		"gives_off": [{"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 5}]
 	},
 	"merry": {
 		"name": "Merry",

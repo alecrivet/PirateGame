@@ -21,6 +21,7 @@ var hands: Hands
 var throwing: Throwing
 var guns: Gunnery
 var conditions: ConditionWorld
+var rescue: Rescue
 var emotes: Emotes
 var pointing: Pointing
 ## Shows this player where things are.
@@ -79,6 +80,8 @@ func _init(land: Ground = null) -> void:
 	emotes = Emotes.new(self)
 	add_child(emotes)
 	add_child(DebugTable.new(self))
+	rescue = Rescue.new(self)
+	add_child(rescue)
 	rules = LiveRules.new(self)
 	add_child(rules)
 	creatures = CreatureWorld.new(self)
@@ -101,6 +104,8 @@ func use() -> void:
 			items.pick_up(interaction.target)
 		&"hold":
 			items.hold_opened.emit(interaction.ship.state.id)
+		&"help":
+			rescue.help_up(interaction.target)
 
 
 ## A player's feet in the world.
@@ -160,9 +165,9 @@ func _physics_process(delta: float) -> void:
 	player.stagger = conditions.stat(&"stagger")
 	player.aiming = guns.own_gun() != null or pointing.looking
 	var place: Vector3 = player.motor.world_position()
-	player.motor.swim_pace = ground.sea.swim_pace(Vector2(place.x, place.z))
+	player.motor.swim_pace = ground.sea.swim_pace(Vector2(place.x, place.z)) * conditions.stat(&"swim")
 	var asked: MoveInput = player.step(delta)
-	interaction = throwing.choose(items.choose(Interaction.find(player, ships, ground)))
+	interaction = rescue.choose(throwing.choose(items.choose(Interaction.find(player, ships, ground))))
 	_since_send += delta
 	if _since_send >= SEND_SECONDS:
 		_since_send = fmod(_since_send, SEND_SECONDS)
@@ -257,6 +262,7 @@ func _try_to_start() -> void:
 	player.motor.water_height = func(at: Vector3) -> float:
 		return WaveField.height(Vector2(at.x, at.z), clock.render_time())
 	add_child(player)
+	player.motor.landed.connect(rescue.fell)
 	player.visual.set_color_index(net.players[player.id].color_index)
 	if start_aboard:
 		player.board(ships[SLOOP], ships[SLOOP].layout.points[&"spawn"])
@@ -344,19 +350,19 @@ func _ask(request: Callable) -> void:
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 2)
 func _steer(ship_id: int, amount: float) -> void:
-	if net.is_host() and controls.has(ship_id):
+	if net.is_host() and controls.has(ship_id) and conditions.able(_asker()):
 		controls[ship_id].steer(_asker(), amount)
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _use_ship(ship_id: int, point: StringName) -> void:
-	if net.is_host() and controls.has(ship_id):
+	if net.is_host() and controls.has(ship_id) and conditions.able(_asker()):
 		controls[ship_id].use(_asker(), point)
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _ring_bell() -> void:
-	if net.is_host():
+	if net.is_host() and conditions.able(_asker()):
 		controls[SLOOP].recall(ground.berth_position(5.0), ground.berth_heading())
 
 

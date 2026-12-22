@@ -6,6 +6,8 @@ extends CharacterBody3D
 
 ## Boarded or left a ship; either can be null. Whoever tracks the look direction must convert it.
 signal ship_changed(from: Ship, to: Ship)
+## Came down on something solid, as if from this many meters up.
+signal landed(meters: float)
 
 enum Mode {LAND, SWIM, ABOARD, LADDER}
 
@@ -21,6 +23,8 @@ const LADDER_REACH: float = 1.8
 ## Surfaces up to this far above the feet still count as landing on them.
 const FOOT_REACH: float = 0.3
 const NEARBY: float = 25.0
+## Lower landings than this aren't worth mentioning.
+const BUMP: float = 1.0
 
 var mode: Mode = Mode.LAND
 ## The ship being stood on or climbed, or null.
@@ -133,11 +137,24 @@ func step(input: MoveInput, yaw: float, delta: float) -> void:
 			_swim_step(wish, input.jump, delta)
 		_:
 			_walk_step(wish * (_run if input.run else _walk) * pace, input.jump, delta)
+	var dropping: float = maxf(-velocity.y, 0.0)
 	move_and_slide()
+	if mode != Mode.SWIM:
+		_land(dropping)
 	if mode == Mode.SWIM:
 		_keep_out_of_hulls()
 	_change_mode()
 	_remember()
+
+
+## Water breaks a fall, however shallow.
+func _land(dropping: float) -> void:
+	var meters: float = dropping * dropping / (2.0 * _gravity)
+	if meters < BUMP or not is_on_floor():
+		return
+	var world: Vector3 = world_position()
+	if world.y >= float(water_height.call(world)):
+		landed.emit(meters)
 
 
 func _walk_step(wish: Vector2, jump: bool, delta: float) -> void:

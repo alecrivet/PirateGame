@@ -56,6 +56,8 @@ func step(delta: float) -> MoveInput:
 		frozen = false
 	_off_wheel = _off_wheel and _holds_wheel()
 	var input: MoveInput = _sway(read_input.call(), delta)
+	# No spring, no jumping, not even out of the water.
+	input.jump = input.jump and motor.spring > 0.0
 	var asked: MoveInput = input
 	if is_steering():
 		input = MoveInput.new()
