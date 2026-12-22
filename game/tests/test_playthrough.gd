@@ -373,6 +373,43 @@ func test_firing_the_blunderbuss() -> void:
 	equal(shots[0], 1, "clicks in the backpack don't fire")
 
 
+func test_pointing_and_emotes() -> void:
+	await _open_game()
+	await _host()
+	var bell: Vector3 = game.ground.bell_position()
+	check(await _walk_to(bell + game.ground.dock_transform().basis * Vector3(-1.0, 0, 3.5)), "walks along the dock")
+	_key(KEY_V, true)
+	await wait(0.6)
+	check(not (main.find_children("*", "Control", true, false).filter(func(n: Node) -> bool: return n is PointView)[0] as PointView)._words.text.is_empty(), "V says what is there")
+	equal(game.markers.all.size(), 0, "nothing yet")
+	_key(KEY_V, false)
+	await wait(0.3)
+	equal(game.markers.all.size(), 1, "letting go points at it")
+	var wheel: EmoteWheel = main.find_children("*", "CanvasLayer", false, false).filter(func(n: Node) -> bool: return n is EmoteWheel)[0]
+	var yaw: float = game.player.camera.yaw
+	_key(KEY_B, true)
+	await wait(0.1)
+	check(wheel.is_open, "B opens the wheel")
+	for i: int in 6:
+		await _mouse(Vector2(640, 360))
+	var chosen: StringName = wheel.chosen()
+	check(chosen != &"", "the mouse picks one")
+	near(game.player.camera.yaw, yaw, 0.001, "and doesn't turn the camera")
+	_key(KEY_B, false)
+	await wait(0.2)
+	check(not wheel.is_open, "letting go closes it")
+	check(chosen in [game.emotes.staying(1), game.emotes.doing(1)], "and starts %s" % chosen)
+	_key(KEY_W, true)
+	await wait(0.4)
+	await _halt()
+	equal(game.emotes.staying(1), &"", "walking ends it")
+	_key(KEY_B, true)
+	await wait(0.1)
+	_key(KEY_B, false)
+	await wait(0.2)
+	equal([game.emotes.staying(1), wheel.visible], [&"", false], "the middle does nothing")
+
+
 func _matters() -> Array:
 	return game.conditions.of(game.player.id).current()
 

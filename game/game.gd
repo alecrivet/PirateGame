@@ -20,6 +20,10 @@ var items: ItemWorld
 var hands: Hands
 var guns: Gunnery
 var conditions: ConditionWorld
+var emotes: Emotes
+var pointing: Pointing
+## Shows this player where things are.
+var markers: Markers
 ## What the host changes during play.
 var rules: LiveRules
 ## This PC's player, or null until they've arrived.
@@ -57,6 +61,12 @@ func _init(land: Ground = null) -> void:
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
 	add_child(PlayerEffects.new(self))
+	markers = Markers.new(self)
+	add_child(markers)
+	pointing = Pointing.new(self)
+	add_child(pointing)
+	emotes = Emotes.new(self)
+	add_child(emotes)
 	rules = LiveRules.new(self)
 	add_child(rules)
 
@@ -89,6 +99,28 @@ func visual_of(id: int) -> PirateVisual:
 	return remotes[id].visual if remotes.has(id) else null
 
 
+## The people and ships that can be pointed at. The ship you're on is all around you, so it isn't one.
+func sights(_from: Vector3, _way: Vector3) -> Array[Sight]:
+	var found: Array[Sight] = []
+	for id: int in remotes:
+		if remotes[id].latest != null:
+			found.append(Sight.new(net.players[id].name, remotes[id].position + Vector3.UP * PlayerMotor.HEIGHT / 2.0,
+					PlayerMotor.HEIGHT / 2.0, ships.get(remotes[id].latest.ship_id)))
+	for ship: Ship in ships.values():
+		if ship != player.motor.ship:
+			found.append(Sight.new(ship.layout.title, ship.pose() * (Vector3.UP * ship.layout.deck_height), ship.layout.width, ship))
+	return found
+
+
+## The ship that this spot in the world is on or right above, or null.
+func ship_at(place: Vector3) -> Ship:
+	for ship: Ship in ships.values():
+		var local: Vector3 = ship.pose().affine_inverse() * place
+		if local.y > 0.0 and local.y < PlayerMotor.NEARBY and ship.outside_distance(local) == 0.0:
+			return ship
+	return null
+
+
 func return_to_dock() -> void:
 	if player != null:
 		player.place(ground.dock_spawn())
@@ -109,7 +141,7 @@ func _physics_process(delta: float) -> void:
 	player.motor.pace = items.pace() * conditions.stat(&"walk")
 	player.motor.spring = conditions.stat(&"jump")
 	player.stagger = conditions.stat(&"stagger")
-	player.aiming = guns.own_gun() != null
+	player.aiming = guns.own_gun() != null or pointing.looking
 	var place: Vector3 = player.motor.world_position()
 	player.motor.swim_pace = ground.sea.swim_pace(Vector2(place.x, place.z))
 	var asked: MoveInput = player.step(delta)

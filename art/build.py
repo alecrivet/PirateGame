@@ -27,7 +27,7 @@ def models():
 
 def write_layout(path):
     layout = sloop.layout()
-    lines = [f'"{key}": {json.dumps(layout[key])}' for key in ("length", "width", "draft", "deck_height", "hold_slots")]
+    lines = [f'"{key}": {json.dumps(layout[key])}' for key in ("name", "length", "width", "draft", "deck_height", "hold_slots")]
     lines.append('"boxes": [\n    ' + ",\n    ".join(map(json.dumps, layout["boxes"])) + "\n  ]")
     lines.append(f'"outline": {json.dumps(layout["outline"])}')
     points = ",\n    ".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in layout["points"].items())

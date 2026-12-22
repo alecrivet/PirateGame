@@ -1,4 +1,6 @@
 {
 	"conditions": {"name": "Drunk, wet, eating and drinking", "on": true},
-	"guns": {"name": "Guns that fire", "on": true}
+	"guns": {"name": "Guns that fire", "on": true},
+	"pointing": {"name": "Pointing at things", "on": true},
+	"emotes": {"name": "Emotes", "on": true}
 }

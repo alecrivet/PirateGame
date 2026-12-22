@@ -102,6 +102,14 @@ func choose(otherwise: Interaction) -> Interaction:
 	return best
 
 
+## What lies around, to point at.
+func sights(_from: Vector3, _way: Vector3) -> Array[Sight]:
+	var found: Array[Sight] = []
+	for drop: DroppedItem in drops.values():
+		found.append(Sight.new(ItemCatalog.kind(drop.stack.kind).title, drop.position, SCATTER, drop.ship))
+	return found
+
+
 # --- Asking. The kind is what the player saw there, so a late request can't move something else ---
 
 func move(from: int, slot: int, to: int, to_slot: int, count: int) -> void:

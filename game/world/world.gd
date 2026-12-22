@@ -49,6 +49,47 @@ func is_blocked(point: Vector2, draft: float) -> bool:
 	return props.is_blocked(point, draft) or super(point, draft)
 
 
+## Follows the line until it meets land or something in the sea, however far off and whether or not it's loaded.
+func sights(from: Vector3, way: Vector3) -> Array[Sight]:
+	var found: Array[Sight] = super(from, way)
+	var slack: float = deg_to_rad(Tuning.number("pointing.slack_degrees")) * 0.9
+	var along: float = 1.0
+	while along < Tuning.number("pointing.reach"):
+		var at: Vector3 = from + way * along
+		var flat: Vector2 = Vector2(at.x, at.z)
+		# Lower than any of it could be: this is the sea in front of whatever comes next.
+		if at.y < -slack * along:
+			break
+		if along < SeaPropStreamer.FADES_FROM:
+			for prop: SeaProp in props.in_tile(SeaProps.tile_at(flat)):
+				if maxf(prop.top_at(flat), 0.0) >= at.y - slack * along and prop.top_at(flat) > 0.0:
+					found.append(Sight.new(prop.title, Vector3(at.x, clampf(at.y, 0.0, prop.top_at(flat)), at.z)))
+					return found
+		var island: Island = terrain.generator.map.at(flat)
+		if island != null:
+			var top: float = terrain.height(floori(at.x), floori(at.z))
+			if top > 0.0 and top >= at.y - slack * along:
+				found.append(Sight.new(island.title, Vector3(at.x, clampf(at.y, 0.0, top), at.z)))
+				return found
+		# Far away, a finer step couldn't be seen.
+		along += maxf(1.0, along * 0.01)
+	return found
+
+
+func name_at(place: Vector3) -> String:
+	var title: String = super(place)
+	var at: Vector2 = Vector2(place.x, place.z)
+	if title != "":
+		return title
+	var island: Island = terrain.generator.map.at(at)
+	if island != null and is_land(at, 0.0):
+		return island.title
+	for biome: SeaBiome in sea.biomes():
+		if sea.amount(biome.id, at) >= 0.5:
+			return biome.title
+	return ""
+
+
 func set_anchors(positions: Array[Vector3]) -> void:
 	streamer.set_anchors(positions + watched)
 	prop_streamer.set_anchors(positions + watched)

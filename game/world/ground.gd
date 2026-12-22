@@ -60,6 +60,18 @@ func berth_heading() -> float:
 	return atan2(out.x, -out.z)
 
 
+## What's here to point at, seen along a line. The real World adds islands and what stands in the sea.
+func sights(_from: Vector3, _way: Vector3) -> Array[Sight]:
+	return [Sight.new("Bell", bell_position() + Vector3.UP * 1.6, 0.5)]
+
+
+## What people would call this spot, or "".
+func name_at(place: Vector3) -> String:
+	var dock: Vector3 = dock_transform().affine_inverse() * place
+	var on_dock: bool = absf(dock.x) <= DOCK_WIDTH / 2.0 and dock.z <= 0.0 and dock.z >= -DOCK_LENGTH and dock.y > -0.5
+	return "Dock" if on_dock else ""
+
+
 ## Adds the dock's model and solid parts. Call once dock_transform() is known.
 func add_dock() -> void:
 	var dock: StaticBody3D = StaticBody3D.new()
