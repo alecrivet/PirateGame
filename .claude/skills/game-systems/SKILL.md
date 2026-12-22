@@ -17,11 +17,13 @@ All data is in `game/data/`.
 |-|-|
 | **A substance or feeling:** goo, whale oil, dread | An entry in `substances.json` |
 | **A condition:** slimed, cursed, seasick | An entry in `conditions.json`, a look in `effects.json`, and a substance that gives it |
-| **To affect whoever is near:** stench, song, warmth, fear | `gives_off` on the condition |
+| **To affect whoever is near:** stench, song, warmth, fear | `gives_off` on the condition, a list |
+| **Something in the sea that takes part:** a berg, a wreck | An entry in `prop_things.json`, naming its kind in `things.json` |
+| **A condition you can hear** | `sound` on its look in `effects.json`, made in `art/sounds.py` |
 | **It to come from the world by itself** | `"from": {"swimming": "on"}` on the substance. Swimming is the only source so far, and only players soak it up |
 | **Food or drink** | `"holds": {"rum": 0.33}` in `items.json`, in liters. F uses what's in hand |
 | **To put it on or in a thing** | On the host: `game.conditions.pour(ConditionWorld.player(id), &"on", {&"goo": 0.5})` |
-| **A bottle or jar that smashes** | `"breaks": "smash"` beside `holds`, naming a burst in `effects.json`. It spills on the deck or whoever is there. Anything that lands hard calls `game.items.break_open(kind, spot, ship_id)` on the host; H smashes what's in hand |
+| **A bottle or jar that smashes** | `"breaks": "smash"` beside `holds`, naming a burst in `effects.json`. It spills on the deck or whoever is there. Throwing it breaks it. To send one flying yourself, call `game.throwing.launch(player, stack, from, velocity)` on the host; whatever else lands hard calls `game.items.break_open(kind, spot, ship_id)` |
 | **Two things to rub off on each other** | On the host: `game.conditions.touch(thing, [others])`. Only what's `on` them spreads |
 | **To read a stat** | `game.conditions.stat(&"walk")` for this PC's player |
 | **A new stat** | One line in `game/things/stats.gd` **and the code that reads it**, together |
@@ -34,12 +36,13 @@ All data is in `game/data/`.
 "stench": {"heart": {"lasts": 10, "gives": {"queasy": 2}}}
 ```
 
-and on the condition `slimed`: `"gives_off": {"substance": "stench", "to": "heart", "liters": 0.15, "reach": 4}`
+and on the condition `slimed`: `"gives_off": [{"substance": "stench", "to": "heart", "liters": 0.15, "reach": 4}]`
 
 - **Places:** `on`, `inside` (stomach or hull) and `heart` (feelings).
 - `lasts` is the seconds a thing that's full of it takes to lose it all.
 - `gives` is the levels when full. Half full is half of it, rounded up.
 - `gives_off` is liters a second for each level, to everything within `reach` meters, but not to itself.
+- **Echoes are quieter.** A thing passing on what gave it the condition can only fill others to `echo` (in `matter.json`) of its own fullness, so a choir always ends.
 - **You get for free:** a swim washes the goo off a player, friends back away, everyone sees it, late joiners too.
 
 ## Rules
@@ -49,7 +52,7 @@ and on the condition `slimed`: `"gives_off": {"substance": "stench", "to": "hear
 3. **It meets at least two other things.** Say which in the pull request. If it meets none, it's a number, not a system.
 4. **Everyone can see it,** and its `about` line says what's going on. See the `vfx` skill.
 5. **A friend can cure it,** and it never takes away control completely.
-6. **Chains end.** Give off less than what caused it. `test_anything_at_all_settles` tries all shipped data.
+6. **Chains end.** The echo rule sees to a substance passing itself on. Two that make each other are refused at launch. `test_anything_at_all_settles` tries all shipped data.
 7. Shares multiply (1 is normal), amounts add up (0 is normal). Multiply with what's there, never overwrite `motor.pace`.
 8. **Need a rule that isn't there?** Write it for everything, in `Things` or `Matter`, and have it use something up.
 

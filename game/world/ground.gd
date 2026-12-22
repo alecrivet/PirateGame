@@ -1,7 +1,7 @@
 class_name Ground
 extends Node3D
 ## The land, as the rest of the game sees it. FlatGround is a stand-in for testing;
-## the real World extends this too, by overriding the four methods marked "Override".
+## the real World extends this too, by overriding the methods marked "Override".
 
 const DOCK_WIDTH: float = 4.0
 const DOCK_LENGTH: float = 16.0
@@ -27,6 +27,11 @@ func is_land(_point: Vector2, _draft: float) -> bool:
 
 ## Override. Keep land loaded around all of these places at once.
 func set_anchors(_positions: Array[Vector3]) -> void:
+	pass
+
+
+## Override. Whether anything stands on the land, such as palms. Cheap to call every frame.
+func show_island_props(_wanted: bool) -> void:
 	pass
 
 
@@ -64,6 +69,18 @@ func berth_position(ship_width: float) -> Vector2:
 func berth_heading() -> float:
 	var out: Vector3 = -dock_transform().basis.z
 	return atan2(out.x, -out.z)
+
+
+## What's here to point at, seen along a line. The real World adds islands and what stands in the sea.
+func sights(_from: Vector3, _way: Vector3) -> Array[Sight]:
+	return [Sight.new("Bell", bell_position() + Vector3.UP * 1.6, 0.5)]
+
+
+## What people would call this spot, or "".
+func name_at(place: Vector3) -> String:
+	var dock: Vector3 = dock_transform().affine_inverse() * place
+	var on_dock: bool = absf(dock.x) <= DOCK_WIDTH / 2.0 and dock.z <= 0.0 and dock.z >= -DOCK_LENGTH and dock.y > -0.5
+	return "Dock" if on_dock else ""
 
 
 ## Adds the dock's model and solid parts. Call once dock_transform() is known.

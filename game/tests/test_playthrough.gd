@@ -8,6 +8,8 @@ const SHIP := Game.SLOOP
 const PACK := ItemWorld.BACKPACK
 ## A player walks around things. Anything slower than this is stuck.
 const PATIENCE: float = 12.0
+## Less when being stuck is what we expect.
+var _patience: float = PATIENCE
 
 var main: Node
 var game: Game
@@ -20,6 +22,7 @@ func _init() -> void:
 
 func after_each() -> void:
 	await _halt()
+	_patience = PATIENCE
 	MouseGrab.release()
 	if main != null:
 		game.net.leave()
@@ -150,7 +153,7 @@ func _halt() -> void:
 ## Holds down whichever of W, A, S and D lead there, seen from the camera, and jumps along if asked.
 ## The goal is in the same space as the player: the ship's when aboard, otherwise the world's.
 func _walk(goal: Callable, arrived: Callable, hop: bool = false) -> bool:
-	var left: float = PATIENCE
+	var left: float = _patience
 	while left > 0.0 and not arrived.call():
 		var away: Vector3 = goal.call() - _feet()
 		var push: Vector2 = Vector2(away.x, away.z).normalized().rotated(game.player.camera.yaw)
@@ -339,8 +342,11 @@ func test_smashing_a_bottle_aboard() -> void:
 	await _jump_aboard()
 	check(await _walk_to(Vector3(-1.2, 1.5, 0.3)), "walks to a clear spot")
 	await _tap(KEY_2)
-	await _tap(KEY_H)
-	equal([_carried(&"rum"), game.items.drops.size()], [0, 0], "V smashes it")
+	game.player.camera.yaw = 0.0
+	game.player.camera.pitch = -1.2
+	await _click(Vector2(400, 300), MOUSE_BUTTON_RIGHT)
+	await wait(0.5)
+	equal([_carried(&"rum"), game.items.drops.size()], [0, 0], "thrown at the deck, it smashes")
 	check(await until(func() -> bool: return not game.ships[SHIP].find_children("Stain*", "", false, false).is_empty(), 3.0), "the deck is soaked")
 
 
@@ -357,6 +363,18 @@ func test_taking_a_gun_from_the_debug_table() -> void:
 	await _tap(KEY_E)
 	equal(_carried(&"blunderbuss"), 1, "E takes it")
 	check(await until(func() -> bool: return game.items.drops.size() == ItemCatalog.kinds().size(), 3.0), "another takes its place")
+
+
+func test_throwing_a_coconut_with_the_mouse() -> void:
+	await _open_game()
+	await _host()
+	await _tap(KEY_1)
+	var had: int = _carried(&"coconut")
+	await _click(Vector2(400, 300), MOUSE_BUTTON_RIGHT)
+	equal([_carried(&"coconut"), game.throwing.flying.size()], [had - 1, 1], "a right click throws one")
+	check(await until(func() -> bool: return game.items.drops.size() == 1, 4.0), "it comes down")
+	var far: float = _only_drop().position.distance_to(game.player.motor.world_position())
+	check(far > 4.0, "well away, not at the feet, but only %.1f m" % far)
 
 
 func test_drinking_then_falling_in() -> void:
@@ -387,7 +405,7 @@ func test_firing_the_blunderbuss() -> void:
 	await _click(Vector2(640, 360))
 	equal(shots[0], 0, "a click does nothing with coconuts in hand")
 	await _tap(KEY_1 + game.items.pack().slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == &"blunderbuss") as Key)
-	equal(screen._hint.text, "Click: fire Blunderbuss", "hint")
+	equal(screen._hint.text, "Click: fire Blunderbuss   Right-click: throw", "hint")
 	var stood: Vector3 = _feet()
 	await _click(Vector2(640, 360))
 	await _click(Vector2(640, 360))
@@ -400,8 +418,79 @@ func test_firing_the_blunderbuss() -> void:
 	equal(shots[0], 1, "clicks in the backpack don't fire")
 
 
+func test_pointing_and_emotes() -> void:
+	await _open_game()
+	await _host()
+	var bell: Vector3 = game.ground.bell_position()
+	check(await _walk_to(bell + game.ground.dock_transform().basis * Vector3(-1.0, 0, 3.5)), "walks along the dock")
+	_key(KEY_V, true)
+	await wait(0.6)
+	check(not (main.find_children("*", "Control", true, false).filter(func(n: Node) -> bool: return n is PointView)[0] as PointView)._words.text.is_empty(), "V says what is there")
+	equal(game.markers.all.size(), 0, "nothing yet")
+	_key(KEY_V, false)
+	await wait(0.3)
+	equal(game.markers.all.size(), 1, "letting go points at it")
+	var wheel: EmoteWheel = main.find_children("*", "CanvasLayer", false, false).filter(func(n: Node) -> bool: return n is EmoteWheel)[0]
+	var yaw: float = game.player.camera.yaw
+	_key(KEY_B, true)
+	await wait(0.1)
+	check(wheel.is_open, "B opens the wheel")
+	for i: int in 6:
+		await _mouse(Vector2(640, 360))
+	var chosen: StringName = wheel.chosen()
+	check(chosen != &"", "the mouse picks one")
+	near(game.player.camera.yaw, yaw, 0.001, "and doesn't turn the camera")
+	_key(KEY_B, false)
+	await wait(0.2)
+	check(not wheel.is_open, "letting go closes it")
+	check(chosen in [game.emotes.staying(1), game.emotes.doing(1)], "and starts %s" % chosen)
+	_key(KEY_W, true)
+	await wait(0.4)
+	await _halt()
+	equal(game.emotes.staying(1), &"", "walking ends it")
+	_key(KEY_B, true)
+	await wait(0.1)
+	_key(KEY_B, false)
+	await wait(0.2)
+	equal([game.emotes.staying(1), wheel.visible], [&"", false], "the middle does nothing")
+
+
 func _matters() -> Array:
 	return game.conditions.of(game.player.id).current()
+
+
+## The palm nearest the dock's shore end.
+func _palm_to_walk_to() -> Vector3:
+	var world: World = game.ground as World
+	var shore: Vector3 = world.dock_transform().origin
+	var best: Vector3 = Vector3.INF
+	for chunk: Vector2i in world.streamer.loaded_chunks():
+		for spot: PropSpot in world.streamer.props_in(chunk):
+			if spot.kind.begins_with("palm") and spot.transform.origin.distance_to(shore) < best.distance_to(shore):
+				best = spot.transform.origin
+	return best
+
+
+func test_a_palm_is_in_the_way_unless_switched_off() -> void:
+	await _open_game()
+	await _host()
+	check(await _walk_to(game.ground.dock_transform() * Vector3(0, 0, 3)), "walks off the dock")
+	var palm: Vector3 = _palm_to_walk_to()
+	var is_there: Callable = func() -> bool: return Vector2(palm.x - _feet().x, palm.z - _feet().z).length() < 0.5
+	check(await _walk(func() -> Vector3: return palm, func() -> bool:
+		return Vector2(palm.x - _feet().x, palm.z - _feet().z).length() < 1.0, true), "walks up to a palm")
+	_patience = 2.0
+	check(not await _walk(func() -> Vector3: return palm, is_there, true), "but not into it")
+	game.rules.switch(&"props", false)
+	await wait(0.1)
+	check(await _walk(func() -> Vector3: return palm, is_there, true), "with palms switched off, nothing is there")
+	game.rules.switch(&"props", true)
+	await wait(0.5)
+	check(is_there.call(), "when it comes back, it leaves whoever stands there alone")
+	var shore: Vector3 = game.ground.dock_transform() * Vector3(0, 0, 3)
+	check(await _walk(func() -> Vector3: return shore, func() -> bool:
+		return Vector2(palm.x - _feet().x, palm.z - _feet().z).length() > 1.5, true), "until they step out")
+	check(not await _walk(func() -> Vector3: return palm, is_there, true), "then it's in the way again")
 
 
 func test_pausing_settings_and_going_home() -> void:
@@ -567,6 +656,8 @@ func test_digging_a_moat() -> void:
 	equal([land.height(ahead.x, ahead.y), _land()], [top, 0], "right click puts it back")
 	await _press_mouse(MOUSE_BUTTON_RIGHT)
 	equal(tool._words.text, "Nothing to pile up. Dig some first", "and says why there can't be more")
+	equal([_carried(&"shovel"), game.throwing.flying.size(), game.items.drops.size()], [1, 0, 0], "and never throws the shovel")
+	check(not "throw" in screen._hint.text, "or offers to")
 	# From here on, a moat of three columns, two deep, right in front of them.
 	var across: Vector2i = Vector2i(0, 1) if absf(dock.basis.z.x) > absf(dock.basis.z.z) else Vector2i(1, 0)
 	var moat: Array[Vector2i] = [ahead - across, ahead, ahead + across]
@@ -650,6 +741,7 @@ func test_leveling_and_the_harbor() -> void:
 	check(not dug.is_empty() and not tool._outline.visible and tool._words.text == "", "switched off in the middle: no outline and no words")
 	await wait(0.6)
 	equal(land.changes(), dug, "nothing more is dug, and nothing is put back")
+	check(game.throwing.can_throw(), "now it's an ordinary thing that can be thrown")
 	game.rules.switch(&"digging", true)
 	await wait(0.6)
 	equal(land.changes(), dug, "switched on, it waits for a new click")
@@ -666,3 +758,5 @@ func test_leveling_and_the_harbor() -> void:
 	dug = land.changes()
 	await _press_mouse(MOUSE_BUTTON_LEFT)
 	equal([shots, land.changes() == dug], [[&"blunderbuss"] as Array[StringName], true], "and a gun doesn't dig")
+	await _press_mouse(MOUSE_BUTTON_RIGHT)
+	equal([_carried(&"blunderbuss"), land.changes() == dug], [0, true], "anything else is thrown with a right click, and piles up nothing")

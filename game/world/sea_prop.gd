@@ -3,6 +3,7 @@ extends RefCounted
 ## One thing standing in the sea. It never moves.
 
 var kind: StringName
+var title: String
 ## World x and z.
 var position: Vector2
 ## Radians.
@@ -12,6 +13,7 @@ var shape: SolidShape
 
 func _init(spot: SeaSpot, solid: SolidShape) -> void:
 	kind = spot.rule.kind
+	title = spot.rule.title
 	position = spot.position
 	turn = spot.turn
 	shape = solid

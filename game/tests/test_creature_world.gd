@@ -6,7 +6,7 @@ const SHARDS := 5
 ## Far enough apart that only one can reach the ship.
 const SEA: String = """{"thick": {"name": "Thick", "patch_size": 200.0, "share": 1.0, "clear_of_dock": 60.0,
 	"ship_pace": 1.0, "swim_pace": 1.0, "colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {},
-	"creatures": {"%s": {"spacing": 100.0, "chance": 1.0, "depth": 3.0, "room": 3.0}}}}"""
+	"creatures": {"%s": {"name": "Thing", "spacing": 100.0, "chance": 1.0, "depth": 3.0, "room": 3.0}}}}"""
 ## The two ends of the deck. A creature beside the first can't touch anyone at the second.
 const NEAR_IT: Vector3 = Vector3(0.0, 1.5, -4.0)
 const AWAY_FROM_IT: Vector3 = Vector3(0.0, 1.5, 6.0)
@@ -92,6 +92,14 @@ func test_everyone_sees_the_same_leap() -> void:
 	check(ship.outside_distance(ship.pose().affine_inverse() * truth.place(time + 5.0)) >= 1.0, "clear of the ship")
 	check(truth.to.x > host.ships[1].state.position.x, "on the far side")
 	check(not host.creatures._shown.has(home.key()), "the host, far away, has no node for it")
+
+
+func test_it_says_its_name_when_pointed_at() -> void:
+	var games: Array[Game] = await _start(1)
+	check(await until(func() -> bool: return games[1].creatures._shown.has(home.key()), 5.0), "in sight")
+	var at: Vector3 = games[1].creatures._shown[home.key()].creature.place(games[1].clock.render_time())
+	var from: Vector3 = at + Vector3(20.0, 12.0, 0.0)
+	equal(games[1].pointing.look(from, from.direction_to(at)).title, home.rule.title, "its name")
 
 
 func test_only_whoever_is_hit_is_shoved() -> void:

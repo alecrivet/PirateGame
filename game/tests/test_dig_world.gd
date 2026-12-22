@@ -196,8 +196,7 @@ func test_one_block_is_dug_once() -> void:
 
 func test_a_full_backpack_drops_it() -> void:
 	await _start(0)
-	host.items.give(1, ItemStack.new(&"club", 23))
-	host.items.drops.keys().map(func(id: int) -> void: host.items._remove_drop.rpc(id))
+	host.items.pack().add(ItemStack.new(&"club", 23))
 	equal(await _use(host, DIG, camp + Vector2i(1, 1)), "", "digs")
 	equal(host.items.drops.size(), 1, "by their feet")
 	equal(host.items.pack().slots.find(null), -1, "full")
@@ -222,6 +221,52 @@ func test_things_on_the_ground_go_along() -> void:
 	while _height(column) >= 0:
 		equal(await _use(host, DIG, column), "", "down to the sea")
 	check(host.items.drops[id].afloat, "floats once it's under water")
+
+
+## A palm goes down and up with the ground it stands on, for a friend who joins late too.
+func test_digging_under_a_palm() -> void:
+	await _start(0)
+	var land: TerrainData = host.digging.terrain
+	var palm: PropSpot = null
+	var palm_at: Vector2i
+	var chunk: Vector2i
+	for step: int in 200:
+		var near_chunk: Vector2i = TerrainData.chunk_at(camp.x, camp.y) + Vector2i(step % 5 - 2, floori(step / 5.0) % 5 - 2)
+		for spot: PropSpot in land.generator.props(near_chunk):
+			var at: Vector2i = Vector2i(floori(spot.transform.origin.x), floori(spot.transform.origin.z))
+			if palm == null and not PropCatalog.kind(spot.kind).wide and land.height(at.x, at.y) >= 2 and host.digging.rules.plan(
+					DIG, at, spot.transform.origin, host.items.pack()).refusal == "":
+				palm = spot
+				palm_at = at
+				chunk = near_chunk
+	check(palm != null, "a palm near the camp")
+	await _stand(host, palm_at + Vector2i(1, 1))
+	var before: int = land.height(palm_at.x, palm_at.y)
+	for part: Array in [[DIG, before - 1], [DIG, before - 2], [RAISE, before - 1], [RAISE, before]]:
+		equal(await _use(host, part[0], palm_at), "", "digs or piles up under it")
+		equal(land.height(palm_at.x, palm_at.y), part[1], "the ground")
+		check(await until(func() -> bool: return _prop_height(host, chunk, palm_at) == part[1], 2.0), "the palm stands on it")
+	host.items.pack().add(ItemStack.new(&"sand", 2))
+	equal(await _use(host, RAISE, palm_at), "", "piles up a mound under it")
+	check(await until(func() -> bool: return _prop_height(host, chunk, palm_at) == before + 1, 2.0), "the palm stands on top")
+	var late: Game = await _join_late()
+	await _stand(late, palm_at + Vector2i(-1, 1))
+	check(await until(func() -> bool: return _prop_height(late, chunk, palm_at) == before + 1, 5.0), "and does for a late friend")
+
+
+## Whatever stands on this column, or -999.
+func _prop_height(game: Game, chunk: Vector2i, column: Vector2i) -> int:
+	var streamer: ChunkStreamer = (game.ground as World).streamer
+	for spot: PropSpot in (streamer.props_in(chunk) if streamer.has_chunk(chunk) else [] as Array[PropSpot]):
+		if Vector2i(floori(spot.transform.origin.x), floori(spot.transform.origin.z)) == column:
+			return roundi(spot.transform.origin.y)
+	return -999
+
+
+func _join_late() -> Game:
+	var late: Game = _join("Late")
+	await _arrived(late)
+	return late
 
 
 ## A block may still land on someone who walks in at the last moment.

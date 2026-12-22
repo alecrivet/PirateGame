@@ -34,6 +34,16 @@ func _init(owner_game: Game) -> void:
 	game.net.left.connect(_on_left)
 	game.net.player_added.connect(_on_player_added)
 	game.drawn.connect(_draw_near)
+	game.pointing.sources.append(sights)
+
+
+## The ones this player can see, to point at.
+func sights(_from: Vector3, _way: Vector3) -> Array[Sight]:
+	var found: Array[Sight] = []
+	for visual: CreatureVisual in _shown.values():
+		var creature: Creature = visual.creature
+		found.append(Sight.new(creature.spot.rule.title, creature.place(game.clock.render_time()), creature.kind.size / 2.0))
+	return found
 
 
 ## Everything within this distance of a place.

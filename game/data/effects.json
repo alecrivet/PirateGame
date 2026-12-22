@@ -90,6 +90,20 @@
 		"rise": -14.0,
 		"glows": false
 	},
+	"humming": {
+		"about": "Something is humming, and not quite in tune.",
+		"kind": "loop",
+		"count": 8,
+		"seconds": 2.0,
+		"size": 0.125,
+		"colors": ["#4FD6C4", "#B4D6E0"],
+		"area": [0.5, 0.1, 0.5],
+		"height": 1.9,
+		"speed": 0.7,
+		"rise": 0.5,
+		"glows": true,
+		"sound": {"name": "hum", "loudness": 0.8, "full_distance": 5, "heard_within": 180, "notes": [-7.3, -5.0, 0.0, 2.7, 4.8]}
+	},
 	"slick": {
 		"about": "Something sticky got on someone.",
 		"kind": "loop",
@@ -128,6 +142,19 @@
 		"speed": 4.0,
 		"rise": -14.0,
 		"glows": false
+	},
+	"stars": {
+		"about": "Someone missed a catch with their face.",
+		"kind": "burst",
+		"count": 14,
+		"seconds": 0.9,
+		"size": 0.125,
+		"colors": ["#FFE08A", "#ECB840", "#FFF6D8"],
+		"area": [0.2, 0.1, 0.2],
+		"height": 0.2,
+		"speed": 2.5,
+		"rise": -3.0,
+		"glows": true
 	},
 	"muzzle_flash": {
 		"about": "A gun went off, and which way it points.",

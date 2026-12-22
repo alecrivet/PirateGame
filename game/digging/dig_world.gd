@@ -48,6 +48,11 @@ func is_on() -> bool:
 	return rules != null and game.net.features.on(&"digging")
 
 
+## Whether an item digs in this game. While it's in hand, both mouse buttons belong to digging.
+func digs(item: StringName) -> bool:
+	return is_on() and item != &"" and ItemCatalog.kind(item).dig_seconds > 0.0
+
+
 ## Seconds between two blocks with what a player holds, or 0 if it can't dig.
 func seconds_for(player_id: int) -> float:
 	var held: ItemKind = ItemCatalog.kind(game.hands.held_by(player_id))
@@ -95,11 +100,15 @@ func _decide(asker: int, column: Vector2i, seen: int, adds: bool) -> String:
 		return made.refusal
 	_ready_at[asker] = maxf(time, _ready_at.get(asker, 0.0)) + seconds
 	if adds:
-		game.items.use_up(asker, made.item)
+		var slot: int = pack.slots.find_custom(func(s: ItemStack) -> bool: return s != null and s.kind == made.item)
+		game.items.take_one(asker, slot, made.item)
 	_change.rpc(column, made.after, made.surface, made.item, asker)
-	game.items.settle(column, made.before, made.after)
 	if not adds:
-		game.items.give(asker, ItemStack.new(made.item, 1))
+		var dug: ItemStack = ItemStack.new(made.item, 1)
+		if not game.items.give(asker, dug):
+			game.items._put_down(dug, state)
+	# Last, because what was just put down may lie on this very block.
+	game.items.settle(column, made.before, made.after)
 	return ""
 
 

@@ -35,8 +35,12 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Who holds what, and what lies around | `ItemWorld`, `Storage`, `ItemStack` |
 | Changing the land | `DigWorld` asks and tells, `DigRules` decides, `TerrainData` holds every changed column |
 | What a player holds, on every PC | `Hands` |
+| Throwing and catching items, or launching one from anything (`Throwing.launch`) | `Throwing`, `throwing.json`, `ItemWorld.land` |
 | Guns, and anything that flies, bounces, bursts or throws players | `Gunnery`, `GunCatalog` and `guns.json`, `PlayerMotor.shove` |
 | One thing affecting another | `ConditionWorld`, `Things`, `Matter`, `Conditions`, `Stats` |
+| What can be pointed at, and what it's called | `Sight`: whoever keeps the things has a `sights` method, listed in `Pointing.sources` |
+| Showing a player where something is | `Markers` and `Marker` |
+| Emotes | `EmoteCatalog` and `emotes.json`, `Emotes` |
 | Particles and flashes | `EffectCatalog` and `effects.json` |
 | Doing something with E | `Interaction` |
 | Positions sent many times a second | `StateCodec`, `SnapshotBuffer` |
@@ -44,6 +48,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Who's in the game | `Session` |
 | Switching features on and off, and turning numbers, during play | `Features`, `Dials`, `LiveRules` |
 | Holding or freeing the mouse | `MouseGrab` |
+| Things that stand still: drawing them and bumping into them | `PropCatalog`, and `PropGroup` for any list of spots. `IslandProps` does it for the islands |
 | Which islands there are, where, and their names | `IslandMap`: the one list for maps, villages and saves |
 | Kinds of island | `IslandCatalog` and `islands.json` |
 | The shape of the land, and what stands on it | `IslandGenerator`, and a biome catalog for the sea |

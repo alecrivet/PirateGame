@@ -364,6 +364,7 @@ def _turn(a, b, c):
 def layout():
     deck = DECK * V
     return {
+        "name": "Sloop",
         "length": (BACK - FRONT) * V,
         "width": 2 * max(HALF_WIDTHS) * V,
         "draft": -min(LAYERS) * V,
