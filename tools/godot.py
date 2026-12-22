@@ -11,12 +11,26 @@ import unseen
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAME = ROOT / "game"
-GODOT = ROOT / "tools" / "bin" / "godot" / "Godot_v4.8-stable_win64_console.exe"
+
+
+def main_folder(root):
+    """The folder an extra working copy (git worktree) was made from, or the folder itself."""
+    link = root / ".git"
+    if link.is_file():
+        inside = pathlib.Path(link.read_text("utf-8").removeprefix("gitdir:").strip())
+        if inside.parent.name == "worktrees":
+            return (root / inside).resolve().parents[2]
+    return root
+
+
+# One Godot for all working copies: Windows asks about the firewall for each new copy of the program.
+GODOT = main_folder(ROOT) / "tools" / "bin" / "godot" / "Godot_v4.8-stable_win64_console.exe"
 
 
 def command(*engine_args, user_args=()):
     if not GODOT.exists():
-        sys.exit("Godot is missing. Run: powershell -ExecutionPolicy Bypass -File tools/setup.ps1")
+        setup = GODOT.parents[2] / "setup.ps1"
+        sys.exit(f"Godot is missing. Run: powershell -ExecutionPolicy Bypass -File {setup}")
     args = [str(GODOT), "--path", str(GAME), *map(str, engine_args)]
     if user_args:
         args += ["--", *map(str, user_args)]
