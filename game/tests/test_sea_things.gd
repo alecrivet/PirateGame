@@ -64,6 +64,16 @@ func test_icebergs_hum_for_everyone_and_late_joiners() -> void:
 			pitches[voice.pitch_scale] = true
 		check(pitches.size() > 1, "not all on one note")
 	equal(_bergs(late), _bergs(host), "the same ones")
+	# No picture is taken here, so check what would be drawn.
+	var looks: float = SeaThings.kinds()[&"iceberg_floe"]["looks"]
+	for holder: Node in client.get_node("PropEffects").get_children():
+		if holder.is_queued_for_deletion():
+			continue
+		var notes: CPUParticles3D = holder.get_node("Humming")
+		check((holder as Node3D).position.y > 0.0, "above the water, on top of the ice")
+		near(notes.scale.x, looks, 0.001, "as big as the ice's data says")
+		check(notes.emitting and notes.amount > 0, "cubes come out")
+		near(notes.visibility_range_end, EffectCatalog.VISIBLE_TO * looks, 0.01, "and are seen from far off")
 
 
 func test_only_icebergs_near_someone_take_part_and_quiet_ones_leave() -> void:
