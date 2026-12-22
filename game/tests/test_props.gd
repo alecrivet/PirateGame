@@ -6,6 +6,8 @@ const REAL_TIME := true
 const SHARDS := 6
 const SEED: int = 3
 const CHUNK := TerrainData.CHUNK
+## Seconds to wait for land to load. Plenty, because GitHub's machine is slow and runs eight tests at once.
+const PATIENCE: float = 20.0
 const GOOD: String = '{"idol": {"model": "crate", "wide": false, "solid": [{"shape": "box", "size": [1.0, 2.0, 1.0], "at": [0.0, 0.0, 0.0]}]}}'
 
 var world: World
@@ -35,7 +37,7 @@ func _settled() -> bool:
 	# The land notices on the next frame, which starts after this signal.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	return await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), 15.0)
+	return await until(func() -> bool: return not world.streamer.is_in_group(&"loading"), PATIENCE)
 
 
 ## In the middle of the island with the dock, or of the nearest other one with anything on it.
