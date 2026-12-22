@@ -12,27 +12,30 @@ class Arriving:
 	## The fullest an echo can make the listener.
 	var ceiling: float = 0.0
 
-## By listener, then place and substance.
-var _arriving: Dictionary[Matter, Dictionary] = {}
+## By place and substance, then listener.
+var _arriving: Dictionary[Array, Dictionary] = {}
 
 
-func add(giver: Matter, listener: Matter, condition: ConditionKind, gives: ConditionKind.GivesOff, liters: float) -> void:
-	if not listener.kind.room.has(gives.to):
-		return
-	var all: Dictionary = _arriving.get_or_add(listener, {})
-	var found: Arriving = all.get_or_add([gives.to, gives.substance], Arriving.new())
-	var singer: float = _passed_on(giver, condition, gives.substance)
-	if singer < 0.0:
-		found.liters += liters
-	else:
-		found.echoed += liters
-		found.ceiling = maxf(found.ceiling, singer * Tuning.number("matter.echo"))
+## One giver, and everyone who hears it. The singer is how full the giver is, as passed_on() tells.
+func add(listeners: Array[Matter], gives: ConditionKind.GivesOff, liters: float, singer: float) -> void:
+	var by_listener: Dictionary = _arriving.get_or_add([gives.to, gives.substance], {})
+	var ceiling: float = singer * Tuning.number("matter.echo")
+	for listener: Matter in listeners:
+		var found: Arriving = by_listener.get(listener)
+		if found == null:
+			found = Arriving.new()
+			by_listener[listener] = found
+		if singer < 0.0:
+			found.liters += liters
+		else:
+			found.echoed += liters
+			found.ceiling = maxf(found.ceiling, ceiling)
 
 
 func arrive() -> void:
-	for listener: Matter in _arriving:
-		for key: Array in _arriving[listener]:
-			var found: Arriving = _arriving[listener][key]
+	for key: Array in _arriving:
+		for listener: Matter in _arriving[key]:
+			var found: Arriving = _arriving[key][listener]
 			var held: float = listener.liters[key[0]].get(key[1], 0.0)
 			var room: float = listener.kind.room[key[0]]
 			var liters: float = found.liters + clampf(found.ceiling * room - held, 0.0, found.echoed)
@@ -41,7 +44,7 @@ func arrive() -> void:
 
 
 ## How full the giver is of this substance, if that is what gave it the condition. -1 if it made it itself.
-func _passed_on(giver: Matter, condition: ConditionKind, substance: StringName) -> float:
+static func passed_on(giver: Matter, condition: ConditionKind, substance: StringName) -> float:
 	var fullest: float = -1.0
 	var gives: Dictionary[StringName, Dictionary] = SubstanceCatalog.kind(substance).gives
 	for place: StringName in giver.liters:
