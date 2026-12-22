@@ -3,9 +3,9 @@ extends TestCase
 const SEEDS: int = 4
 const DOCK: Vector2 = Vector2(30.0, -20.0)
 const RED: String = """"red": {"name": "Red", "patch_size": 200.0, "share": 0.4, "clear_of_dock": 100.0, "ship_pace": 1.0, "swim_pace": 1.0,
-	"colors": ["#500000", "#600000", "#700000", "#800000", "#900000"], "props": {}, "creatures": {}}"""
+	"sight": 5.0, "light_depth": 4.0, "drift": ["sea_specks"], "colors": ["#500000", "#600000", "#700000", "#800000", "#900000"], "props": {}, "creatures": {}}"""
 const WHITE: String = """"white": {"name": "White", "patch_size": 300.0, "share": 0.4, "clear_of_dock": 100.0, "ship_pace": 1.0, "swim_pace": 1.0,
-	"colors": ["#b0b0b0", "#c0c0c0", "#d0d0d0", "#e0e0e0", "#f0f0f0"], "props": {}, "creatures": {}}"""
+	"sight": 80.0, "light_depth": 25.0, "drift": ["sea_specks"], "colors": ["#b0b0b0", "#c0c0c0", "#d0d0d0", "#e0e0e0", "#f0f0f0"], "props": {}, "creatures": {}}"""
 
 
 func _sea(world_seed: int, entries: Array = [RED, WHITE]) -> SeaBiomes:
@@ -27,9 +27,14 @@ func _apart(a: Color, b: Color) -> float:
 	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))
 
 
+func _plain() -> Array[Color]:
+	return SeaBiomeCatalog.plain().colors
+
+
 func test_a_sea_without_biomes_is_plain() -> void:
-	equal(SeaColors.new(SeaBiomes.plain()).at(Vector2(700.0, 300.0)), SeaColors.PLAIN, "colors")
-	equal(SeaColors.new(_sea(1)).at(DOCK), SeaColors.PLAIN, "colors at the dock")
+	for mixed: Array[Color] in [SeaColors.new(SeaBiomes.plain()).at(Vector2(700.0, 300.0)), SeaColors.new(_sea(1)).at(DOCK)]:
+		for i: int in SeaBiomeCatalog.COLORS:
+			equal(_apart(mixed[i], _plain()[i]), 0.0, "color %d" % i)
 
 
 func test_a_biome_shows_as_much_as_there_is_of_it() -> void:
@@ -40,7 +45,7 @@ func test_a_biome_shows_as_much_as_there_is_of_it() -> void:
 		for at: Vector2 in _places():
 			var mixed: Array[Color] = colors.at(at)
 			for i: int in SeaBiomeCatalog.COLORS:
-				var expected: Color = SeaColors.PLAIN[i].lerp(biome.colors[i], sea.amount(&"red", at))
+				var expected: Color = _plain()[i].lerp(biome.colors[i], sea.amount(&"red", at))
 				if _apart(mixed[i], expected) > 0.001:
 					check(false, "seed %d, color %d at %s: expected %s, got %s" % [world_seed, i, at, expected, mixed[i]])
 
@@ -77,3 +82,22 @@ func test_colors_change_gradually() -> void:
 				if _apart(here[2], last[2]) > 0.12:
 					check(false, "seed %d jumps from %s to %s at %s" % [world_seed, last[2], here[2], at])
 				last = here
+
+
+## The graphics card reads these two out of the colors' alpha.
+func test_how_clear_the_water_is_mixes_like_its_colors() -> void:
+	var sea: SeaBiomes = _sea(2)
+	var colors: SeaColors = SeaColors.new(sea)
+	var plain: SeaWater = SeaBiomeCatalog.plain()
+	near(SeaColors.sight(colors.at(DOCK)), plain.sight, 0.01, "sight at the dock")
+	near(SeaColors.light_depth(colors.at(DOCK)), plain.light_depth, 0.01, "light at the dock")
+	for biome: SeaBiome in sea.biomes():
+		var other: StringName = &"white" if biome.id == &"red" else &"red"
+		var inside: Vector2 = _places().filter(func(at: Vector2) -> bool:
+			return sea.amount(biome.id, at) == 1.0 and sea.amount(other, at) == 0.0)[0]
+		near(SeaColors.sight(colors.at(inside)), biome.sight, 0.01, "sight in %s" % biome.id)
+		near(SeaColors.light_depth(colors.at(inside)), biome.light_depth, 0.01, "light in %s" % biome.id)
+	var both: Vector2 = _places().filter(func(at: Vector2) -> bool:
+		return sea.amount(&"red", at) == 1.0 and sea.amount(&"white", at) == 1.0)[0]
+	var sight: float = SeaColors.sight(colors.at(both))
+	check(sight > 5.0 and sight < 20.0, "soup in clear water is still soup: you see %s m" % sight)

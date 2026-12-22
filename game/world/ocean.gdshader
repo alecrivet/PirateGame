@@ -1,49 +1,14 @@
 shader_type spatial;
 render_mode world_vertex_coords, cull_disabled, specular_disabled;
 // Raises each square of the ocean mesh to the height of the waves at its middle, then colors it by height.
+// From below, the same squares are a bright, shimmering ceiling.
 
-// ---- The waves. This part must match wave_field.gd, which fills in "waves" every frame. ----
-uniform vec4 waves[3];
+#include "water.gdshaderinc"
 
-// Distant waves are flattened, because squares out there are too wide to show them without flicker.
-// Up to FULL wavelengths away this is exactly WaveField.height().
-const float FULL = 8.0;
-const float FLAT = 16.0;
-
-float wave_height(vec2 at, float distance_away) {
-	float total = 0.0;
-	for (int i = 0; i < waves.length(); i++) {
-		float wavelengths_away = distance_away * length(waves[i].xy) / TAU;
-		float strength = 1.0 - smoothstep(FULL, FLAT, wavelengths_away);
-		total += strength * waves[i].z * sin(dot(waves[i].xy, at) + waves[i].w);
-	}
-	return total;
-}
-
-float highest_wave() {
-	float total = 0.0;
-	for (int i = 0; i < waves.length(); i++) {
-		total += waves[i].z;
-	}
-	return total;
-}
-// ---- End of the waves. ----
-
-// Meters between the steps the water moves in.
-uniform float step_height = 0.125;
-
-// ---- The colors of the water, drawn by SeaChart. Each chart has one layer per color, from the bottom of a wave to the top. ----
-uniform sampler2DArray near_colors : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+// Like the near chart, but rougher and reaching past the horizon.
 uniform sampler2DArray far_colors : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-// Where each chart starts in the world (xy) and how wide it is (z), in meters.
-uniform vec3 near_chart;
 uniform vec3 far_chart;
 
-const int LOWEST = 0;
-const int LOW = 1;
-const int MIDDLE = 2;
-const int HIGH = 3;
-const int HIGHEST = 4;
 // The near chart fades into the far one between these distances from the camera, as shares of its width.
 // It always reaches at least 0.4 around the camera, unless that has just jumped somewhere else.
 const float FADE_START = 0.32;
@@ -64,27 +29,34 @@ vec3 water_color(int layer, vec2 at, vec2 right, vec2 down, vec2 eye) {
 	if (near > 0.0) color += near * chart_color(near_colors, near_chart, layer, middle, right, down);
 	return color;
 }
-// ---- End of the colors. ----
 
 // How much squares near the camera differ in brightness, so single squares can be made out.
 uniform float square_variety = 0.05;
 
+// Farther than this the net on the ceiling is too fine to draw.
+const float NET_ENDS = 70.0;
+
+// How a square looks from below.
+vec3 ceiling(vec3 at, vec3 eye) {
+	float away = distance(at, eye);
+	vec3 looking = (at - eye) / away;
+	vec3 color = textureLod(near_colors, vec3((at.xz - near_chart.xy) / near_chart.z, float(HIGHEST)), 0.0).rgb;
+	// Water bends light, so the whole sky shows through a round window overhead. Past its edge the ceiling mirrors the deep.
+	float window = smoothstep(0.45, 0.8, looking.y);
+	float net = away < NET_ENDS ? light_net(at.xz, 0.25) * (1.0 - smoothstep(NET_ENDS * 0.5, NET_ENDS, away)) : 0.0;
+	vec3 light = daylight() * color * (mix(0.25, 0.9, window) + net * mix(0.2, 0.7, window));
+	// The sun or moon, in squares of half a meter.
+	vec3 square = vec3(floor(at.x * 2.0) * 0.5 + 0.25, at.y, floor(at.z * 2.0) * 0.5 + 0.25);
+	float toward = dot(normalize(square - eye), to_bent_light());
+	float glare = toward > 0.985 ? 1.6 : toward > 0.94 ? 0.5 + 0.5 * net : toward > 0.86 ? 0.15 + 0.5 * net : 0.0;
+	return light + direct_light * glare;
+}
+
 varying flat vec3 square_normal;
 varying flat float square_top;
 varying flat int square_layer;
-varying vec2 place;
+varying vec3 place;
 varying flat float square_shade;
-
-float square_height(vec2 middle, vec3 eye) {
-	return floor(wave_height(middle, distance(middle, eye.xz)) / step_height + 0.5) * step_height;
-}
-
-// A fixed random number from 0 to 1 for each square.
-float random_at(vec2 middle) {
-	uvec2 bits = uvec2(ivec2(floor(middle))) * uvec2(1597334677u, 3812015801u);
-	uint mixed = (bits.x ^ bits.y) * 1597334677u;
-	return float((mixed ^ (mixed >> 16u)) & 0xffffu) / 65535.0;
-}
 
 int layer_at(float height) {
 	float share = height / highest_wave();
@@ -104,7 +76,7 @@ void vertex() {
 	bool owned = own >= toward;
 	square_normal = owned ? NORMAL : -NORMAL;
 	square_top = max(own, toward);
-	square_shade = random_at(owned ? own_middle : toward_middle);
+	square_shade = random_at(owned ? own_middle : toward_middle).x;
 	if (VERTEX.y < 0.0) {
 		// The sheet under the waves stays flat, in the middle color.
 		square_top = 0.0;
@@ -112,14 +84,14 @@ void vertex() {
 		VERTEX.y = own;
 	}
 	square_layer = layer_at(square_top);
-	place = VERTEX.xz;
+	place = VERTEX;
 }
 
 void fragment() {
 	float away = length(VERTEX);
 	float pixels_per_meter = abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5 / away;
 	// Steps too small to fill a pixel would flicker, so they lose their shading as they shrink.
-	float step_visible = smoothstep(1.0, 3.0, step_height * pixels_per_meter);
+	float step_visible = smoothstep(1.0, 3.0, STEP * pixels_per_meter);
 	// Near the horizon one pixel covers many meters of water, so waves blend into the middle color.
 	float above = max(abs(CAMERA_POSITION_WORLD.y - square_top), 0.5);
 	float meters_per_pixel = away / (above * pixels_per_meter);
@@ -128,13 +100,18 @@ void fragment() {
 
 	vec3 normal = normalize(mix(vec3(0.0, 1.0, 0.0), square_normal, step_visible));
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal, 0.0)).xyz);
-	vec2 right = dFdx(place);
-	vec2 down = dFdy(place);
-	// Walls stand on the line between two square meters, so look a little inside the one they belong to.
-	vec2 at = place - normalize(square_normal).xz * 0.5;
-	vec3 middle_color = water_color(MIDDLE, at, right, down, CAMERA_POSITION_WORLD.xz);
-	vec3 square_color = water_color(square_layer, at, right, down, CAMERA_POSITION_WORLD.xz);
-	ALBEDO = mix(middle_color, square_color, waves_visible);
-	ALBEDO *= 1.0 + (square_shade - 0.5) * 2.0 * square_variety * squares_visible;
+	vec2 right = dFdx(place.xz);
+	vec2 down = dFdy(place.xz);
 	ROUGHNESS = 1.0;
+	if (CAMERA_POSITION_WORLD.y < square_top && dot(place - CAMERA_POSITION_WORLD, square_normal) > 0.0) {
+		ALBEDO = vec3(0.0);
+		EMISSION = ceiling(place, CAMERA_POSITION_WORLD);
+	} else {
+		// Walls stand on the line between two square meters, so look a little inside the one they belong to.
+		vec2 at = place.xz - normalize(square_normal).xz * 0.5;
+		vec3 middle_color = water_color(MIDDLE, at, right, down, CAMERA_POSITION_WORLD.xz);
+		vec3 square_color = water_color(square_layer, at, right, down, CAMERA_POSITION_WORLD.xz);
+		ALBEDO = mix(middle_color, square_color, waves_visible);
+		ALBEDO *= 1.0 + (square_shade - 0.5) * 2.0 * square_variety * squares_visible;
+	}
 }

@@ -11,6 +11,8 @@ const RINGS: int = 8
 ## Meters below sea level of a flat sheet under the waves. Graphics cards leave stray pixels open where walls meet,
 ## and the sheet makes those show water instead of sky.
 const SHEET_DEPTH: float = 0.75
+## Meters between the steps the water moves in. STEP in water.gdshaderinc must be the same.
+const STEP: float = 0.125
 ## Room for the waves, which only the shader knows about, so Godot doesn't hide water that is on screen.
 const WAVE_ROOM: float = 1.0
 const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
@@ -19,6 +21,8 @@ const NO_HOLE: Vector2i = Vector2i(-1, -1)
 ## and one that reaches past what a camera can see.
 const NEAR_SQUARE: float = 8.0
 const FAR_SQUARE: float = 32.0
+## Seconds after which the net of light starts over. It's a whole number of its loops, so nobody sees it.
+const MOMENTS: float = 6250.0
 
 ## Set this to make the ocean follow the game's time and the current camera by itself.
 var clock: NetClock
@@ -27,6 +31,7 @@ var material: ShaderMaterial = ShaderMaterial.new()
 var sea: SeaBiomes = SeaBiomes.plain()
 ## By the names the shader has for them.
 var charts: Dictionary[String, SeaChart] = {}
+var under_water: UnderWater
 
 var _rings: Array[MeshInstance3D] = []
 var _sheet: MeshInstance3D = MeshInstance3D.new()
@@ -56,6 +61,12 @@ func _init() -> void:
 func _ready() -> void:
 	var colors: SeaColors = SeaColors.new(sea)
 	charts = {"near": SeaChart.new(colors, NEAR_SQUARE), "far": SeaChart.new(colors, FAR_SQUARE)}
+	under_water = UnderWater.new(sea)
+	add_child(under_water)
+	var net: LightNet = LightNet.new()
+	add_child(net)
+	for each: ShaderMaterial in [material, under_water.material]:
+		each.set_shader_parameter(&"net_moments", net.get_texture())
 
 
 func _exit_tree() -> void:
@@ -67,6 +78,7 @@ func _process(_delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if clock != null and camera != null:
 		show_at(clock.render_time(), camera.global_position)
+		under_water.drift(camera)
 
 
 ## Starts drawing the colors around a place that a camera will soon be at, so nobody has to wait for them there.
@@ -77,7 +89,9 @@ func prepare(eye: Vector3) -> void:
 
 ## Draws the sea as it is at this game time, seen from this place.
 func show_at(time: float, eye: Vector3) -> void:
-	WaveField.apply_to(material, time)
+	for each: ShaderMaterial in [material, under_water.material]:
+		WaveField.apply_to(each, time)
+		each.set_shader_parameter(&"moment", fmod(time, MOMENTS))
 	_update_charts(eye)
 	var inside: Vector2 = Vector2.ZERO
 	for ring: int in RINGS:
@@ -87,8 +101,27 @@ func show_at(time: float, eye: Vector3) -> void:
 			_rings[ring].mesh = ring_mesh(Vector2i((inside - place) / square_size(ring)))
 		inside = place
 	_sheet.position = Vector3(inside.x, -SHEET_DEPTH, inside.y)
+	var surface: float = drawn_height(Vector2(eye.x, eye.z), time)
+	under_water.show_at(eye, surface)
 	# From under water it would hide the sea floor.
-	_sheet.visible = eye.y > WaveField.height(Vector2(eye.x, eye.z), time)
+	_sheet.visible = not under_water.veil.visible
+	for ring: int in range(1, RINGS):
+		# Under water nobody can see the far ones, and leaving them out pays for the water.
+		_rings[ring].visible = eye.y > surface - UnderWater.CLOSE or HALF * square_size(ring - 1) < UnderWater.FARTHEST
+
+
+## Lights the water as the sky is now. Connect this to DayNight.
+func light(look: DayLook) -> void:
+	for each: ShaderMaterial in [material, under_water.material]:
+		each.set_shader_parameter(&"to_light", look.to_light())
+		each.set_shader_parameter(&"direct_light", look.direct_light())
+		each.set_shader_parameter(&"shade_light", look.shade_light())
+	under_water.material.set_shader_parameter(&"sun_light", look.sun_light())
+
+
+## The height that the water is drawn at near the camera: in steps, and the same all over each square meter.
+static func drawn_height(at: Vector2, time: float) -> float:
+	return snappedf(WaveField.height(at.floor() + Vector2(0.5, 0.5), time), STEP)
 
 
 func _update_charts(eye: Vector3) -> void:
@@ -97,8 +130,9 @@ func _update_charts(eye: Vector3) -> void:
 	for title: String in charts:
 		var chart: SeaChart = charts[title]
 		if chart.take():
-			material.set_shader_parameter(title + "_colors", chart.texture)
-			material.set_shader_parameter(title + "_chart", Vector3(chart.corner.x, chart.corner.y, chart.width()))
+			for each: ShaderMaterial in [material, under_water.material]:
+				each.set_shader_parameter(title + "_colors", chart.texture)
+				each.set_shader_parameter(title + "_chart", Vector3(chart.corner.x, chart.corner.y, chart.width()))
 		busy = busy or chart.is_busy()
 	if busy and not is_in_group(ScreenshotTaker.LOADING_GROUP):
 		add_to_group(ScreenshotTaker.LOADING_GROUP)

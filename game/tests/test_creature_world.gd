@@ -5,7 +5,7 @@ const REAL_TIME := true
 const SHARDS := 5
 ## Far enough apart that only one can reach the ship.
 const SEA: String = """{"thick": {"name": "Thick", "patch_size": 200.0, "share": 1.0, "clear_of_dock": 60.0,
-	"ship_pace": 1.0, "swim_pace": 1.0, "colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {},
+	"ship_pace": 1.0, "swim_pace": 1.0, "sight": 20.0, "light_depth": 10.0, "drift": ["sea_specks"], "colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {},
 	"creatures": {"%s": {"name": "Thing", "spacing": 100.0, "chance": 1.0, "depth": 3.0, "room": 3.0}}}}"""
 ## The two ends of the deck. A creature beside the first can't touch anyone at the second.
 const NEAR_IT: Vector3 = Vector3(0.0, 1.5, -4.0)

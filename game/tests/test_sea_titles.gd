@@ -3,9 +3,9 @@ extends TestCase
 const STEP: float = 0.1
 const TWO: String = """{
 	"thick": {"name": "Thick water", "patch_size": 200.0, "share": 0.4, "clear_of_dock": 100.0, "ship_pace": 1.0, "swim_pace": 1.0,
-		"colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {}, "creatures": {}},
+		"sight": 20.0, "light_depth": 10.0, "drift": ["sea_specks"], "colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {}, "creatures": {}},
 	"cold": {"name": "Cold water", "patch_size": 300.0, "share": 0.4, "clear_of_dock": 100.0, "ship_pace": 1.0, "swim_pace": 1.0,
-		"colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {}, "creatures": {}}
+		"sight": 20.0, "light_depth": 10.0, "drift": ["sea_specks"], "colors": ["#000000", "#111111", "#222222", "#333333", "#444444"], "props": {}, "creatures": {}}
 }"""
 
 var _sea: SeaBiomes

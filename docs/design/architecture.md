@@ -50,6 +50,8 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Which islands there are, where, and their names | `IslandMap`: the one list for maps, villages and saves |
 | Kinds of island | `IslandCatalog` and `islands.json` |
 | The shape of the land, and what stands on it | `IslandGenerator`, and a biome catalog for the sea |
+| How the sea looks, from above and from below | `Ocean` with `UnderWater`, colored by `SeaColors` |
+| Sky, sun, moon and fog | `DayNight` and `DayLook` |
 
 ## Prefabs (next)
 
