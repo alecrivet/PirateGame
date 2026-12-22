@@ -44,6 +44,7 @@ func _ready() -> void:
 	inside.add_child(_rules)
 	_main.add_child(Look.label("The sea won't wait", Look.HEADING))
 	_main.add_child(_crew)
+	_main.add_child(Look.label("Enter for crew chat   ·   Shift+Enter for nearby", Look.SMALL))
 	_main.add_child(_resume)
 	_main.add_child(Look.button("Return to the dock", _return_to_dock))
 	_main.add_child(Look.button("Settings", _show_settings.bind(true)))

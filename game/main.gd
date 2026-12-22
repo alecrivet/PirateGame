@@ -18,6 +18,7 @@ var _game: Game = Game.new(_world)
 var _menu: MainMenu = MainMenu.new()
 var _menu_view: MenuView = MenuView.new()
 var _pause: PauseMenu = PauseMenu.new()
+var _chat: ChatView = ChatView.new()
 var _left_reason: String = ""
 var _recorder: Recorder = null
 var _sea_sound: SeaSound = SeaSound.new()
@@ -81,6 +82,8 @@ func _ready() -> void:
 	_pause.game = _game
 	_pause.toggled.connect(func(now: bool) -> void: hud.quiet = now)
 	add_child(_pause)
+	_chat.game = _game
+	add_child(_chat)
 	if Options.has("menu"):
 		_open_screen(Options.text("menu"), inventory)
 	elif Options.has("at"):
@@ -146,7 +149,7 @@ func _on_left(reason: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _game.player == null:
+	if _game.player == null or _chat.typing():
 		return
 	var captured: bool = MouseGrab.is_held()
 	if event is InputEventMouseMotion and captured:

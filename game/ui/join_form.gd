@@ -16,12 +16,12 @@ static var _host_name: RegEx = RegEx.create_from_string(
 
 
 static func clean_name(text: String) -> String:
-	var cleaned: String = _tidy(text).left(Session.MAX_NAME_LENGTH).strip_edges()
+	var cleaned: String = single_line(text).left(Session.MAX_NAME_LENGTH).strip_edges()
 	return DEFAULT_NAME if cleaned == "" else cleaned
 
 
 static func parse_target(text: String) -> JoinTarget:
-	var typed: String = _tidy(text)
+	var typed: String = single_line(text)
 	if typed == "":
 		return _invalid("Enter the host's Steam ID or address.")
 	if _looks_like_steam_id(typed):
@@ -50,7 +50,7 @@ static func parse_target(text: String) -> JoinTarget:
 
 
 ## One line of text with no invisible characters and no extra spaces.
-static func _tidy(text: String) -> String:
+static func single_line(text: String) -> String:
 	return _gaps.sub(_invisible.sub(text, "", true), " ", true).strip_edges()
 
 

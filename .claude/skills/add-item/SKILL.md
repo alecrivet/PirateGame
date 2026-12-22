@@ -12,7 +12,7 @@ An item is **a model and a data entry**. If you're writing code for one particul
 3. **Model.** Add a maker to `art/models/items.py` and list it in `build_all()`. Lay it flat, length along X, origin under its middle. Reuse the colors at the top of the file.
 4. **Class.** Add `"item_NAME": "item_small"` (or the right class) under `"models"` in `art/sizes.json`.
 5. **Data.** Add an entry to `game/data/items.json`: name, category, weight, stack, model, about. The id is permanent, because saves use it. Compare weights with the items already there.
-6. **Build and look.** `python art/build.py`, `python tools/preview.py item_NAME`, then `python tools/check_models.py --chart` and open `out/size-chart.png`. Does it look right beside the pirate and the other items?
+6. **Build and look.** `python art/build.py`, `python tools/turntable.py`, then `python tools/check_models.py --chart`. Open `art/previews/item_NAME.gif` and `out/size-chart.png`. Does it look right beside the pirate and the other items? Commit the GIF and the gallery, and add any new look, color or rule to the [art bible](../../../docs/design/art-bible.md).
 7. **Prove it.** `python tools/test.py items check_models` and `python -m unittest art/test_art.py`. Then start the game, take it from the hold, carry it and drop it.
 
 **Food and drink** can do something: add what one holds in liters, such as `"holds": {"rum": 0.33}`, as the `game-systems` skill explains. Players use what's in hand with F.

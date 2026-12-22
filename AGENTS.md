@@ -115,7 +115,7 @@ Read `CONTRIBUTING.md` first. In short, for agents:
 | Check every model's size and style | `python tools/check_models.py --chart` |
 | Draw maps of the islands on many seeds | `python tools/world_map.py --seeds 1-4`, into `out/` |
 | Rebuild models, sounds | `python art/build.py`, `python art/sounds.py` |
-| Render model previews | `python tools/preview.py`, into `art/previews/` |
+| Draw each model's turning GIF and the gallery | `python tools/turntable.py`, into `art/previews/` |
 | Build a zip for friends | `powershell -ExecutionPolicy Bypass -File tools/export.ps1` |
 | Take a screenshot | `python tools/shot.py out/x.png --at 10,5,10 --look 0,0,0` |
 | Simulate many runs | `python tools/simulate.py SCENARIO --runs 1000 --set ship.max_speed=5 --compare out/old.json --out out/new.json` |

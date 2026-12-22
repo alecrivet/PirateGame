@@ -22,6 +22,7 @@ var throwing: Throwing
 var guns: Gunnery
 var conditions: ConditionWorld
 var digging: DigWorld
+var chat: CrewChat
 var rescue: Rescue
 var emotes: Emotes
 var pointing: Pointing
@@ -72,6 +73,8 @@ func _init(land: Ground = null) -> void:
 	add_child(conditions)
 	digging = DigWorld.new(self)
 	add_child(digging)
+	chat = CrewChat.new(self)
+	add_child(chat)
 	decks = Decks.new(self)
 	add_child(decks)
 	add_child(PlayerEffects.new(self))

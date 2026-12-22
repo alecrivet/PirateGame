@@ -8,10 +8,10 @@
 	},
 	"drunk": {
 		"name": "Drunk",
-		"about": "Braver, bouncier, and no longer in charge of your feet.",
+		"about": "Braver, bouncier, and no longer in charge of your feet or your tongue.",
 		"most": 3,
 		"look": "rum_bubbles",
-		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20, "tender": 0.8},
+		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20, "tender": 0.8, "slur": 1},
 		"gives_off": [
 			{"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 8},
 			{"substance": "song", "to": "heart", "liters": 0.06, "reach": 55}

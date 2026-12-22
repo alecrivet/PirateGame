@@ -112,6 +112,37 @@ def check_all(names=None):
     return lines, problems
 
 
+# ---- Drawing without any library ----
+
+def screen_color(linear):
+    """A .glb corner color as the sRGB 0-255 to draw it with."""
+    return tuple(int(255 * (channel / 65535) ** (1 / 2.2) + 0.5) for channel in linear)
+
+
+def fill(spots, color, rows, depth):
+    """Draws a triangle of one color, where it's nearer than what's there. Each spot is (x, y, nearness)
+    in pixels. Positions are rounded to a sixteenth of a pixel and worked out in whole numbers, so every
+    computer colors the same pixels."""
+    (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = ((round(x * 16), round(y * 16), z) for x, y, z in spots)
+    area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+    if area == 0:
+        return
+    if area < 0:
+        x1, y1, z1, x2, y2, z2, area = x2, y2, z2, x1, y1, z1, -area
+    # Reach a sixteenth of a pixel past each edge, so that no gap opens where a small face meets a big one.
+    slack = [abs(x2 - x0) + abs(y2 - y0), abs(x1 - x0) + abs(y1 - y0), abs(x2 - x1) + abs(y2 - y1)]
+    for v in range(max(0, min(y0, y1, y2) // 16), min(len(rows), max(y0, y1, y2) // 16 + 1)):
+        row, nearest, y = rows[v], depth[v], v * 16 + 8
+        for u in range(max(0, min(x0, x1, x2) // 16), min(len(row), max(x0, x1, x2) // 16 + 1)):
+            x = u * 16 + 8
+            s = (x - x0) * (y2 - y0) - (x2 - x0) * (y - y0)
+            t = (x1 - x0) * (y - y0) - (x - x0) * (y1 - y0)
+            if s >= -slack[0] and t >= -slack[1] and s + t <= area + slack[2]:
+                near = z0 + (s * (z1 - z0) + t * (z2 - z0)) / area
+                if near > nearest[u]:
+                    nearest[u], row[u] = near, color
+
+
 # ---- A picture of everything at one scale ----
 
 def chart(path, names, pixels_per_meter=72, tallest=2.6):
@@ -138,19 +169,7 @@ def chart(path, names, pixels_per_meter=72, tallest=2.6):
                 px, py, pz = model.points[index]
                 across, near = (pz, px) if side else (px, -pz)
                 spots.append(((across + shift) * pixels_per_meter, high - py * pixels_per_meter, near))
-            (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = spots
-            area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
-            if abs(area) < 1e-6:
-                continue
-            color = tuple(int(255 * (channel / 65535) ** (1 / 2.2)) for channel in model.colors[a])
-            for v in range(max(0, int(min(y0, y1, y2))), min(high, int(max(y0, y1, y2)) + 1)):
-                for u in range(max(0, int(min(x0, x1, x2))), min(wide, int(max(x0, x1, x2)) + 1)):
-                    s = ((u + .5 - x0) * (y2 - y0) - (x2 - x0) * (v + .5 - y0)) / area
-                    t = ((x1 - x0) * (v + .5 - y0) - (u + .5 - x0) * (y1 - y0)) / area
-                    if s >= 0 and t >= 0 and s + t <= 1:
-                        near = z0 + s * (z1 - z0) + t * (z2 - z0)
-                        if near > depth[v][u]:
-                            depth[v][u], rows[v][u] = near, color
+            fill(spots, screen_color(model.colors[a]), rows, depth)
     path.parent.mkdir(parents=True, exist_ok=True)
     write_png(path, rows)
 

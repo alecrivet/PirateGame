@@ -14,9 +14,10 @@ description: Look, color, lighting, scale and voxel models. Use when making or c
 ## Do it
 
 1. Edit the script in `art/models/`, never the `.glb`.
-2. `python art/build.py`, then `python tools/preview.py NAME`. **Look at the picture.**
+2. `python art/build.py`, then `python tools/turntable.py`. **Open `art/previews/NAME.gif` and look**, and commit it.
 3. `python tools/check_models.py --chart`, then open `out/size-chart.png` to see it beside everything else.
 4. Look at it in the game at 8:00, 18:00 and 0:00.
-5. Never commit pictures from other games. Link to them.
+5. A new look, color or rule goes into the [art bible](../../../docs/design/art-bible.md) in the same pull request.
+6. Never commit pictures from other games. Link to them.
 
 Read more only if you need it: [palette, lighting, references, checklist](../../../docs/design/art-bible.md).

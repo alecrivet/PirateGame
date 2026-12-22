@@ -1,0 +1,9 @@
+{
+	"max_length": 160,
+	"per_second": 3,
+	"range": 20,
+	"history": 5,
+	"visible_seconds": 10,
+	"bubble_seconds": 5,
+	"bubble_height": 2.3
+}
