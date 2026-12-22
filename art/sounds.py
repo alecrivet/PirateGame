@@ -109,6 +109,26 @@ def lob():
     return leveled(out, 0.8)
 
 
+def whoosh():
+    """Something thrown past your ear: air that rises and falls."""
+    count = int(RATE * 0.3)
+    air = leveled(band(noise(count, 30), 400, 2200), 1.0)
+    return leveled([air[i] * math.sin(math.pi * i / count) ** 2 for i in range(count)], 0.25)
+
+
+def knock(seconds, pitches, slap, seed):
+    """Something hollow or soft being hit: a few ringing pitches under a slap."""
+    count = int(RATE * seconds)
+    skin = leveled(band(noise(count, seed), 300, 3000), 1.0)
+    out = []
+    for i in range(count):
+        t = i / RATE
+        ring = sum(math.sin(math.tau * p * t) * math.exp(-t * (18 + 9 * n)) for n, p in enumerate(pitches))
+        fade = min(1.0, (count - i) / (RATE * 0.05))
+        out.append(fade * min(1.0, t / 0.002) * (ring + slap * skin[i] * math.exp(-t * 60)))
+    return leveled(out, 0.6)
+
+
 def write_wav(path, samples, loop=False):
     values = array.array("h", (round(s * 32767) for s in samples))
     if sys.byteorder == "big":
@@ -130,6 +150,9 @@ def main():
     write_wav(SOUNDS / "blunderbuss.wav", bang(1.2, 1.0, 1.0, 70, 10))
     write_wav(SOUNDS / "grenade_launcher.wav", lob())
     write_wav(SOUNDS / "burst.wav", bang(2.2, 0.6, 2.0, 42, 14))
+    write_wav(SOUNDS / "throw.wav", whoosh())
+    write_wav(SOUNDS / "bonk.wav", knock(0.4, [310, 497, 820], 0.4, 32))
+    write_wav(SOUNDS / "catch.wav", knock(0.2, [140], 1.0, 34))
     for path in sorted(SOUNDS.glob("*.wav")):
         print(f"{path.name}: {path.stat().st_size // 1024} KB")
 

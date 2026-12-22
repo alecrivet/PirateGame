@@ -34,6 +34,7 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | What kinds of a thing exist | A catalog, as `ItemCatalog`: one JSON file, checked on loading, permanent names |
 | Who holds what, and what lies around | `ItemWorld`, `Storage`, `ItemStack` |
 | What a player holds, on every PC | `Hands` |
+| Throwing and catching items, or launching one from anything (`Throwing.launch`) | `Throwing`, `throwing.json`, `ItemWorld.land` |
 | Guns, and anything that flies, bounces, bursts or throws players | `Gunnery`, `GunCatalog` and `guns.json`, `PlayerMotor.shove` |
 | One thing affecting another | `ConditionWorld`, `Things`, `Matter`, `Conditions`, `Stats` |
 | Particles and flashes | `EffectCatalog` and `effects.json` |

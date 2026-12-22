@@ -21,7 +21,7 @@ All data is in `game/data/`.
 | **It to come from the world by itself** | `"from": {"swimming": "on"}` on the substance. Swimming is the only source so far, and only players soak it up |
 | **Food or drink** | `"holds": {"rum": 0.33}` in `items.json`, in liters. F uses what's in hand |
 | **To put it on or in a thing** | On the host: `game.conditions.pour(ConditionWorld.player(id), &"on", {&"goo": 0.5})` |
-| **A bottle or jar that smashes** | `"breaks": "smash"` beside `holds`, naming a burst in `effects.json`. It spills on the deck or whoever is there. Anything that lands hard calls `game.items.break_open(kind, spot, ship_id)` on the host; H smashes what's in hand |
+| **A bottle or jar that smashes** | `"breaks": "smash"` beside `holds`, naming a burst in `effects.json`. It spills on the deck or whoever is there. Throwing it breaks it. To send one flying yourself, call `game.throwing.launch(player, stack, from, velocity)` on the host; whatever else lands hard calls `game.items.break_open(kind, spot, ship_id)` |
 | **Two things to rub off on each other** | On the host: `game.conditions.touch(thing, [others])`. Only what's `on` them spreads |
 | **To read a stat** | `game.conditions.stat(&"walk")` for this PC's player |
 | **A new stat** | One line in `game/things/stats.gd` **and the code that reads it**, together |

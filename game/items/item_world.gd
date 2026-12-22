@@ -134,16 +134,6 @@ func can_use(slot: int) -> bool:
 	return game.net.features.on(&"conditions") and _seen(BACKPACK, slot) != &"" and not ItemCatalog.kind(_seen(BACKPACK, slot)).holds.is_empty()
 
 
-## Throws one from the backpack down ahead of you, to break it on purpose.
-func smash(slot: int) -> void:
-	if can_smash(slot):
-		_smash.rpc_id(1, slot, _seen(BACKPACK, slot))
-
-
-func can_smash(slot: int) -> bool:
-	return game.net.features.on(&"conditions") and _seen(BACKPACK, slot) != &"" and ItemCatalog.kind(_seen(BACKPACK, slot)).breaks != &""
-
-
 func pick_up(drop_id: int) -> void:
 	_pick_up.rpc_id(1, drop_id)
 
@@ -237,25 +227,6 @@ func _player_at(spot: Vector3) -> StringName:
 			closest = away
 			found = ConditionWorld.player(id)
 	return found
-
-
-## Stands in for real throwing: it goes with the V key once bottles fly.
-@rpc("any_peer", "call_local", "reliable")
-func _smash(slot: int, kind: StringName) -> void:
-	var asker: int = multiplayer.get_remote_sender_id()
-	var state: PlayerState = game.state_of(asker)
-	if state == null or not game.net.features.on(&"conditions") or not _may_take(asker, BACKPACK, slot, kind) or ItemCatalog.kind(kind).breaks == &"":
-		return
-	var stack: ItemStack = _packs[asker].take(slot, 1)
-	_share(asker, [BACKPACK])
-	var ahead: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, state.yaw) * Tuning.number("inventory.throw_reach")
-	var landing: Landing = _landing(state, ahead)
-	# Water breaks its fall.
-	if landing.afloat:
-		_last_drop += 1
-		_add_drop.rpc(_last_drop, stack.to_data(), landing.spot, -1, true)
-	else:
-		break_open(kind, landing.spot, landing.ship_id)
 
 
 ## Everyone sees it break. The spot is relative to the ship if there is one.
@@ -359,6 +330,55 @@ func lay(stack: ItemStack, spot: Vector3) -> int:
 func take_away(drop_id: int) -> void:
 	if drops.has(drop_id):
 		_remove_drop.rpc(drop_id)
+
+
+## Takes a single one out of someone's backpack, or returns null if that kind isn't in that slot. Only for the host.
+func take_one(player: int, slot: int, kind: StringName) -> ItemStack:
+	if not _may_take(player, BACKPACK, slot, kind):
+		return null
+	var stack: ItemStack = _packs[player].take(slot, 1)
+	_share(player, [BACKPACK])
+	return stack
+
+
+## Puts a single one into someone's backpack. Returns false if there's no room. Only for the host.
+func give(player: int, stack: ItemStack) -> bool:
+	if not _packs.has(player) or not _packs[player].has_room(stack):
+		return false
+	_packs[player].add(stack)
+	_share(player, [BACKPACK])
+	return true
+
+
+## Something flew and came down here: on a deck, on the ground or in the water. What can break does,
+## unless water caught it, and on a person it breaks right there. Only for the host.
+func land(stack: ItemStack, at: Vector3, on_person: bool = false) -> void:
+	var landing: Landing = _landing_below(at)
+	var kind: ItemKind = ItemCatalog.kind(stack.kind)
+	if kind.breaks != &"" and game.net.features.on(&"conditions") and (on_person or not landing.afloat):
+		var ship: Ship = game.ships.get(landing.ship_id)
+		var there: Vector3 = ship.pose().affine_inverse() * at if ship != null else at
+		break_open(stack.kind, there if on_person else landing.spot, landing.ship_id)
+		return
+	_last_drop += 1
+	_add_drop.rpc(_last_drop, stack.to_data(), landing.spot, landing.ship_id, landing.afloat)
+
+
+func _landing_below(at: Vector3) -> Landing:
+	var found: Landing = Landing.new()
+	for ship: Ship in game.ships.values():
+		if at.distance_to(ship.pose().origin) > PlayerMotor.NEARBY:
+			continue
+		var spot: Vector3 = ship.pose().affine_inverse() * at
+		var deck_y: float = _surface(ship.deck.to_copy(spot)) - ship.deck.position.y
+		if is_finite(deck_y):
+			found.spot = Vector3(spot.x, deck_y, spot.z)
+			found.ship_id = ship.state.id
+			return found
+	var y: float = _surface(at)
+	found.afloat = not y > -SHALLOW
+	found.spot = Vector3(at.x, 0.0 if found.afloat else y, at.z)
+	return found
 
 
 # --- Telling everyone ---

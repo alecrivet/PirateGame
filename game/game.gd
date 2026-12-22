@@ -18,6 +18,7 @@ var controls: Dictionary[int, ShipControl] = {}
 var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
 var hands: Hands
+var throwing: Throwing
 var guns: Gunnery
 var conditions: ConditionWorld
 var decks: Decks
@@ -53,9 +54,14 @@ func _init(land: Ground = null) -> void:
 	add_child(items)
 	hands = Hands.new(self)
 	add_child(hands)
+	# Before the guns, which note where ships were once everything has flown past them.
+	throwing = Throwing.new(self)
+	add_child(throwing)
 	guns = Gunnery.new(self)
 	add_child(guns)
-	add_child(GunShow.new(self))
+	var gun_show: GunShow = GunShow.new(self)
+	add_child(gun_show)
+	add_child(ThrowShow.new(self, gun_show))
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
 	decks = Decks.new(self)
@@ -78,6 +84,8 @@ func use() -> void:
 			_ask(_ring_bell)
 		&"wheel", &"sail", &"anchor":
 			_ask(_use_ship.bind(interaction.ship.state.id, interaction.kind))
+		&"catch":
+			throwing.reach_out()
 		&"item":
 			items.pick_up(interaction.target)
 		&"hold":
@@ -120,7 +128,7 @@ func _physics_process(delta: float) -> void:
 	var place: Vector3 = player.motor.world_position()
 	player.motor.swim_pace = ground.sea.swim_pace(Vector2(place.x, place.z))
 	var asked: MoveInput = player.step(delta)
-	interaction = items.choose(Interaction.find(player, ships, ground))
+	interaction = throwing.choose(items.choose(Interaction.find(player, ships, ground)))
 	_since_send += delta
 	if _since_send >= SEND_SECONDS:
 		_since_send = fmod(_since_send, SEND_SECONDS)

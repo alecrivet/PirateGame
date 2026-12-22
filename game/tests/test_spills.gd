@@ -28,6 +28,14 @@ func _stand(game: Game, at: Vector3, yaw: float = 0.0) -> void:
 	game.player._facing = yaw
 
 
+## Throws one to the planks just ahead, or as high as asked.
+func _throw(game: Game, kind: StringName, pitch: float = -1.2) -> void:
+	game.hands.choose(_slot(game, kind))
+	game.player.camera.pitch = pitch
+	await wait(0.3)
+	game.throwing.throw()
+
+
 ## The sections this game sees something on.
 func _soaked(game: Game) -> Array[StringName]:
 	var found: Array[StringName] = []
@@ -51,7 +59,7 @@ func test_a_smashed_bottle_soaks_the_deck_for_everyone_and_latecomers() -> void:
 	_stand(games[0], Vector3(1.2, 1.5, 4.5))
 	_stand(client, Vector3(-1.2, 1.5, 1.5))
 	await wait(0.4)
-	client.items.smash(_slot(client, &"rum"))
+	await _throw(client, &"rum")
 	await wait(0.6)
 	equal(client.items.pack().total(&"rum"), 0, "the bottle is gone")
 	equal(client.items.drops.size(), 0, "nothing to pick up")
@@ -72,8 +80,8 @@ func test_walking_through_it_leaves_it_elsewhere_and_a_swim_cleans_you() -> void
 	_stand(games[0], Vector3(1.2, 1.5, 4.5))
 	_stand(client, Vector3(-1.2, 1.5, 1.5))
 	await wait(0.4)
-	client.items.smash(_slot(client, &"rum"))
-	await wait(0.4)
+	await _throw(client, &"rum")
+	await wait(0.6)
 	var spilled: Array[StringName] = _soaked(games[0])
 	_stand(client, Vector3(-1.2, 1.5, -0.3))
 	await wait(1.0)
@@ -100,8 +108,8 @@ func test_putting_a_bottle_down_is_safe_and_the_sea_keeps_it_whole() -> void:
 	host_game.player.place(Transform3D(Basis.IDENTITY, Vector3(300, -1, 300)))
 	host_game.player.frozen = false
 	await wait(0.5)
-	host_game.items.smash(_slot(host_game, &"rum"))
-	await wait(0.3)
+	await _throw(host_game, &"rum")
+	await wait(0.8)
 	check(host_game.items.drops.size() == 1 and host_game.items.drops.values()[0].afloat, "it floats")
 
 
@@ -111,11 +119,11 @@ func test_on_land_it_splashes_whoever_is_there() -> void:
 	var friend: Game = games[1]
 	var spawn: Transform3D = thrower.ground.dock_spawn()
 	thrower.player.place(spawn)
-	friend.player.place(spawn.translated_local(Vector3(0, 0, -Tuning.number("inventory.throw_reach"))))
+	friend.player.place(spawn.translated_local(Vector3(0, 0, -3.0)))
 	thrower.player.frozen = false
 	friend.player.frozen = false
 	await wait(0.6)
-	thrower.items.smash(_slot(thrower, &"rum"))
+	await _throw(thrower, &"rum", 0.0)
 	await wait(0.6)
 	check(_on_me(thrower, friend) > 0, "the friend is soaked")
 	equal(_on_me(thrower, thrower), 0, "not the thrower")
@@ -124,10 +132,11 @@ func test_on_land_it_splashes_whoever_is_there() -> void:
 func test_a_coconut_does_not_break() -> void:
 	var games: Array[Game] = await _ready_games(0)
 	var host_game: Game = games[0]
-	check(not host_game.items.can_smash(_slot(host_game, &"coconut")), "can't")
-	host_game.items._smash.rpc_id(1, _slot(host_game, &"coconut"), &"coconut")
+	_stand(host_game, Vector3(-1.2, 1.5, 1.5))
 	await wait(0.3)
-	equal(host_game.items.pack().total(&"coconut"), 2, "still there")
+	await _throw(host_game, &"coconut")
+	await wait(0.6)
+	equal([host_game.items.pack().total(&"coconut"), host_game.items.drops.size()], [1, 1], "it lies there whole")
 
 
 ## A throw, a shot or a fall ends here too: in the air it hits a person, on the planks the deck.

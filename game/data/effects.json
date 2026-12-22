@@ -90,6 +90,19 @@
 		"rise": -14.0,
 		"glows": false
 	},
+	"stars": {
+		"about": "Someone missed a catch with their face.",
+		"kind": "burst",
+		"count": 14,
+		"seconds": 0.9,
+		"size": 0.125,
+		"colors": ["#FFE08A", "#ECB840", "#FFF6D8"],
+		"area": [0.2, 0.1, 0.2],
+		"height": 0.2,
+		"speed": 2.5,
+		"rise": -3.0,
+		"glows": true
+	},
 	"muzzle_flash": {
 		"about": "A gun went off, and which way it points.",
 		"kind": "burst",
