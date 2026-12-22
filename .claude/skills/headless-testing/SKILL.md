@@ -14,8 +14,8 @@ description: Run, write and debug tests and simulations without a window. Use wh
 | The real game, played with keys and mouse | `python tools/test.py playthrough`. Add your feature to it | No |
 | A full crew on a bad connection | `python tools/robots.py --players 4 --seconds 20` | No |
 | Many seeded runs | `python tools/simulate.py SCENARIO` | No |
-| How it looks | `python tools/shot.py out/x.png --at 10,5,10 --look 0,0,0` | **Yes**, off-screen |
-| Real frame rate | `python tools/robots.py --window` | **Yes** |
+| How it looks | `python tools/shot.py out/x.png --at 10,5,10 --look 0,0,0` | Yes, but nobody sees it |
+| Real frame rate | `python tools/robots.py --window` | Yes, but nobody sees it |
 
 Headless draws nothing. A shader, color or light can be completely broken while every test passes, and frame rates mean nothing. **Anything visible needs a screenshot that you look at.**
 
@@ -24,6 +24,8 @@ Headless draws nothing. A shader, color or light can be completely broken while 
 `tools/bin/godot/Godot_v4.8-stable_win64_console.exe --headless --path game -s FILE.gd`, where the script extends `SceneTree` and ends with `quit()`. Without `quit()` it runs forever. Use the `_console` program, or you'll see no output.
 
 New classes aren't found until the project is imported: `--headless --path game --import`. `tools/test.py` does that for you.
+
+**Need to draw?** Never start Godot with a window yourself, not even off-screen: on Windows it still flashes up and takes the keyboard from whoever is using the PC. Run `python tools/godot.py -s FILE.gd`, which hides it completely there. On a Mac it doesn't yet.
 
 ## Writing tests
 
