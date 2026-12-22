@@ -28,6 +28,11 @@ func held_by(player: int) -> StringName:
 	return _held.get(player, &"")
 
 
+## Host only: the backpack slot this player holds something from.
+func slot_of(player: int) -> int:
+	return _slots.get(player, 0)
+
+
 ## This player holds what is in this backpack slot from now on.
 func choose(slot: int) -> void:
 	if game.net.is_active():
@@ -46,7 +51,7 @@ func _look_again() -> void:
 		return
 	for player: int in game.net.players:
 		var pack: Storage = game.items.pack_of(player)
-		var slot: int = _slots.get(player, 0)
+		var slot: int = slot_of(player)
 		var stack: ItemStack = pack.at(slot) if pack != null and slot >= 0 and slot < pack.slots.size() else null
 		var kind: StringName = stack.kind if stack != null else &""
 		if kind != held_by(player):

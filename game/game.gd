@@ -18,11 +18,17 @@ var controls: Dictionary[int, ShipControl] = {}
 var remotes: Dictionary[int, RemotePlayer] = {}
 var items: ItemWorld
 var hands: Hands
+var throwing: Throwing
 var guns: Gunnery
 var conditions: ConditionWorld
+var emotes: Emotes
+var pointing: Pointing
+## Shows this player where things are.
+var markers: Markers
 var decks: Decks
 ## What the host changes during play.
 var rules: LiveRules
+var creatures: CreatureWorld
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -52,17 +58,31 @@ func _init(land: Ground = null) -> void:
 	add_child(items)
 	hands = Hands.new(self)
 	add_child(hands)
+	# Before the guns, which note where ships were once everything has flown past them.
+	throwing = Throwing.new(self)
+	add_child(throwing)
 	guns = Gunnery.new(self)
 	add_child(guns)
-	add_child(GunShow.new(self))
+	var gun_show: GunShow = GunShow.new(self)
+	add_child(gun_show)
+	add_child(ThrowShow.new(self, gun_show))
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
 	decks = Decks.new(self)
 	add_child(decks)
 	add_child(PlayerEffects.new(self))
+	add_child(PropEffects.new(self))
+	markers = Markers.new(self)
+	add_child(markers)
+	pointing = Pointing.new(self)
+	add_child(pointing)
+	emotes = Emotes.new(self)
+	add_child(emotes)
 	add_child(DebugTable.new(self))
 	rules = LiveRules.new(self)
 	add_child(rules)
+	creatures = CreatureWorld.new(self)
+	add_child(creatures)
 
 
 func use() -> void:
@@ -75,6 +95,8 @@ func use() -> void:
 			_ask(_ring_bell)
 		&"wheel", &"sail", &"anchor":
 			_ask(_use_ship.bind(interaction.ship.state.id, interaction.kind))
+		&"catch":
+			throwing.reach_out()
 		&"item":
 			items.pick_up(interaction.target)
 		&"hold":
@@ -91,6 +113,28 @@ func visual_of(id: int) -> PirateVisual:
 	if id == net.my_id():
 		return player.visual if player != null else null
 	return remotes[id].visual if remotes.has(id) else null
+
+
+## The people and ships that can be pointed at. The ship you're on is all around you, so it isn't one.
+func sights(_from: Vector3, _way: Vector3) -> Array[Sight]:
+	var found: Array[Sight] = []
+	for id: int in remotes:
+		if remotes[id].latest != null:
+			found.append(Sight.new(net.players[id].name, remotes[id].position + Vector3.UP * PlayerMotor.HEIGHT / 2.0,
+					PlayerMotor.HEIGHT / 2.0, ships.get(remotes[id].latest.ship_id)))
+	for ship: Ship in ships.values():
+		if ship != player.motor.ship:
+			found.append(Sight.new(ship.layout.title, ship.pose() * (Vector3.UP * ship.layout.deck_height), ship.layout.width, ship))
+	return found
+
+
+## The ship that this spot in the world is on or right above, or null.
+func ship_at(place: Vector3) -> Ship:
+	for ship: Ship in ships.values():
+		var local: Vector3 = ship.pose().affine_inverse() * place
+		if local.y > 0.0 and local.y < PlayerMotor.NEARBY and ship.outside_distance(local) == 0.0:
+			return ship
+	return null
 
 
 func return_to_dock() -> void:
@@ -114,11 +158,11 @@ func _physics_process(delta: float) -> void:
 	player.motor.pace = items.pace() * conditions.stat(&"walk")
 	player.motor.spring = conditions.stat(&"jump")
 	player.stagger = conditions.stat(&"stagger")
-	player.aiming = guns.own_gun() != null
+	player.aiming = guns.own_gun() != null or pointing.looking
 	var place: Vector3 = player.motor.world_position()
 	player.motor.swim_pace = ground.sea.swim_pace(Vector2(place.x, place.z))
 	var asked: MoveInput = player.step(delta)
-	interaction = items.choose(Interaction.find(player, ships, ground))
+	interaction = throwing.choose(items.choose(Interaction.find(player, ships, ground)))
 	_since_send += delta
 	if _since_send >= SEND_SECONDS:
 		_since_send = fmod(_since_send, SEND_SECONDS)

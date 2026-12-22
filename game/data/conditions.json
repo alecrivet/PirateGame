@@ -12,7 +12,10 @@
 		"most": 3,
 		"look": "rum_bubbles",
 		"stats": {"walk": 0.94, "jump": 1.08, "stagger": 20},
-		"gives_off": {"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 8}
+		"gives_off": [
+			{"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 8},
+			{"substance": "song", "to": "heart", "liters": 0.06, "reach": 55}
+		]
 	},
 	"slick": {
 		"name": "Slick",
@@ -34,5 +37,28 @@
 		"most": 2,
 		"look": "glee",
 		"stats": {"walk": 1.05, "jump": 1.06}
+	},
+	"humming": {
+		"name": "Humming",
+		"about": "A shanty is stuck in you and it's leaking out. It takes the edge off the rum.",
+		"most": 2,
+		"look": "humming",
+		"stats": {"walk": 1.05, "digest": 1.5},
+		"gives_off": [{"substance": "song", "to": "heart", "liters": 0.06, "reach": 70}]
+	},
+	"slimed": {
+		"name": "Slimed",
+		"about": "Something green is coming with you. So is the smell. A swim gets it off.",
+		"most": 2,
+		"look": "goo_drips",
+		"stats": {"walk": 0.88, "jump": 0.85},
+		"gives_off": [{"substance": "stench", "to": "heart", "liters": 0.15, "reach": 4}]
+	},
+	"queasy": {
+		"name": "Queasy",
+		"about": "Somebody aboard smells like the inside of a slime.",
+		"most": 2,
+		"look": "stink",
+		"stats": {"stagger": 5}
 	}
 }

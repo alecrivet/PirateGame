@@ -8,5 +8,8 @@
 	"sail_rest_seconds": 0.3,
 	"gun_loudness": 0.9,
 	"gun_full_distance": 14.0,
-	"gun_heard_within": 200.0
+	"gun_heard_within": 200.0,
+	"voice_loudness": 0.8,
+	"voice_full_distance": 6.0,
+	"voice_heard_within": 60.0
 }

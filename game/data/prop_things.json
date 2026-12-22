@@ -1,0 +1,7 @@
+{
+	"iceberg_peak": {"thing": "iceberg", "looks": 8},
+	"iceberg_table": {"thing": "iceberg", "looks": 7},
+	"iceberg_horns": {"thing": "iceberg", "looks": 7},
+	"iceberg_block": {"thing": "iceberg", "looks": 6},
+	"iceberg_floe": {"thing": "iceberg", "looks": 5}
+}

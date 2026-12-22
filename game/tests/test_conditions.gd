@@ -49,7 +49,8 @@ func test_mistakes_name_the_condition() -> void:
 		": there is no stat called \"wlak\"": ["stats", {"wlak": 1}],
 		": there is no effect called \"dirps\"": ["look", "dirps"],
 		" has an unknown setting called \"secnods\"": ["secnods", 1],
-		": \"gives_off\" must have a substance, to, liters and reach": ["gives_off", {"substance": "cheer"}],
+		": \"gives_off\" must be a list, each with a substance, to, liters and reach": ["gives_off", [{"substance": "cheer"}]],
+		": \"liters\" must be a number above 0": ["gives_off", [{"substance": "cheer", "to": "heart", "liters": 0, "reach": 1}]],
 	})
 
 
@@ -120,7 +121,8 @@ func test_anything_at_all_settles() -> void:
 		rng.seed = run
 		var things: Things = Things.new()
 		for kind: StringName in ThingCatalog.kinds():
-			for i: int in 4:
+			# Enough of each that a crowd could keep itself going, if the rules let it.
+			for i: int in 12:
 				things.add(StringName("%s/%d" % [kind, i]), kind).at = Vector3(rng.randf(), 0, rng.randf())
 		# And everything rubbing against half of everything else.
 		for id: StringName in things.all:
@@ -138,8 +140,12 @@ func test_anything_at_all_settles() -> void:
 					check(liters > 0.0, "seed %d: %f liters" % [run, liters])
 					sum += liters
 				check(sum <= into.kind.room[place] + 0.0001, "seed %d: fits" % run)
-		for i: int in 2400:
+		var left: int = 2400
+		# Once nothing holds anything, nothing can change anymore.
+		while left > 0 and things.all.values().any(func(thing: Things.Thing) -> bool:
+				return thing.matter.liters.values().any(func(held: Dictionary) -> bool: return not held.is_empty())):
 			things.step(0.25, USUAL)
+			left -= 1
 		for id: StringName in things.all:
 			equal(things.all[id].conditions.current(), [] as Array[StringName], "seed %d: %s settled in 10 minutes" % [run, id])
 

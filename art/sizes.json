@@ -27,6 +27,7 @@
 		"rock_1": "rock",
 		"rock_2": "rock",
 		"rock_3": "rock",
+		"slime": "creature_large",
 		"iceberg_floe": "iceberg",
 		"iceberg_block": "iceberg",
 		"iceberg_table": "iceberg",

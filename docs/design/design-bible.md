@@ -134,6 +134,13 @@ Pieces snap to 2 m across and 3 m up, so two terrain blocks carry one piece.
 | An enemy notices you | 15 m, or 25 m if you run |
 | An enemy gives up | 40 m from where it started |
 
+People need to notice each other from further than they fight:
+
+| | Range |
+|-|-|
+| A shout or a laugh is heard (now) | 60 m, `sound.voice_heard_within` |
+| A friend's pointing is shown (now) | 300 m, `pointing.seen_within`: more than a crew spreads out on one island |
+
 An enemy always shows an attack at least 0.5 s before it lands. With other players drawn 0.1 s in the past, anything quicker feels unfair.
 
 ## Distances at sea (now and rule)

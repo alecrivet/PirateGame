@@ -56,6 +56,8 @@ func test_drinking_is_seen_by_everyone_and_by_latecomers() -> void:
 	for game: Game in [host, client, late]:
 		equal([_level(game, client, &"drunk"), _level(game, client, &"fed")], [1, 1], "lunch settles it")
 	Tuning.override("matter.digesting_speed", 100.0)
+	# A friend may still be humming along, so let feelings fade too.
+	Tuning.override("matter.calming_speed", 100.0)
 	await wait(0.6)
 	for game: Game in [host, client, late]:
 		equal(game.conditions.of(client.net.my_id()).current(), [] as Array[StringName], "sober and hungry")

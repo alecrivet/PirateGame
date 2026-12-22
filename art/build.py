@@ -8,7 +8,7 @@ import json
 import pathlib
 
 from glb import write_glb
-from models import barrel, crate, dock, iceberg, items, palm, pirate, rock, sloop
+from models import barrel, crate, dock, iceberg, items, palm, pirate, rock, sloop, slime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS = ROOT / "game" / "assets" / "models"
@@ -19,7 +19,7 @@ SEA_BIOMES = ROOT / "game" / "data" / "sea_biomes.json"
 def models():
     """File name to finished model."""
     found = {"pirate": pirate.build(), "sloop": sloop.build(), "dock": dock.build(),
-             "barrel": barrel.build(), "crate": crate.build()}
+             "barrel": barrel.build(), "crate": crate.build(), "slime": slime.build()}
     for kind in (palm, rock, items, iceberg):
         found.update(kind.build_all())
     return found
@@ -27,7 +27,7 @@ def models():
 
 def write_layout(path):
     layout = sloop.layout()
-    lines = [f'"{key}": {json.dumps(layout[key])}' for key in ("length", "width", "draft", "deck_height", "hold_slots")]
+    lines = [f'"{key}": {json.dumps(layout[key])}' for key in ("name", "length", "width", "draft", "deck_height", "hold_slots")]
     lines.append('"boxes": [\n    ' + ",\n    ".join(map(json.dumps, layout["boxes"])) + "\n  ]")
     lines.append(f'"outline": {json.dumps(layout["outline"])}')
     points = ",\n    ".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in layout["points"].items())

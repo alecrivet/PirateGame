@@ -32,16 +32,7 @@ func _update() -> void:
 
 
 func _show(id: int, on: PirateVisual, mode: PlayerMotor.Mode) -> void:
-	var effects: Dictionary = _shown.get_or_add(id, {})
-	var current: Array[StringName] = game.conditions.of(id).current()
-	for condition: StringName in effects.keys():
-		if not condition in current:
-			(effects[condition] as Node).queue_free()
-			effects.erase(condition)
-	for condition: StringName in current:
-		if not effects.has(condition):
-			effects[condition] = EffectCatalog.create(ConditionCatalog.kind(condition).look)
-			on.add_child(effects[condition])
+	ConditionLooks.show_on(_shown.get_or_add(id, {}), on, game.conditions.of(id), ConditionWorld.player(id))
 	var swims: bool = mode == PlayerMotor.Mode.SWIM
 	if swims and not _swimming.get(id, true):
 		var splash: CPUParticles3D = EffectCatalog.create(SPLASH)

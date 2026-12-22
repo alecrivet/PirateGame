@@ -51,6 +51,20 @@
 		"rise": 0.3,
 		"glows": false
 	},
+	"humming": {
+		"about": "Something is humming, and not quite in tune.",
+		"kind": "loop",
+		"count": 8,
+		"seconds": 2.0,
+		"size": 0.125,
+		"colors": ["#4FD6C4", "#B4D6E0"],
+		"area": [0.5, 0.1, 0.5],
+		"height": 1.9,
+		"speed": 0.7,
+		"rise": 0.5,
+		"glows": true,
+		"sound": {"name": "hum", "loudness": 0.8, "full_distance": 5, "heard_within": 180, "notes": [-7.3, -5.0, 0.0, 2.7, 4.8]}
+	},
 	"slick": {
 		"about": "Something sticky got on someone.",
 		"kind": "loop",
@@ -89,6 +103,19 @@
 		"speed": 4.0,
 		"rise": -14.0,
 		"glows": false
+	},
+	"stars": {
+		"about": "Someone missed a catch with their face.",
+		"kind": "burst",
+		"count": 14,
+		"seconds": 0.9,
+		"size": 0.125,
+		"colors": ["#FFE08A", "#ECB840", "#FFF6D8"],
+		"area": [0.2, 0.1, 0.2],
+		"height": 0.2,
+		"speed": 2.5,
+		"rise": -3.0,
+		"glows": true
 	},
 	"muzzle_flash": {
 		"about": "A gun went off, and which way it points.",
@@ -153,6 +180,45 @@
 		"height": 0.0,
 		"speed": 3.5,
 		"rise": 1.5,
+		"glows": false
+	},
+	"goo_splash": {
+		"about": "A slime left the water, or came back.",
+		"kind": "burst",
+		"count": 48,
+		"seconds": 1.2,
+		"size": 0.25,
+		"colors": ["#2F7A35", "#46993B", "#6BB845", "#A3DC5A"],
+		"area": [1.0, 0.2, 1.0],
+		"height": 0.1,
+		"speed": 6.0,
+		"rise": -14.0,
+		"glows": false
+	},
+	"goo_drips": {
+		"about": "Someone is covered in goo.",
+		"kind": "loop",
+		"count": 14,
+		"seconds": 0.9,
+		"size": 0.125,
+		"colors": ["#46993B", "#6BB845", "#A3DC5A"],
+		"area": [0.3, 0.5, 0.2],
+		"height": 0.9,
+		"speed": 0.15,
+		"rise": -5.0,
+		"glows": false
+	},
+	"stink": {
+		"about": "Someone nearby stinks.",
+		"kind": "loop",
+		"count": 5,
+		"seconds": 1.6,
+		"size": 0.0625,
+		"colors": ["#A3DC5A", "#6BB845"],
+		"area": [0.25, 0.05, 0.25],
+		"height": 1.9,
+		"speed": 0.15,
+		"rise": 0.25,
 		"glows": false
 	}
 }

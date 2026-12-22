@@ -1,0 +1,61 @@
+{
+	"wave": {"name": "Wave", "sound": "", "stays": false, "seconds": 1.8, "moves": [
+		{"at": 0.0, "arm_right": [0, 0, 150], "head": [6, 0, 0]},
+		{"at": 0.3, "arm_right": [0, 0, 172], "head": [6, 0, 4]},
+		{"at": 0.6, "arm_right": [0, 0, 128], "head": [6, 0, -4]},
+		{"at": 0.9, "arm_right": [0, 0, 172], "head": [6, 0, 4]},
+		{"at": 1.2, "arm_right": [0, 0, 128], "head": [6, 0, -4]},
+		{"at": 1.5, "arm_right": [0, 0, 172], "head": [6, 0, 4]}
+	]},
+	"laugh": {"name": "Laugh", "sound": "laugh", "stays": false, "seconds": 1.7, "moves": [
+		{"at": 0.0, "body": [4, 0, 0], "head": [12, 0, 0], "arm_right": [48, 38, 0], "arm_left": [48, -38, 0]},
+		{"at": 0.15, "body": [14, 0, 0], "head": [28, 0, 0], "arm_right": [58, 38, 0], "arm_left": [58, -38, 0]},
+		{"at": 0.3, "body": [6, 0, 0], "head": [16, 0, 0], "arm_right": [48, 38, 0], "arm_left": [48, -38, 0]},
+		{"at": 0.5, "body": [16, 0, 0], "head": [30, 0, 0], "arm_right": [58, 38, 0], "arm_left": [58, -38, 0]},
+		{"at": 0.7, "body": [6, 0, 0], "head": [16, 0, 0], "arm_right": [48, 38, 0], "arm_left": [48, -38, 0]},
+		{"at": 0.9, "body": [14, 0, 0], "head": [28, 0, 0], "arm_right": [58, 38, 0], "arm_left": [58, -38, 0]},
+		{"at": 1.3, "body": [-22, 0, 0], "head": [-10, 0, 0], "arm_right": [70, 38, 0], "arm_left": [70, -38, 0]}
+	]},
+	"salute": {"name": "Salute", "sound": "", "stays": false, "seconds": 1.6, "moves": [
+		{"at": 0.0, "arm_right": [135, 0, 25], "head": [0, 0, 0]},
+		{"at": 1.2, "arm_right": [135, 0, 25], "head": [4, 0, 0]},
+		{"at": 1.4, "arm_right": [80, 0, 40], "head": [0, 0, 0]}
+	]},
+	"raspberry": {"name": "Blow a raspberry", "sound": "raspberry", "stays": false, "seconds": 1.6, "moves": [
+		{"at": 0.0, "body": [-14, 0, 0], "head": [10, 0, 8], "arm_right": [0, 0, 140], "arm_left": [0, 0, -140]},
+		{"at": 0.2, "body": [-14, 0, 0], "head": [10, 0, -8], "arm_right": [0, 0, 165], "arm_left": [0, 0, -165]},
+		{"at": 0.4, "body": [-14, 0, 0], "head": [10, 0, 8], "arm_right": [0, 0, 140], "arm_left": [0, 0, -140]},
+		{"at": 0.6, "body": [-14, 0, 0], "head": [10, 0, -8], "arm_right": [0, 0, 165], "arm_left": [0, 0, -165]},
+		{"at": 0.8, "body": [-14, 0, 0], "head": [10, 0, 8], "arm_right": [0, 0, 140], "arm_left": [0, 0, -140]},
+		{"at": 1.0, "body": [-14, 0, 0], "head": [10, 0, -8], "arm_right": [0, 0, 165], "arm_left": [0, 0, -165]},
+		{"at": 1.2, "body": [-14, 0, 0], "head": [10, 0, 8], "arm_right": [0, 0, 140], "arm_left": [0, 0, -140]}
+	]},
+	"dance": {"name": "Dance", "sound": "", "stays": true, "seconds": 3.2, "moves": [
+		{"at": 0.0, "whole": [0, 0, 0], "lift": 0.0, "arm_right": [0, 0, 40], "arm_left": [0, 0, -165], "leg_right": [0, 0, 0], "leg_left": [0, 0, 0], "head": [0, 0, 0]},
+		{"at": 0.2, "whole": [0, 0, 6], "lift": 0.18, "arm_right": [0, 0, 55], "arm_left": [0, 0, -150], "leg_right": [70, 0, 0], "leg_left": [0, 0, 0], "head": [0, 0, -10]},
+		{"at": 0.4, "whole": [0, 0, 0], "lift": 0.0, "arm_right": [0, 0, 165], "arm_left": [0, 0, -40], "leg_right": [0, 0, 0], "leg_left": [0, 0, 0], "head": [0, 0, 0]},
+		{"at": 0.6, "whole": [0, 0, -6], "lift": 0.18, "arm_right": [0, 0, 150], "arm_left": [0, 0, -55], "leg_right": [0, 0, 0], "leg_left": [70, 0, 0], "head": [0, 0, 10]},
+		{"at": 0.8, "whole": [0, 0, 0], "lift": 0.0, "arm_right": [0, 0, 40], "arm_left": [0, 0, -165], "leg_right": [0, 0, 0], "leg_left": [0, 0, 0], "head": [0, 0, 0]},
+		{"at": 1.0, "whole": [0, 0, 6], "lift": 0.18, "arm_right": [0, 0, 55], "arm_left": [0, 0, -150], "leg_right": [70, 0, 0], "leg_left": [0, 0, 0], "head": [0, 0, -10]},
+		{"at": 1.2, "whole": [0, 0, 0], "lift": 0.0, "arm_right": [0, 0, 165], "arm_left": [0, 0, -40], "leg_right": [0, 0, 0], "leg_left": [0, 0, 0], "head": [0, 0, 0]},
+		{"at": 1.4, "whole": [0, 0, -6], "lift": 0.18, "arm_right": [0, 0, 150], "arm_left": [0, 0, -55], "leg_right": [0, 0, 0], "leg_left": [70, 0, 0], "head": [0, 0, 10]},
+		{"at": 1.6, "whole": [0, 0, 0], "lift": 0.0, "arm_right": [0, 0, 165], "arm_left": [0, 0, -165], "leg_right": [0, 0, 0], "leg_left": [0, 0, 0], "head": [15, 0, 0]},
+		{"at": 1.9, "whole": [0, 90, 0], "lift": 0.18, "arm_right": [0, 0, 165], "arm_left": [0, 0, -165], "leg_right": [0, 0, 30], "leg_left": [0, 0, 0], "head": [15, 0, 0]},
+		{"at": 2.2, "whole": [0, 180, 0], "lift": 0.0, "arm_right": [0, 0, 165], "arm_left": [0, 0, -165], "leg_right": [0, 0, 0], "leg_left": [0, 0, 0], "head": [15, 0, 0]},
+		{"at": 2.5, "whole": [0, 270, 0], "lift": 0.18, "arm_right": [0, 0, 165], "arm_left": [0, 0, -165], "leg_right": [0, 0, 0], "leg_left": [0, 0, -30], "head": [15, 0, 0]},
+		{"at": 2.8, "whole": [0, 360, 0], "lift": 0.0, "arm_right": [0, 0, 90], "arm_left": [0, 0, -90], "leg_right": [0, 0, 0], "leg_left": [0, 0, 0], "head": [0, 0, 0]},
+		{"at": 3.2, "whole": [0, 360, 0], "lift": 0.0, "arm_right": [0, 0, 40], "arm_left": [0, 0, -165], "leg_right": [0, 0, 0], "leg_left": [0, 0, 0], "head": [0, 0, 0]}
+	]},
+	"sit": {"name": "Sit", "sound": "", "stays": true, "seconds": 4.0, "moves": [
+		{"at": 0.0, "lift": -0.5, "body": [8, 0, 0], "leg_right": [90, -8, 0], "leg_left": [90, 8, 0], "arm_right": [-38, 0, 12], "arm_left": [-38, 0, -12]},
+		{"at": 2.0, "lift": -0.5, "body": [11, 0, 0], "leg_right": [90, -14, 0], "leg_left": [90, 14, 0], "arm_right": [-41, 0, 12], "arm_left": [-41, 0, -12]},
+		{"at": 4.0, "lift": -0.5, "body": [8, 0, 0], "leg_right": [90, -8, 0], "leg_left": [90, 8, 0], "arm_right": [-38, 0, 12], "arm_left": [-38, 0, -12]}
+	]},
+	"play_dead": {"name": "Play dead", "sound": "", "stays": true, "seconds": 5.0, "moves": [
+		{"at": 0.0, "whole": [90, 0, 0], "lift": 0.14, "arm_right": [0, 0, 95], "arm_left": [0, 0, -95], "leg_right": [0, 0, 14], "leg_left": [0, 0, -14]},
+		{"at": 4.4, "whole": [90, 0, 0], "lift": 0.14, "arm_right": [0, 0, 95], "arm_left": [0, 0, -95], "leg_right": [0, 0, 14], "leg_left": [0, 0, -14]},
+		{"at": 4.55, "whole": [90, 0, 0], "lift": 0.14, "arm_right": [0, 0, 95], "arm_left": [0, 0, -95], "leg_right": [55, 0, 14], "leg_left": [0, 0, -14]},
+		{"at": 4.7, "whole": [90, 0, 0], "lift": 0.14, "arm_right": [0, 0, 95], "arm_left": [0, 0, -95], "leg_right": [0, 0, 14], "leg_left": [0, 0, -14]},
+		{"at": 5.0, "whole": [90, 0, 0], "lift": 0.14, "arm_right": [0, 0, 95], "arm_left": [0, 0, -95], "leg_right": [0, 0, 14], "leg_left": [0, 0, -14]}
+	]}
+}
