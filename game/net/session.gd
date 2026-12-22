@@ -8,7 +8,6 @@ signal left(reason: String)
 signal player_added(id: int)
 signal player_removed(id: int)
 
-const VERSION: String = "0.1.15"
 const DEFAULT_PORT: int = 27777
 const MAX_PLAYERS: int = 10
 const MAX_NAME_LENGTH: int = 20
@@ -17,8 +16,12 @@ const SILENCE_LIMIT: float = 5.0
 const JOIN_LIMIT: float = 5.0
 
 var players: Dictionary[int, PlayerInfo] = {}
-## Replaced only by tests.
-var version: String = VERSION
+## What a game must share to play in this one, and the name of this build. Replaced only by tests.
+var protocol: String = ""
+var build: String = Protocol.build()
+## The host's build, once it has let us in, or turned us away for not matching it. After a refusal it
+## means: update to this build, and join again.
+var host_build: String = ""
 ## What is switched on. The host's apply to everyone.
 var features: Features = Features.new()
 ## Stops all sending, as if this PC had crashed. Used only by tests.
@@ -106,6 +109,9 @@ func _process(delta: float) -> void:
 
 func _start(peer: MultiplayerPeer, player_name: String, hosting: bool) -> void:
 	_end("")
+	if protocol == "":
+		protocol = Protocol.fingerprint()
+	host_build = ""
 	_name = player_name
 	_hosting = hosting
 	_refusal = ""
@@ -139,31 +145,35 @@ func _end(reason: String) -> void:
 func _on_authenticating(id: int) -> void:
 	Transport.drop_nothing(multiplayer.multiplayer_peer, id)
 	if not _hosting:
-		_send(id, {"version": version, "name": _name})
+		# Games from before protocols call their build "version", and tell it to people from there.
+		_send(id, {"version": build, "protocol": protocol, "name": _name})
 
 
 func _on_greeting(id: int, bytes: PackedByteArray) -> void:
 	var greeting: Dictionary = _read(bytes)
-	if not greeting.get("version") is String or not greeting.get("name") is String:
+	if not greeting.get("version") is String or not greeting.get("name") is String \
+			or not greeting.get("protocol", "") is String:
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 		return
-	if greeting["version"] != version:
-		_send(id, {"refused": "This game is version %s. The host has %s." % [greeting["version"], version]})
+	if greeting.get("protocol", "") != protocol:
+		_send(id, {"refused": _mismatch(greeting["version"].left(Protocol.LONGEST_BUILD)), "build": build})
 	elif players.size() + _expected.size() >= MAX_PLAYERS:
 		_send(id, {"refused": "This game is full (%d players)." % MAX_PLAYERS})
 	else:
 		_expected[id] = _new_player(id, greeting["name"])
-		_send(id, {"welcome": true, "features": features.to_data()})
+		_send(id, {"welcome": true, "features": features.to_data(), "build": build})
 		_api().complete_auth(id)
 
 
 func _on_answer(id: int, bytes: PackedByteArray) -> void:
 	var answer: Dictionary = _read(bytes)
+	if answer.get("build") is String:
+		host_build = answer["build"].left(Protocol.LONGEST_BUILD)
 	if answer.get("refused") is String:
 		# Ending here would close the connection while it is still being read.
 		_end.call_deferred(answer["refused"])
 	elif not features.adopt(answer.get("features")):
-		_end.call_deferred("The host's game has different features. You both need the same version.")
+		_end.call_deferred("The host's game has different features. Update to join.")
 	else:
 		_api().complete_auth(id)
 
@@ -182,6 +192,13 @@ func _on_peer_disconnected(id: int) -> void:
 	_expected.erase(id)
 	if _hosting:
 		_remove(id)
+
+
+## What to tell someone whose game doesn't match this one.
+func _mismatch(theirs: String) -> String:
+	if theirs == build:
+		return "Your game and the host's don't match, though both say build %s. Update to join." % build
+	return "Your game is build %s and the host has %s. Update to join." % [theirs, build]
 
 
 # --- Roster ---

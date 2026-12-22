@@ -97,4 +97,4 @@ Ask `world.terrain.generator.map`, and never keep a second list.
 
 Each `Island` has an `id`, `title`, `kind`, `center`, `radius` and `peak`.
 
-**Changed what a seed makes?** Raise `IslandGenerator.VERSION` and `Session.VERSION`, and put the new answer in `test_known_answer`. Players' changes are saved against the original height, so new rules under an old save would corrupt it.
+**Changed what a seed makes?** Raise `IslandGenerator.VERSION`, which also keeps older games out, and put the new answer in `test_known_answer`. Players' changes are saved against the original height, so new rules under an old save would corrupt it.
