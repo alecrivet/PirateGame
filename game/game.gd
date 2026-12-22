@@ -21,8 +21,10 @@ var hands: Hands
 var guns: Gunnery
 var conditions: ConditionWorld
 var digging: DigWorld
+var decks: Decks
 ## What the host changes during play.
 var rules: LiveRules
+var creatures: CreatureWorld
 ## This PC's player, or null until they've arrived.
 var player: Player = null
 ## Where this player starts: on the sloop, or on the dock.
@@ -59,10 +61,14 @@ func _init(land: Ground = null) -> void:
 	add_child(conditions)
 	digging = DigWorld.new(self)
 	add_child(digging)
+	decks = Decks.new(self)
+	add_child(decks)
 	add_child(PlayerEffects.new(self))
 	add_child(DebugTable.new(self))
 	rules = LiveRules.new(self)
 	add_child(rules)
+	creatures = CreatureWorld.new(self)
+	add_child(creatures)
 
 
 func use() -> void:

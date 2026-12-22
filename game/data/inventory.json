@@ -4,5 +4,6 @@
 	"comfortable_weight": 60.0,
 	"slowest_pace": 0.4,
 	"pick_up_reach": 1.6,
-	"hatch_reach": 1.2
+	"hatch_reach": 1.2,
+	"throw_reach": 1.6
 }

@@ -63,6 +63,9 @@ static func _problem(item: Variant) -> String:
 				return ": \"weight\" can't be negative"
 		elif key == "holds":
 			var issue: String = SubstanceCatalog.problem_with_liters(value, &"inside")
+			# What breaks spills, so it has to be able to be on things too.
+			if issue == "" and settings.has("breaks"):
+				issue = SubstanceCatalog.problem_with_liters(value, &"on")
 			if issue != "":
 				return ": \"holds\"" + issue
 		elif key == "dig_seconds":
@@ -72,6 +75,9 @@ static func _problem(item: Variant) -> String:
 			var issue: String = _problem_with_ground(value)
 			if issue != "":
 				return ": \"ground\"" + issue
+		elif key == "breaks":
+			if not value is String or not EffectCatalog.is_burst(StringName(value)):
+				return ": \"breaks\" must name a burst in effects.json"
 		else:
 			return " has an unknown setting called \"%s\"" % key
 	if not settings["category"] in CATEGORIES:
@@ -94,8 +100,8 @@ static func _problem_with_ground(ground: Variant) -> String:
 	for surface: Variant in ground["surfaces"]:
 		if not surface is String or not IslandGenerator.Surface.has((surface as String).to_upper()):
 			return ": there is no surface called \"%s\"" % str(surface)
-	if not EffectCatalog.has(ground["look"]):
-		return ": there is no effect called \"%s\"" % ground["look"]
+	if not EffectCatalog.is_burst(StringName(ground["look"])):
+		return ": there is no burst called \"%s\" in effects.json" % ground["look"]
 	if not ResourceLoader.exists("res://assets/sounds/%s.wav" % ground["sound"]):
 		return ": there is no sound called \"%s\"" % ground["sound"]
 	return ""
@@ -121,6 +127,7 @@ static func _load() -> void:
 		found.about = settings["about"]
 		found.start_in_hold = int(settings.get("start_in_hold", 0))
 		found.start_in_pack = int(settings.get("start_in_pack", 0))
+		found.breaks = StringName(settings.get("breaks", ""))
 		var holds: Dictionary = settings.get("holds", {})
 		for substance: String in holds:
 			found.holds[StringName(substance)] = holds[substance]

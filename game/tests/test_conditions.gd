@@ -4,7 +4,7 @@ extends TestCase
 const CONDITION := {"name": "Wet", "about": "Drip.", "most": 1, "look": "drips", "stats": {"walk": 0.9}}
 const SUBSTANCE := {"on": {"lasts": 10, "gives": {"wet": 1}}}
 const BOTTLE: float = 0.33
-const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"heart": 1.0}
+const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"heart": 1.0, &"contact": 1.0}
 
 
 func _drinker(bottles: int, belly: float = 1.2) -> Matter:
@@ -122,6 +122,11 @@ func test_anything_at_all_settles() -> void:
 		for kind: StringName in ThingCatalog.kinds():
 			for i: int in 4:
 				things.add(StringName("%s/%d" % [kind, i]), kind).at = Vector3(rng.randf(), 0, rng.randf())
+		# And everything rubbing against half of everything else.
+		for id: StringName in things.all:
+			for other: StringName in things.all:
+				if id != other and rng.randf() < 0.5:
+					things.all[id].touching.append(other)
 		for i: int in 60:
 			var into: Matter = things.all.values()[rng.randi() % things.all.size()].matter
 			var substance: SubstanceKind = SubstanceCatalog.kinds().values()[rng.randi() % SubstanceCatalog.kinds().size()]
@@ -133,8 +138,12 @@ func test_anything_at_all_settles() -> void:
 					check(liters > 0.0, "seed %d: %f liters" % [run, liters])
 					sum += liters
 				check(sum <= into.kind.room[place] + 0.0001, "seed %d: fits" % run)
-		for i: int in 2400:
+		var left: int = 2400
+		# Once nothing holds anything, nothing can change anymore.
+		while left > 0 and things.all.values().any(func(thing: Things.Thing) -> bool:
+				return thing.matter.liters.values().any(func(held: Dictionary) -> bool: return not held.is_empty())):
 			things.step(0.25, USUAL)
+			left -= 1
 		for id: StringName in things.all:
 			equal(things.all[id].conditions.current(), [] as Array[StringName], "seed %d: %s settled in 10 minutes" % [run, id])
 

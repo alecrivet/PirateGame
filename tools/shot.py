@@ -33,8 +33,7 @@ def main():
             options.append(f"--{name}={value}")
     options += [f"--{extra}" for extra in args.extra]
     godot.import_project()
-    # Placed off-screen so it does not get in the way of whoever is using the PC.
-    code, output = godot.run("--resolution", args.size, "--position", "-4000,-4000",
+    code, output = godot.run("--resolution", args.size,
                              user_args=options, timeout=60)
     if code != 0 or not out.exists() or "SCRIPT ERROR" in output:
         print(output)

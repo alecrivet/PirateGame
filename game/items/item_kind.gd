@@ -22,6 +22,8 @@ var grounds: Array[int] = []
 ## The dust and the sound of digging it.
 var ground_look: StringName
 var ground_sound: StringName
+## The burst it makes when smashed, spilling what it holds, or empty if it can't be.
+var breaks: StringName = &""
 ## Handed out until there is another way to get them.
 var start_in_hold: int = 0
 var start_in_pack: int = 0

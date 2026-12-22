@@ -22,6 +22,10 @@ static func has(id: StringName) -> bool:
 	return _all().has(id)
 
 
+static func is_burst(id: StringName) -> bool:
+	return has(id) and _all()[id]["kind"] == "burst"
+
+
 ## A new one, ready to add to whatever it belongs to. A burst removes itself when it's over.
 static func create(id: StringName) -> CPUParticles3D:
 	var settings: Dictionary = _all()[id]

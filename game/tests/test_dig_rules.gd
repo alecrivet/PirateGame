@@ -71,7 +71,7 @@ func test_mistakes_name_the_item() -> void:
 		"\"dig_seconds\" must be a number above 0": ["dig_seconds", 0],
 		"\"ground\" must be \"surfaces\", a \"look\" and a \"sound\"": ["ground", {"surfaces": ["sand"]}],
 		"\"ground\": there is no surface called \"cheese\"": ["ground", {"surfaces": ["cheese"], "look": "dug_sand", "sound": "dig_soft"}],
-		"\"ground\": there is no effect called \"soot\"": ["ground", {"surfaces": ["sand"], "look": "soot", "sound": "dig_soft"}],
+		"\"ground\": there is no burst called \"soot\" in effects.json": ["ground", {"surfaces": ["sand"], "look": "soot", "sound": "dig_soft"}],
 		"\"ground\": there is no sound called \"moo\"": ["ground", {"surfaces": ["sand"], "look": "dug_sand", "sound": "moo"}],
 	}
 	equal(ItemCatalog.check_text(JSON.stringify({"mud": good})), "", "a good one")
