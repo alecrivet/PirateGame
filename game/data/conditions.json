@@ -1,7 +1,7 @@
 {
 	"wet": {
 		"name": "Wet",
-		"about": "Boots full of sea. It clears the head, though.",
+		"about": "Soaked through. It clears the head, though.",
 		"most": 1,
 		"look": "drips",
 		"stats": {"walk": 0.92, "jump": 0.92, "digest": 4}
@@ -16,6 +16,13 @@
 			{"substance": "cheer", "to": "heart", "liters": 0.03, "reach": 8},
 			{"substance": "song", "to": "heart", "liters": 0.06, "reach": 55}
 		]
+	},
+	"slick": {
+		"name": "Slick",
+		"about": "Boots skating on something spilled. A swim sorts it out.",
+		"most": 3,
+		"look": "slick",
+		"stats": {"stagger": 6}
 	},
 	"fed": {
 		"name": "Well fed",

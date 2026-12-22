@@ -38,8 +38,9 @@ This isn't about liquids. **Anything a thing can be full of is a substance:** ru
 | **Overflow** | More than fits runs off, everything in proportion. **That is all washing is** | now |
 | **Fading** | Everything dries, digests or calms down over time. Conditions can speed it up, through a stat such as `digest` | now |
 | **Giving off** | A condition puts a substance into everything within reach: noise, stench, warmth, fear, a good mood | now |
+| **Spilling** | A smashed item's liters land on the deck section, or on whoever stands where it fell | now |
 | **Taking in** | Eating and drinking put it inside. Next: animals licking themselves | now |
-| **Contact** | Things that touch share what's on them, and their heat | next |
+| **Contact** | Things that touch get equally full of what's on them, a little each step. Nothing is made or lost. That is footprints | now |
 | **Burning** | Hot enough with something that burns: uses it up and makes heat | next |
 
 Chains that already work, with no line of code about them:
@@ -68,11 +69,11 @@ Nobody planned that a drunk crew sails past three icebergs and starts a choir. I
 
 ## Next, in this order
 
-**So far players and icebergs take part.** Anything else joins with `ConditionWorld.add`. Each step is playable by itself.
+**So far players, ships' decks and icebergs take part.** A deck is cut into sections about `matter.deck_section` meters across, by a rule that reads the ship's layout. Anything else joins with `ConditionWorld.add`. Each step is playable by itself.
 
 1. **Players:** rum, water, lunch and good moods. Done.
-2. **Ships and spills.** A ship is several things, so one end can burn. Drop a bottle and the deck is soaked. Walk through it and leave footprints. Brings contact.
-3. **Creatures and places.** Goo from slimes and animals that lick themselves. Icebergs sing already. By now each should be data alone.
+2. **Ships and spills.** A ship is several things, so one end can burn. Smash a bottle and the deck is soaked. Walk through it and leave footprints. Done.
+3. **Creatures and places.** Icebergs sing already. Next: goo from slimes, and animals that lick themselves. By now each should be data alone.
 4. **Heat and fire,** with materials, health, a torch and a bucket. Fire arrives together with a way to put it out.
 
 Dropped items and building pieces can follow. Terrain and the sea are endless sources, not things. Things where nothing is happening should sleep once there are hundreds. Saves hold Matter, by permanent name.

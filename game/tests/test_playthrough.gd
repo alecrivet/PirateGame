@@ -333,6 +333,17 @@ func test_sailing_and_swimming_with_cargo() -> void:
 	equal(_carried(&"coconut"), 2, "and can be fished out")
 
 
+func test_smashing_a_bottle_aboard() -> void:
+	await _open_game()
+	await _host()
+	await _jump_aboard()
+	check(await _walk_to(Vector3(-1.2, 1.5, 0.3)), "walks to a clear spot")
+	await _tap(KEY_2)
+	await _tap(KEY_H)
+	equal([_carried(&"rum"), game.items.drops.size()], [0, 0], "H smashes it")
+	check(await until(func() -> bool: return not game.ships[SHIP].find_children("Stain*", "", false, false).is_empty(), 3.0), "the deck is soaked")
+
+
 func test_taking_a_gun_from_the_debug_table() -> void:
 	Options.text("port")
 	Options._values["port"] = str(port)

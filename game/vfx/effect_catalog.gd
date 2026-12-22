@@ -30,6 +30,10 @@ static func sound(id: StringName) -> Dictionary:
 	return _all()[id].get("sound", {})
 
 
+static func is_burst(id: StringName) -> bool:
+	return has(id) and _all()[id]["kind"] == "burst"
+
+
 ## A new one, ready to add to whatever it belongs to. A burst removes itself when it's over.
 ## Size is how many times bigger than on a pirate.
 static func create(id: StringName, size: float = 1.0) -> CPUParticles3D:

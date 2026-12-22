@@ -70,6 +70,12 @@ func remove(thing: StringName) -> void:
 		_receive.rpc(thing, {})
 
 
+## Host only: what this is touching now, so they share what's on them.
+func touch(thing: StringName, others: Array[StringName]) -> void:
+	if _things.all.has(thing):
+		_things.all[thing].touching = others
+
+
 ## Host only: puts liters of substances on a thing, inside it or in its heart, such as
 ## pour(ConditionWorld.player(3), &"inside", {&"rum": 0.33}).
 func pour(thing: StringName, place: StringName, liters: Dictionary[StringName, float]) -> void:
@@ -96,6 +102,7 @@ func _physics_process(delta: float) -> void:
 		&"on": Tuning.number("matter.drying_speed"),
 		&"inside": Tuning.number("matter.digesting_speed"),
 		&"heart": Tuning.number("matter.calming_speed"),
+		&"contact": Tuning.number("matter.contact_speed"),
 	})
 	for thing: StringName in _things.all:
 		_share(thing)

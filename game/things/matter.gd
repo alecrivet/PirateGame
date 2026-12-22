@@ -37,6 +37,36 @@ func pour(place: StringName, id: StringName, amount: float) -> void:
 			held[each] *= kind.room[place] / sum
 
 
+## True if there's nothing anywhere on or in it.
+func is_empty() -> bool:
+	for place: StringName in liters:
+		if not liters[place].is_empty():
+			return false
+	return true
+
+
+## The liters of each substance that would go from this to the other to make them equally full
+## in this place. Negative goes the other way. Nothing, if either has no such place.
+func flow_to(other: Matter, place: StringName) -> Dictionary[StringName, float]:
+	var found: Dictionary[StringName, float] = {}
+	if not kind.room.has(place) or not other.kind.room.has(place):
+		return found
+	var room: float = kind.room[place] + other.kind.room[place]
+	for held: Dictionary in [liters[place], other.liters[place]]:
+		for id: StringName in held:
+			found[id] = (liters[place].get(id, 0.0) * other.kind.room[place] - other.liters[place].get(id, 0.0) * kind.room[place]) / room
+	return found
+
+
+## Adds or takes liters that came from a thing it touches. Unlike pour, nothing runs off.
+func shift(place: StringName, id: StringName, amount: float) -> void:
+	var sum: float = liters[place].get(id, 0.0) + amount
+	if sum > 0.000001:
+		liters[place][id] = sum
+	else:
+		liters[place].erase(id)
+
+
 ## Everything dries, digests or fades. Speeds are by place, and 1 normally.
 func step(delta: float, speeds: Dictionary[StringName, float], conditions: Conditions) -> void:
 	for place: StringName in liters:

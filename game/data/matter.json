@@ -4,5 +4,9 @@
 	"digesting_speed": 1.0,
 	"calming_speed": 1.0,
 	"echo": 0.5,
-	"sea_wake_distance": 180.0
+	"sea_wake_distance": 180.0,
+	"contact_speed": 1.0,
+	"deck_section": 2.5,
+	"stain_tiles": 14.0,
+	"splash_reach": 1.2
 }

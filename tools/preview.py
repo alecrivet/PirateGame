@@ -22,8 +22,7 @@ def main():
             sys.exit(f"There is no model called {name}. Run: python art/build.py")
         (PREVIEWS / f"{name}.png").unlink(missing_ok=True)
     script = pathlib.Path(__file__).resolve().with_suffix(".gd")
-    # Placed off-screen so it does not get in the way of whoever is using the PC.
-    code, output = godot.run("--position", "-4000,-4000", "--resolution", "1280x960", "--script", script,
+    code, output = godot.run("--resolution", "1280x960", "--script", script,
                              user_args=[MODELS.as_posix(), PREVIEWS.as_posix(), *names], timeout=120)
     missing = [name for name in names if not (PREVIEWS / f"{name}.png").exists()]
     if code != 0 or missing or "ERROR" in output:

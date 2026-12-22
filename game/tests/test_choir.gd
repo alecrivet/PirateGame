@@ -1,7 +1,7 @@
 extends TestCase
 ## Songs passed from heart to heart: the choir spreads, gets quieter and always ends.
 
-const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"heart": 1.0}
+const USUAL: Dictionary[StringName, float] = {&"on": 1.0, &"inside": 1.0, &"heart": 1.0, &"contact": 1.0}
 
 
 ## A drunk at 0, then icebergs every 60 m, so each only hears its neighbors.
@@ -41,7 +41,7 @@ func test_an_echo_is_quieter_than_the_singer() -> void:
 	var things: Things = _row(2)
 	things.all[&"berg/0"].matter.pour(&"heart", &"song", 0.4)
 	things.all[&"berg/0"].conditions = things.all[&"berg/0"].matter.conditions()
-	things.step(10.0, {&"on": 0.0, &"inside": 0.0, &"heart": 0.0})
+	things.step(10.0, {&"on": 0.0, &"inside": 0.0, &"heart": 0.0, &"contact": 1.0})
 	near(_song(things, &"berg/1"), 0.4 * Tuning.number("matter.echo"), 0.001, "however long it listens")
 
 
