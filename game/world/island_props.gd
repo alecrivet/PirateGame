@@ -17,6 +17,8 @@ func _init(streamer: ChunkStreamer) -> void:
 	for island: IslandKind in IslandCatalog.main().kinds.values():
 		for prop: IslandProp in island.props:
 			PropCatalog.kind(prop.model)
+	for model: StringName in IslandGenerator.CARGO.values():
+		PropCatalog.kind(model)
 	_streamer = streamer
 	_streamer.chunk_shown.connect(_show)
 	_streamer.chunk_dropped.connect(_drop)
