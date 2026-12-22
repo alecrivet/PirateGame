@@ -14,11 +14,8 @@ static var _kinds: Dictionary[StringName, EmoteKind] = {}
 ## In the order of the file, which is also their order on the wheel.
 static func kinds() -> Dictionary[StringName, EmoteKind]:
 	if _kinds.is_empty():
-		var text: String = FileAccess.get_file_as_string(PATH)
-		var issue: String = check_text(text)
-		if issue != "":
-			printerr("Emotes: ", issue)
-			(Engine.get_main_loop() as SceneTree).quit(1)
+		var text: String = CatalogFile.read(PATH, "Emotes", check_text)
+		if text == "":
 			return _kinds
 		var entries: Dictionary = JSON.parse_string(text)
 		for id: String in entries:
@@ -33,16 +30,8 @@ static func kind(id: StringName) -> EmoteKind:
 
 ## Returns the first mistake, or "".
 static func check_text(text: String) -> String:
-	var json: JSON = JSON.new()
-	if json.parse(text) != OK:
-		return "emotes.json is not valid JSON (line %d: %s)" % [json.get_error_line() + 1, json.get_error_message()]
-	if not json.data is Dictionary:
-		return "emotes.json must hold a list of named emotes"
-	for id: String in json.data:
-		var issue: String = _problem(json.data[id])
-		if issue != "":
-			return "emotes.json: \"%s\"%s" % [id, issue]
-	return ""
+	return CatalogFile.problem(PATH, "named emotes", text,
+			func(_id: String, entry: Variant) -> String: return _problem(entry))
 
 
 static func _read(id: StringName, settings: Dictionary) -> EmoteKind:
