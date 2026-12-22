@@ -13,7 +13,7 @@ const BIOME_NUMBERS: Dictionary[String, Vector2] = {
 	"ship_pace": Vector2(0.05, 2.0), "swim_pace": Vector2(0.05, 2.0),
 }
 ## The same for the water, in a biome or not.
-const WATER_NUMBERS: Dictionary[String, Vector2] = {"sight": Vector2(1.0, 1000.0), "light_depth": Vector2(1.0, 1000.0)}
+const WATER_NUMBERS: Dictionary[String, Vector2] = {"sight": Vector2(1.0, 200.0), "light_depth": Vector2(1.0, 1000.0)}
 const WATER_LISTS: Array[String] = ["colors", "drift"]
 const RULE_NUMBERS: Dictionary[String, Vector2] = {
 	"spacing": Vector2(1.0, 1000.0), "chance": Vector2(0.0, 1.0), "depth": Vector2(0.0, 100.0), "room": Vector2(0.0, 100.0),
