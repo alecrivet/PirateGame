@@ -7,7 +7,7 @@ const SHIP := Game.SLOOP
 
 
 func _init() -> void:
-	port = 31300 + 50 * int(Options.number("shard"))
+	port = 32300 + 50 * int(Options.number("shard"))
 
 
 ## Everyone has landed on their feet before the first test step.

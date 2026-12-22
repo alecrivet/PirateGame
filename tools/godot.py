@@ -1,7 +1,13 @@
-"""Shared helpers for running Godot from the other tools."""
+"""Shared helpers for running Godot from the other tools. Also runs it for your own scripts, with no window in sight:
+
+    python tools/godot.py -s out/my_pictures.gd -- --my-option=1
+"""
 import pathlib
 import subprocess
 import sys
+import tempfile
+
+import unseen
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAME = ROOT / "game"
@@ -19,12 +25,26 @@ def command(*engine_args, user_args=()):
 
 def run(*engine_args, user_args=(), timeout=60):
     """Run Godot to the end. Returns (exit code, combined output); code is None on timeout."""
-    try:
-        done = subprocess.run(command(*engine_args, user_args=user_args), stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, timeout=timeout)
-        return done.returncode, done.stdout.decode("utf-8", "replace")
-    except subprocess.TimeoutExpired as late:
-        return None, (late.stdout or b"").decode("utf-8", "replace")
+    with tempfile.TemporaryFile() as log:
+        process = start(*engine_args, user_args=user_args, log=log)
+        try:
+            code = process.wait(timeout)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(10)
+            code = None
+        log.seek(0)
+        return code, log.read().decode("utf-8", "replace")
+
+
+def start(*engine_args, user_args=(), log):
+    """Start Godot without waiting. Its window, if it has one, never shows up on anybody's screen."""
+    args = command(*engine_args, user_args=user_args)
+    if "--headless" in args:
+        return subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
+    if sys.platform != "win32":
+        args[1:1] = ["--position", "-4000,-4000"]  # The best there is without a hidden desktop.
+    return unseen.start(args, log)
 
 
 def import_project():
@@ -34,3 +54,14 @@ def import_project():
     if code != 0 or problems:
         print(output)
         sys.exit(f"The project did not import cleanly (exit code {code}).")
+
+
+if __name__ == "__main__":
+    mine = sys.argv[1:]
+    split = mine.index("--") if "--" in mine else len(mine)
+    # Godot looks for scripts inside the game folder, so spell out where yours is.
+    engine = [str(pathlib.Path(arg).resolve()) if arg.endswith(".gd") and pathlib.Path(arg).exists() else arg
+              for arg in mine[:split]]
+    result, words = run(*engine, user_args=mine[split + 1:], timeout=300)
+    print(words)
+    sys.exit(1 if result is None else result)

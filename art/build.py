@@ -8,7 +8,7 @@ import json
 import pathlib
 
 from glb import write_glb
-from models import barrel, crate, dock, iceberg, items, palm, pirate, rock, sloop
+from models import barrel, crate, dock, iceberg, items, palm, pirate, rock, sloop, slime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS = ROOT / "game" / "assets" / "models"
@@ -19,7 +19,7 @@ SEA_BIOMES = ROOT / "game" / "data" / "sea_biomes.json"
 def models():
     """File name to finished model."""
     found = {"pirate": pirate.build(), "sloop": sloop.build(), "dock": dock.build(),
-             "barrel": barrel.build(), "crate": crate.build()}
+             "barrel": barrel.build(), "crate": crate.build(), "slime": slime.build()}
     for kind in (palm, rock, items, iceberg):
         found.update(kind.build_all())
     return found

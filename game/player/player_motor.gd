@@ -114,10 +114,11 @@ func settle_at(local: Vector3, delta: float) -> void:
 	position = position.move_toward(ship.deck.to_copy(Vector3(local.x, deck_position().y, local.z)), _walk * delta)
 
 
-## Throws the player, such as when a gun kicks. The push is a speed in the world.
+## Throws the player, off a ladder too, such as when a gun kicks or something hits them. The push is a speed in the world.
 func shove(push: Vector3) -> void:
-	if mode != Mode.LADDER:
-		velocity += ship.facing().inverse() * push if ship != null else push
+	if mode == Mode.LADDER:
+		mode = Mode.ABOARD
+	velocity += ship.facing().inverse() * push if ship != null else push
 
 
 ## Moves one physics step. Yaw is relative to the ship when aboard, otherwise to the world.
