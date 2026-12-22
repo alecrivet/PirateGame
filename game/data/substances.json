@@ -5,7 +5,7 @@
 		"from": {"swimming": "on"}
 	},
 	"rum": {
-		"on": {"lasts": 20, "gives": {"wet": 1}},
+		"on": {"lasts": 90, "gives": {"wet": 1, "slick": 3}},
 		"inside": {"lasts": 164, "gives": {"drunk": 3.6}}
 	},
 	"coconut_milk": {

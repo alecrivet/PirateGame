@@ -13,5 +13,6 @@
 	"inventory.slowest_pace": {"name": "Slowest pace when overloaded", "least": 0.05, "most": 1, "step": 0.05},
 	"matter.drying_speed": {"name": "How fast things dry", "least": 0, "most": 20, "step": 0.5},
 	"matter.digesting_speed": {"name": "How fast you sober up", "least": 0, "most": 20, "step": 0.5},
-	"matter.calming_speed": {"name": "How fast feelings fade", "least": 0, "most": 20, "step": 0.5}
+	"matter.calming_speed": {"name": "How fast feelings fade", "least": 0, "most": 20, "step": 0.5},
+	"matter.contact_speed": {"name": "How fast spills rub off", "least": 0, "most": 4, "step": 0.25}
 }

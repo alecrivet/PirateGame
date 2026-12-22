@@ -2,5 +2,9 @@
 	"sea_soaking": 8.0,
 	"drying_speed": 1.0,
 	"digesting_speed": 1.0,
-	"calming_speed": 1.0
+	"calming_speed": 1.0,
+	"contact_speed": 1.0,
+	"deck_section": 2.5,
+	"stain_tiles": 14.0,
+	"splash_reach": 1.2
 }

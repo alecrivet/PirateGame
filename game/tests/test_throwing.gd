@@ -11,7 +11,7 @@ var friend: Game
 
 
 func _init() -> void:
-	port = 31300 + 50 * int(Options.number("shard"))
+	port = 31350 + 50 * int(Options.number("shard"))
 
 
 func after_each() -> void:

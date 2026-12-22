@@ -21,6 +21,7 @@ var hands: Hands
 var throwing: Throwing
 var guns: Gunnery
 var conditions: ConditionWorld
+var decks: Decks
 ## What the host changes during play.
 var rules: LiveRules
 ## This PC's player, or null until they've arrived.
@@ -62,6 +63,8 @@ func _init(land: Ground = null) -> void:
 	add_child(ThrowShow.new(self, gun_show))
 	conditions = ConditionWorld.new(self)
 	add_child(conditions)
+	decks = Decks.new(self)
+	add_child(decks)
 	add_child(PlayerEffects.new(self))
 	add_child(DebugTable.new(self))
 	rules = LiveRules.new(self)

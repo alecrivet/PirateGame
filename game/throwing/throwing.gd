@@ -181,7 +181,7 @@ func _meet_people(item: ThrownItem, from: Vector3) -> void:
 			var push: float = Tuning.number("throwing.bonk_push") + Tuning.number("throwing.bonk_push_per_weight") * item.stack.weight()
 			game.guns._throw(player, (item.flight.velocity - _carried(state, feet)).normalized() * push)
 			_bonk.rpc(item.number, player, closest[0])
-			game.items.land(item.stack, closest[0])
+			game.items.land(item.stack, closest[0], true)
 			return
 
 
@@ -248,6 +248,9 @@ func _fly(item: ThrownItem, delta: float) -> void:
 	item.flight.step(delta, func(a: Vector3, b: Vector3) -> Impact:
 		hit[0] = game.guns.trace(a, b)
 		return hit[0])
+	# A swimmer may let go of it under water, where there's no surface left to hit.
+	if item.flight.velocity.y < 0.0 and item.flight.position.y < game.guns._sea(item.flight.position) - 0.1:
+		item.flight.stop()
 	if not game.net.is_host():
 		return
 	_meet_people(item, from)
