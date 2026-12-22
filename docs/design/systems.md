@@ -52,26 +52,28 @@ Chains that already work, with no line of code about them:
 
 "Icebergs hum shanties back at you" must not be iceberg code, or the hundredth wonder needs code too. It's entries that meet:
 
-- **Song** is a substance that fills hearts. Drunk pirates give it off.
-- **An iceberg is a thing with a heart.** Song in it gives the condition *humming*, whose look is a sound.
-- **Humming gives off a little song,** so the next iceberg may join in. Less than what set it off, so the choir fades out.
+- **Song** is a substance that fills hearts. A drunk gives it off, along with cheer.
+- **An iceberg is a thing with a heart** (`things.json`), and `prop_things.json` says which sea props are one. They take part while a player is near, and until they're quiet.
+- **Song gives the condition *humming*,** whose look has a sound: one low hum, on a note worked out from each thing's id.
+- **Humming gives off a little song,** so the next iceberg may join in. An echo is quieter than the singer, so the choir fades out.
 
-Then nobody has to plan that a drunk crew sails past three icebergs and starts a choir, or that the choir wakes what sleeps under the ice. **Still missing for it:** icebergs as things, and sounds as a look.
+Nobody planned that a drunk crew sails past three icebergs and starts a choir. It also takes the edge off the rum. **Next:** a real singer with tunes, and something under the ice that the choir wakes.
 
 ## How it runs
 
 - `Things`, `Matter` and `Conditions` are plain. Tests and simulations use them without a scene.
 - `ConditionWorld` runs them, 4 times a second. **Only the host knows the liters.** It sends a thing's conditions when a level changes, and all of them to late joiners.
 - Every step works from how things were at its start, so the order never matters.
+- A prop's id is its `SeaSpot.key()`, so every PC can tell where it is from the conditions alone.
 - The host tunes it during play, with the dials that start with `matter.`.
 
 ## Next, in this order
 
-**So far players and ships' decks take part.** A deck is cut into sections about `matter.deck_section` meters across, by a rule that reads the ship's layout. Anything else joins with `ConditionWorld.add`. Each step is playable by itself.
+**So far players, ships' decks and icebergs take part.** A deck is cut into sections about `matter.deck_section` meters across, by a rule that reads the ship's layout. Anything else joins with `ConditionWorld.add`. Each step is playable by itself.
 
 1. **Players:** rum, water, lunch and good moods. Done.
 2. **Ships and spills.** A ship is several things, so one end can burn. Smash a bottle and the deck is soaked. Walk through it and leave footprints. Done.
-3. **Creatures, icebergs and places,** with sounds as a look. Goo from slimes, animals that lick themselves, and the singing iceberg. By now each should be data alone.
+3. **Creatures and places.** Icebergs sing already. Next: goo from slimes, and animals that lick themselves. By now each should be data alone.
 4. **Heat and fire,** with materials, health, a torch and a bucket. Fire arrives together with a way to put it out.
 
 Dropped items and building pieces can follow. Terrain and the sea are endless sources, not things. Things where nothing is happening should sleep once there are hundreds. Saves hold Matter, by permanent name.
@@ -103,7 +105,7 @@ It didn't show whether it's **fun**, or how it does on moving ships, on several 
 
 ## Keep it under control
 
-- **A chain must end.** Whatever is given off must be less than what caused it. A test pours everything on everything, close together, and fails if anything is still going after 10 minutes.
-- **Players must see why.** Every condition has a look, a name and a line on screen. If a friend can't tell what happened, it's a bug.
+- **A chain must end.** "Give off less than caused it" isn't enough, because a crowd adds up. So an echo can only fill a listener to a share of the singer's fullness, and substances that make each other are refused at launch. A test pours everything on 12 of each kind, close together, and fails if anything is still going after 10 minutes.
+- **Players must see why.** Every condition has a look (and maybe a sound), a name and a line on screen. If a friend can't tell what happened, it's a bug.
 - **A friend can always help.** Every bad condition has a cure that someone else can give.
 - **Never take control away completely.** Stagger can be fought. Nothing stuns for more than 1 s.

@@ -15,6 +15,9 @@
 	"cheer": {
 		"heart": {"lasts": 40, "gives": {"merry": 2}}
 	},
+	"song": {
+		"heart": {"lasts": 30, "gives": {"humming": 2}}
+	},
 	"goo": {
 		"on": {"lasts": 240, "gives": {"slimed": 2}}
 	},

@@ -67,6 +67,7 @@ func _init(land: Ground = null) -> void:
 	decks = Decks.new(self)
 	add_child(decks)
 	add_child(PlayerEffects.new(self))
+	add_child(PropEffects.new(self))
 	add_child(DebugTable.new(self))
 	rules = LiveRules.new(self)
 	add_child(rules)
