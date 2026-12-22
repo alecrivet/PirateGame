@@ -41,6 +41,8 @@ Before creating a manager, catalog or message, look here. If the job is listed, 
 | Who's in the game | `Session` |
 | Switching features on and off | `Features` |
 | Holding or freeing the mouse | `MouseGrab` |
+| How the sea looks, from above and from below | `Ocean` with `UnderWater`, colored by `SeaColors` |
+| Sky, sun, moon and fog | `DayNight` and `DayLook` |
 | What the seed puts where | `IslandGenerator`, and a biome catalog for the sea |
 
 ## Prefabs (next)

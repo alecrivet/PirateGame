@@ -107,16 +107,16 @@ func test_light_reaches_the_water() -> void:
 
 
 func test_warm_colors_go_first_and_deeper_is_more() -> void:
-	var under: UnderWater = _ocean.under_water
-	equal(under.tint_at(EYE, 0.0), Color.WHITE, "nothing is lost at the surface, so nothing jumps there")
+	var plain: Array[Color] = SeaColors.new(SeaBiomes.plain()).at(EYE)
+	equal(UnderWater.tint_of(plain, 0.0), Color.WHITE, "nothing is lost at the surface, so nothing jumps there")
 	var last: Color = Color.WHITE
 	for depth: int in range(1, 12):
-		var color: Color = under.tint_at(EYE, depth)
+		var color: Color = UnderWater.tint_of(plain, depth)
 		check(color.r < last.r and color.g < last.g and color.b == 1.0, "%d m down: %s" % [depth, color])
 		check(color.r < color.g, "red goes before green")
 		last = color
 	var tints: Array[Color] = []
-	under.tinted.connect(func(color: Color) -> void: tints.append(color))
+	_ocean.under_water.tinted.connect(func(color: Color) -> void: tints.append(color))
 	for above: float in [5.0, -4.0, -4.0, 5.0, 6.0]:
 		_look_from(above, 3.0)
 	equal(tints.size(), 2, "told only when it changes")

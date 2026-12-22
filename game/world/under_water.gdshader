@@ -7,7 +7,7 @@ render_mode blend_premul_alpha, unshaded, fog_disabled, shadows_disabled, depth_
 #include "water.gdshaderinc"
 
 uniform sampler2D depths : hint_depth_texture, filter_nearest, repeat_disable;
-// See UnderWater.tint_at().
+// See UnderWater.tint_of().
 uniform vec3 tint : source_color;
 // Without the moon, which is too weak to throw a net of light.
 uniform vec3 sun_light;

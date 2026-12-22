@@ -32,6 +32,8 @@ var is_under: bool = false
 
 var _sea: SeaBiomes
 var _colors: SeaColors
+## What SeaColors says about the water around the camera.
+var _here: Array[Color]
 var _tint: Color = Color.WHITE
 ## Holds everything that drifts, and stays ahead of the camera.
 var _ahead: Node3D = Node3D.new()
@@ -66,16 +68,18 @@ func show_at(eye: Vector3, surface: float) -> void:
 	if (eye.y < surface) != is_under:
 		is_under = not is_under
 		crossed.emit(is_under)
-	var color: Color = tint_at(Vector2(eye.x, eye.z), surface - eye.y) if is_under else Color.WHITE
+	var color: Color = Color.WHITE
+	if is_under:
+		_here = _colors.at(Vector2(eye.x, eye.z))
+		color = tint_of(_here, surface - eye.y)
 	if color != _tint:
 		_tint = color
 		material.set_shader_parameter(&"tint", color)
 		tinted.emit(color)
 
 
-## What this many meters of water leaves of white light, not counting that it gets darker.
-func tint_at(place: Vector2, depth: float) -> Color:
-	var colors: Array[Color] = _colors.at(place)
+## What this many meters of water with these colors leaves of white light, not counting that it gets darker.
+static func tint_of(colors: Array[Color], depth: float) -> Color:
 	var water: Color = colors[SeaColors.ACROSS]
 	var brightest: float = maxf(water.r, maxf(water.g, water.b))
 	var lost: float = depth / SeaColors.light_depth(colors) * WARMTH_LOST
@@ -90,13 +94,12 @@ func drift(camera: Camera3D) -> void:
 		_plunge.position += eye - camera.global_basis.z * PLUNGE_AHEAD
 		add_child(_plunge)
 		_plunge.emitting = true
+	_ahead.visible = is_under
 	var wanted: Array[StringName] = []
 	if is_under:
 		wanted = _drift_at(Vector2(eye.x, eye.z))
-	_ahead.visible = is_under
-	var sight: float = SeaColors.sight(_colors.at(Vector2(eye.x, eye.z)))
-	_ahead.position = eye - camera.global_basis.z * minf(AHEAD, sight * AHEAD_IN_MURK)
-	_ahead.position.y = minf(_ahead.position.y, -BELOW)
+		_ahead.position = eye - camera.global_basis.z * minf(AHEAD, SeaColors.sight(_here) * AHEAD_IN_MURK)
+		_ahead.position.y = minf(_ahead.position.y, -BELOW)
 	for id: StringName in wanted:
 		if not _drifting.has(id):
 			_drifting[id] = _add(id)
